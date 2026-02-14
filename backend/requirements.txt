@@ -15,7 +15,7 @@ dnspython==2.6.1
 python-dotenv==1.0.1
 
 # Data Validation / Serialization (optional but recommended)
-marshmallow==3.21.0
+marshmallow==3.26.2
 
 # Utility / Debugging Tools
 Werkzeug==3.0.2

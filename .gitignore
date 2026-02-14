@@ -1,0 +1,81 @@
+# ==========================
+# General Temporary / System
+# ==========================
+*~
+*.sw[mnpcod]
+.tmp
+*.tmp.*
+$RECYCLE.BIN/
+*.log
+log.txt
+.DS_Store
+Thumbs.db
+
+# ==========================
+# Python / Flask
+# ==========================
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.env
+*.sqlite3
+
+# Flask / Werkzeug logs
+*.log
+
+# ==========================
+# Node / Ionic / Angular
+# ==========================
+/node_modules
+/npm-debug.log
+/yarn-error.log
+
+/.ionic
+/www
+/platforms
+/plugins
+
+# Angular compiled output
+/dist
+/tmp
+/out-tsc
+/.angular
+/.angular/cache
+
+# Sourcemaps / versioning / coverage
+/.sourcemaps
+/.versions
+/coverage
+/connect.lock
+/libpeerconnection.log
+testem.log
+/typings
+
+# ==========================
+# IDEs and editors
+# ==========================
+.idea/
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.history/*
+
+# ==========================
+# Misc
+# ==========================
+.sass-cache/
+/.nx
+/.nx/cache

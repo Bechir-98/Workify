@@ -1,10 +1,11 @@
-from flask import Flask
+from flask import Flask, render_template
 from flask_cors import CORS
 from pymongo import MongoClient
 from dotenv import load_dotenv
 import os
 
 app = Flask(__name__)
+app.secret_key = os.urandom(24)
 
 # Allow frontend (Ionic) to call backend APIs
 CORS(app)
@@ -13,8 +14,8 @@ CORS(app)
 load_dotenv()
 
 # Connect to MongoDB
-client = MongoClient(os.getenv("MONGO_URI"))
-db = client["freelancehub"]  # your database
+client = MongoClient("mongodb://localhost:27017/")
+db = client["freelancehub"]
 
 
 # Import and register blueprints
@@ -25,7 +26,7 @@ app.register_blueprint(auth_bp, url_prefix='/auth')
 
 @app.route('/')
 def home():
-    return {"message": "Welcome to FreelanceHub API!"}
+    return render_template("index.html")
 
 
 if __name__ == "__main__":

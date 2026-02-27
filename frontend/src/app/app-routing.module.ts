@@ -5,17 +5,22 @@ const routes: Routes = [
   {
     path: 'login',
     loadChildren: () =>
-      import('./pages/login/login.module').then(m => m.LoginPageModule)
+      import('./pages/auth/login/login.module').then(m => m.LoginPageModule)
   },
   {
     path: '',
     redirectTo: 'login',
     pathMatch: 'full'
   },
+
   {
+    path: 'register',
+    loadChildren: () => import('./pages/auth/register/register.module').then( m => m.RegisterPageModule)
+  },
+{
     path: '**',
     redirectTo: 'login'
-  }
+  },
 ];
 
 @NgModule({

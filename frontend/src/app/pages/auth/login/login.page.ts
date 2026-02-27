@@ -1,19 +1,22 @@
 import { Component } from '@angular/core';
+import { NavController } from '@ionic/angular';
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.page.html',
   styleUrls: ['./login.page.scss'],
-  standalone: false,   // ← either add this or remove standalone entirely
+  standalone: false,
 })
 export class LoginPage {
+constructor(private navCtrl: NavController
 
-  selectedRole: string = 'freelancer';
-  showPassword: boolean = false;
+  ) {}
 
-  selectRole(role: string) {
-    this.selectedRole = role;
-  }
+ showPassword: boolean = false;
+
+ signup(){
+   this.navCtrl.navigateRoot('/register')
+   }
 
   togglePassword() {
     this.showPassword = !this.showPassword;

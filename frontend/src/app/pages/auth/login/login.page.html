@@ -1,4 +1,4 @@
-<ion-content [fullscreen]="true" class="create-account-content">
+<ion-content [fullscreen]="true" class="login-content">
 
   <div class="page-wrapper">
 
@@ -15,45 +15,13 @@
 
     <!-- Title -->
     <div class="title-section">
-      <h1 class="title">Create Account</h1>
-      <p class="subtitle">Select your role to join our community.</p>
-    </div>
-
-    <!-- Role Selection -->
-    <div class="role-cards">
-      <div class="role-card" [class.selected]="selectedRole === 'freelancer'" (click)="selectRole('freelancer')">
-        <div class="role-icon">
-          <ion-icon name="briefcase-outline"></ion-icon>
-        </div>
-        <div class="role-info">
-          <span class="role-title">Freelancer</span>
-          <span class="role-desc">Find work and grow your career</span>
-        </div>
-      </div>
-
-      <div class="role-card" [class.selected]="selectedRole === 'client'" (click)="selectRole('client')">
-        <div class="role-icon">
-          <ion-icon name="person-outline"></ion-icon>
-        </div>
-        <div class="role-info">
-          <span class="role-title">Client</span>
-          <span class="role-desc">Hire experts and buy products</span>
-        </div>
-      </div>
-
-      <div class="role-card" [class.selected]="selectedRole === 'admin'" (click)="selectRole('admin')">
-        <div class="role-icon">
-          <ion-icon name="shield-checkmark-outline"></ion-icon>
-        </div>
-        <div class="role-info">
-          <span class="role-title">Platform Admin</span>
-          <span class="role-desc">Moderate and manage services</span>
-        </div>
-      </div>
+      <h1 class="title">Welcome Back</h1>
+      <p class="subtitle">Enter your credentials to access your FreelanceHub account.</p>
     </div>
 
     <!-- Form -->
     <div class="form-section">
+
       <div class="input-wrapper">
         <ion-icon name="mail-outline" class="input-icon"></ion-icon>
         <input type="email" placeholder="Email Address" class="custom-input" />
@@ -68,6 +36,7 @@
           (click)="togglePassword()">
         </ion-icon>
       </div>
+
     </div>
 
     <!-- CTA Button -->
@@ -75,6 +44,9 @@
       Continue to Details
       <ion-icon name="arrow-forward-outline"></ion-icon>
     </button>
+
+    <!-- Forgot Password -->
+    <a class="forgot-link">Forgot password?</a>
 
     <!-- Divider -->
     <div class="divider">
@@ -93,6 +65,13 @@
         <ion-icon name="logo-linkedin" class="linkedin-icon"></ion-icon>
       </button>
     </div>
+
+    <!-- Sign Up -->
+    <p class="signup-row"> Don't have an account? <a class="signup-link" (click)="signup()"> Sign Up  </a> </p>
+
+
+    <!-- Footer -->
+    <p class="page-footer">SECURE AUTHENTICATION • Workify</p>
 
   </div>
 

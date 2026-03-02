@@ -1,5 +1,4 @@
-<ion-content [fullscreen]="true" class="create-account-content">
-
+<ion-content [fullscreen]="true" class="login-content">
   <div class="page-wrapper">
 
     <!-- Header -->
@@ -15,66 +14,57 @@
 
     <!-- Title -->
     <div class="title-section">
-      <h1 class="title">Create Account</h1>
-      <p class="subtitle">Select your role to join our community.</p>
+      <h1 class="title">Welcome Back</h1>
+      <p class="subtitle">Enter your credentials to access your FreelanceHub account.</p>
     </div>
 
-    <!-- Role Selection -->
-    <div class="role-cards">
-      <div class="role-card" [class.selected]="selectedRole === 'freelancer'" (click)="selectRole('freelancer')">
-        <div class="role-icon">
-          <ion-icon name="briefcase-outline"></ion-icon>
-        </div>
-        <div class="role-info">
-          <span class="role-title">Freelancer</span>
-          <span class="role-desc">Find work and grow your career</span>
-        </div>
-      </div>
+    <!-- ✅ Form -->
+    <form (ngSubmit)="onLogin()" #loginForm="ngForm" class="form-section">
 
-      <div class="role-card" [class.selected]="selectedRole === 'client'" (click)="selectRole('client')">
-        <div class="role-icon">
-          <ion-icon name="person-outline"></ion-icon>
-        </div>
-        <div class="role-info">
-          <span class="role-title">Client</span>
-          <span class="role-desc">Hire experts and buy products</span>
-        </div>
-      </div>
-
-      <div class="role-card" [class.selected]="selectedRole === 'admin'" (click)="selectRole('admin')">
-        <div class="role-icon">
-          <ion-icon name="shield-checkmark-outline"></ion-icon>
-        </div>
-        <div class="role-info">
-          <span class="role-title">Platform Admin</span>
-          <span class="role-desc">Moderate and manage services</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Form -->
-    <div class="form-section">
+      <!-- Email Input -->
       <div class="input-wrapper">
         <ion-icon name="mail-outline" class="input-icon"></ion-icon>
-        <input type="email" placeholder="Email Address" class="custom-input" />
+        <input
+          type="email"
+          placeholder="Email Address"
+          class="custom-input"
+          name="email"
+          [(ngModel)]="user.email"
+          required
+        />
       </div>
 
+      <!-- Password Input -->
       <div class="input-wrapper">
         <ion-icon name="lock-closed-outline" class="input-icon"></ion-icon>
-        <input [type]="showPassword ? 'text' : 'password'" placeholder="Password" class="custom-input" />
+        <input
+          [type]="showPassword ? 'text' : 'password'"
+          placeholder="Password"
+          class="custom-input"
+          name="password"
+          [(ngModel)]="user.password"
+          required
+        />
         <ion-icon
           [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"
           class="eye-icon"
-          (click)="togglePassword()">
-        </ion-icon>
+          (click)="togglePassword()"
+        ></ion-icon>
       </div>
-    </div>
 
-    <!-- CTA Button -->
-    <button class="cta-btn">
-      Continue to Details
-      <ion-icon name="arrow-forward-outline"></ion-icon>
-    </button>
+      <!-- Submit Button -->
+      <button
+        class="cta-btn"
+        type="submit"
+        [disabled]="!loginForm.form.valid"
+      >
+        Continue to Details
+        <ion-icon name="arrow-forward-outline"></ion-icon>
+      </button>
+    </form>
+
+    <!-- Forgot Password -->
+    <a class="forgot-link">Forgot password?</a>
 
     <!-- Divider -->
     <div class="divider">
@@ -84,7 +74,10 @@
     <!-- Social Login -->
     <div class="social-buttons">
       <button class="social-btn">
-        <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" />
+        <img
+          src="https://www.svgrepo.com/show/475656/google-color.svg"
+          alt="Google"
+        />
       </button>
       <button class="social-btn">
         <ion-icon name="logo-apple"></ion-icon>
@@ -94,6 +87,13 @@
       </button>
     </div>
 
-  </div>
+    <!-- Sign Up -->
+    <p class="signup-row">
+      Don't have an account?
+      <a class="signup-link" (click)="signup()">Sign Up</a>
+    </p>
 
+    <!-- Footer -->
+    <p class="page-footer">SECURE AUTHENTICATION • Workify</p>
+  </div>
 </ion-content>

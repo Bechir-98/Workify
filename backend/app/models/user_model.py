@@ -3,7 +3,7 @@ from bson import ObjectId
 from app.extensions import mongo
 
 class UserModel:
-    """A simple user model for MongoDB."""
+    """A single User model for MongoDB, supporting Freelancer and Client roles."""
 
     @staticmethod
     def _collection():
@@ -12,14 +12,25 @@ class UserModel:
         return mongo.db.users
 
     @staticmethod
-    def create_user(email, password_hash, first_name=None, last_name=None):
-        """Insert a new user document into MongoDB."""
+    def create_user(email, password_hash, role='client', first_name=None, last_name=None):
+        """
+        Insert a new user document into MongoDB.
+        role: 'freelancer' or 'client'
+        """
         user = {
             "_id": ObjectId(),
             "email": email.lower(),
             "password": password_hash,
+            "role": role,
+            "status": "pending",  # pending | active | blocked
             "first_name": first_name,
             "last_name": last_name,
+            "profile": {
+                "bio": None,
+                "skills": [],
+                "cv_url": None,
+                "portfolio": []
+            } if role == 'freelancer' else {},
             "created_at": datetime.utcnow(),
             "updated_at": datetime.utcnow(),
             "is_active": True
@@ -34,7 +45,7 @@ class UserModel:
 
     @staticmethod
     def find_by_id(user_id):
-        """Find a user by their MongoDB ObjectId."""
+        """Find a user by MongoDB ObjectId."""
         return UserModel._collection().find_one({"_id": ObjectId(user_id)})
 
     @staticmethod

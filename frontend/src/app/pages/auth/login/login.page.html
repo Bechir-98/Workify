@@ -1,5 +1,4 @@
 <ion-content [fullscreen]="true" class="login-content">
-
   <div class="page-wrapper">
 
     <!-- Header -->
@@ -19,31 +18,50 @@
       <p class="subtitle">Enter your credentials to access your FreelanceHub account.</p>
     </div>
 
-    <!-- Form -->
-    <div class="form-section">
+    <!-- ✅ Form -->
+    <form (ngSubmit)="onLogin()" #loginForm="ngForm" class="form-section">
 
+      <!-- Email Input -->
       <div class="input-wrapper">
         <ion-icon name="mail-outline" class="input-icon"></ion-icon>
-        <input type="email" placeholder="Email Address" class="custom-input" />
+        <input
+          type="email"
+          placeholder="Email Address"
+          class="custom-input"
+          name="email"
+          [(ngModel)]="user.email"
+          required
+        />
       </div>
 
+      <!-- Password Input -->
       <div class="input-wrapper">
         <ion-icon name="lock-closed-outline" class="input-icon"></ion-icon>
-        <input [type]="showPassword ? 'text' : 'password'" placeholder="Password" class="custom-input" />
+        <input
+          [type]="showPassword ? 'text' : 'password'"
+          placeholder="Password"
+          class="custom-input"
+          name="password"
+          [(ngModel)]="user.password"
+          required
+        />
         <ion-icon
           [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"
           class="eye-icon"
-          (click)="togglePassword()">
-        </ion-icon>
+          (click)="togglePassword()"
+        ></ion-icon>
       </div>
 
-    </div>
-
-    <!-- CTA Button -->
-    <button class="cta-btn">
-      Continue to Details
-      <ion-icon name="arrow-forward-outline"></ion-icon>
-    </button>
+      <!-- Submit Button -->
+      <button
+        class="cta-btn"
+        type="submit"
+        [disabled]="!loginForm.form.valid"
+      >
+        Continue to Details
+        <ion-icon name="arrow-forward-outline"></ion-icon>
+      </button>
+    </form>
 
     <!-- Forgot Password -->
     <a class="forgot-link">Forgot password?</a>
@@ -56,7 +74,10 @@
     <!-- Social Login -->
     <div class="social-buttons">
       <button class="social-btn">
-        <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" />
+        <img
+          src="https://www.svgrepo.com/show/475656/google-color.svg"
+          alt="Google"
+        />
       </button>
       <button class="social-btn">
         <ion-icon name="logo-apple"></ion-icon>
@@ -67,12 +88,12 @@
     </div>
 
     <!-- Sign Up -->
-    <p class="signup-row"> Don't have an account? <a class="signup-link" (click)="signup()"> Sign Up  </a> </p>
-
+    <p class="signup-row">
+      Don't have an account?
+      <a class="signup-link" (click)="signup()">Sign Up</a>
+    </p>
 
     <!-- Footer -->
     <p class="page-footer">SECURE AUTHENTICATION • Workify</p>
-
   </div>
-
 </ion-content>

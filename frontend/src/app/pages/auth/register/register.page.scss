@@ -1,3 +1,5 @@
+@use "sass:color";
+
 // ── Variables ──────────────────────────────────────────────
 $primary:     #2563EB;
 $primary-light: #EFF4FF;
@@ -110,7 +112,7 @@ $radius-input: 10px;
   background: $bg;
 
   &:hover {
-    border-color: lighten($primary, 20%);
+    border-color: color.adjust($primary, $lightness: 20%);
     background: $primary-light;
   }
 
@@ -239,7 +241,7 @@ $radius-input: 10px;
   ion-icon { font-size: 18px; }
 
   &:hover {
-    background: darken($primary, 6%);
+    background: color.adjust($primary, $lightness: -6%);
     box-shadow: 0 6px 20px rgba($primary, 0.45);
   }
 
@@ -297,7 +299,7 @@ $radius-input: 10px;
   .linkedin-icon { color: #0A66C2; }
 
   &:hover {
-    border-color: darken($border, 10%);
+    border-color: color.adjust($border, $lightness: -10%);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
   }
 }

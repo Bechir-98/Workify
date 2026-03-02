@@ -1,20 +1,44 @@
-# backend/app/services/auth_service.py
+import bcrypt
 from app.models.user_model import UserModel
-from app.extensions import bcrypt
+
 
 class AuthService:
-    @staticmethod
-    def register(email, password):
-        if UserModel.find_by_email(email):
-            return {"error": "User already exists"}, 400
 
-        hashed_pw = bcrypt.generate_password_hash(password).decode('utf-8')
-        user = UserModel.create_user(email, hashed_pw)
-        return {"message": "User created", "id": str(user["_id"])}, 201
+    @staticmethod
+    def register(email, password, role='client', first_name=None, last_name=None):
+        # Check if user exists
+        if UserModel.find_by_email(email):
+            return {"error": "Email already exists"}, 400
+
+        # Hash password with bcrypt
+        hashed_password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
+
+        user = UserModel.create_user(
+            email=email,
+            password_hash=hashed_password.decode('utf-8'),  # store as string
+            role=role,
+            first_name=first_name,
+            last_name=last_name
+        )
+        return {"message": "User registered successfully", "user_id": str(user["_id"])}, 201
 
     @staticmethod
     def login(email, password):
         user = UserModel.find_by_email(email)
-        if not user or not bcrypt.check_password_hash(user["password"], password):
-            return {"error": "Invalid credentials"}, 401
-        return {"message": "Login successful", "email": user["email"]}, 200
+        if not user:
+            return {"error": "Invalid email or password"}, 401
+
+        # Verify password
+        if not bcrypt.checkpw(password.encode('utf-8'), user['password'].encode('utf-8')):
+            return {"error": "Invalid email or password"}, 401
+
+        # Optionally generate JWT here
+        return {
+            "message": "Login successful",
+            "user": {
+                "id": str(user["_id"]),
+                "email": user["email"],
+                "role": user["role"],
+                "status": user["status"]
+            }
+        }, 200

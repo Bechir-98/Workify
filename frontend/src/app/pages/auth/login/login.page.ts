@@ -35,14 +35,21 @@ export class LoginPage {
     this.loading = true;
 
     this.authService.login(this.user).subscribe({
-      next: async (res: unknown) => {
+      next: async (res: any) => {
         this.loading = false;
         console.log('✅ Login successful:', res);
 
-        await this.presentToast('Login successful!', 'success');
+        // save JWT and user info
+        if (res.access_token) {
+          localStorage.setItem('token', res.access_token);
+        }
+        if (res.user && res.user.id) {
+          localStorage.setItem('userId', res.user.id);
+          localStorage.setItem('userEmail', res.user.email || '');
+          localStorage.setItem('userRole', res.user.role || '');
+        }
 
-        // Optionally save token or user info
-        // localStorage.setItem('token', res.token);
+        await this.presentToast('Login successful!', 'success');
 
         // Navigate to the home/dashboard page
         this.router.navigate(['/home']);

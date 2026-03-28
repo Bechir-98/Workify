@@ -41,13 +41,24 @@
 </ion-header>
 
 <ion-content class="chat-content" #messageList>
-  <div class="messages-wrap">
+  <div *ngIf="loading" class="loading-state">
+    <ion-spinner></ion-spinner>
+    <p>Loading messages...</p>
+  </div>
+
+  <div *ngIf="error && !loading" class="error-state">
+    <ion-icon name="alert-circle-outline"></ion-icon>
+    <p>{{ error }}</p>
+    <ion-button (click)="retry()">Retry</ion-button>
+  </div>
+
+  <div class="messages-wrap" *ngIf="!loading && !error">
 
     <div class="date-label">Today</div>
 
     <ng-container *ngFor="let msg of messages">
 
-      <div class="msg-row msg-row--theirs" *ngIf="!msg.mine">
+      <div class="msg-row msg-row--theirs" *ngIf="msg.sender_id !== currentUserId">
         <div class="msg-avatar-sm" *ngIf="contact.avatarSeed">
           <img [src]="avatarUrl(contact.avatarSeed)" [alt]="contact.name" />
         </div>
@@ -64,7 +75,7 @@
         </div>
       </div>
 
-      <div class="msg-row msg-row--mine" *ngIf="msg.mine">
+      <div class="msg-row msg-row--mine" *ngIf="msg.sender_id === currentUserId">
         <div class="bubble bubble--mine">
           <p>{{ msg.text }}</p>
           <div class="bubble-meta">
@@ -83,7 +94,7 @@
 </ion-content>
 
 
-<ion-footer class="ion-no-border">
+<ion-footer class="ion-no-border chat-footer">
   <ion-toolbar class="input-toolbar">
 
     <div class="input-bar">

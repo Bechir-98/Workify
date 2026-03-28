@@ -46,12 +46,22 @@ export class RegisterPage {
     };
 
     this.authService.register(payload).subscribe({
-      next: async (res: unknown) => {
+      next: async (res: any) => {
         this.loading = false;
         console.log('✅ Registration successful:', res);
+
+        if (res.access_token) {
+          localStorage.setItem('token', res.access_token);
+        }
+        if (res.user && res.user.id) {
+          localStorage.setItem('userId', res.user.id);
+          localStorage.setItem('userEmail', res.user.email || '');
+          localStorage.setItem('userRole', res.user.role || '');
+        }
+
         await this.presentToast('Account created successfully!', 'success');
         const redirectPath =
-          payload.role === 'freelancer' ? '/profile-setup' : '/login';
+          payload.role === 'freelancer' ? '/profile-setup' : '/home';
         this.router.navigate([redirectPath]);
       },
       error: async (err: HttpErrorResponse) => {

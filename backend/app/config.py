@@ -18,3 +18,5 @@ class Config:
     MONGO_DB_NAME = os.getenv("MONGO_DB_NAME", "workify")
     MONGO_URI = _ensure_db_in_mongo_uri(os.getenv("MONGO_URI"), MONGO_DB_NAME)
     SECRET_KEY = os.getenv("SECRET_KEY")
+    JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", os.getenv("SECRET_KEY", "super-secret-key"))
+    JWT_ACCESS_TOKEN_EXPIRES = False  # optional: set expiry policy (can use timedelta)

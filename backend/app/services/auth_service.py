@@ -1,4 +1,5 @@
 import bcrypt
+from flask_jwt_extended import create_access_token
 from app.models.user_model import UserModel
 
 
@@ -20,7 +21,17 @@ class AuthService:
             first_name=first_name,
             last_name=last_name
         )
-        return {"message": "User registered successfully", "user_id": str(user["_id"])}, 201
+
+        access_token = create_access_token(identity=str(user["_id"]))
+        return {
+            "message": "User registered successfully",
+            "user": {
+                "id": str(user["_id"]),
+                "email": user["email"],
+                "role": user["role"]
+            },
+            "access_token": access_token
+        }, 201
 
     @staticmethod
     def login(email, password):
@@ -32,7 +43,8 @@ class AuthService:
         if not bcrypt.checkpw(password.encode('utf-8'), user['password'].encode('utf-8')):
             return {"error": "Invalid email or password"}, 401
 
-        # Optionally generate JWT here
+        # Generate JWT token for the user
+        access_token = create_access_token(identity=str(user["_id"]))
         return {
             "message": "Login successful",
             "user": {
@@ -40,5 +52,6 @@ class AuthService:
                 "email": user["email"],
                 "role": user["role"],
                 "status": user["status"]
-            }
+            },
+            "access_token": access_token
         }, 200

@@ -18,10 +18,16 @@ const routes: Routes = [
     loadChildren: () => import('./profile-setup/profile-setup.module').then( m => m.ProfileSetupPageModule)
   },
 
+  {
+    path: 'job-marketplace',
+    loadChildren: () =>
+      import('./job-marketplace/job-marketplace.module').then(m => m.JobMarketplacePageModule)
+  },
+
 
 {
     path: '**',
-    redirectTo: 'login'
+    redirectTo: 'job-marketplace'
   },
 
 ];

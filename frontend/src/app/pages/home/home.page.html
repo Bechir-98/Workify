@@ -139,7 +139,7 @@
     <div class="category-filter">
       <ion-segment 
         [value]="activeCategory"
-        (ionChange)="onCategorySelect($event.detail.value || '')"
+        (ionChange)="onCategorySelect($event);"
         class="segment-tabs">
         <ion-segment-button 
           *ngFor="let category of categories"

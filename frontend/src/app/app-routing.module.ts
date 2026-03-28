@@ -26,7 +26,16 @@ const routes: Routes = [
         path: 'chat/:id',
         loadChildren: () =>
           import('./pages/message/chat/chat.module').then(m => m.ChatPageModule)
-      }
+      },
+  {
+    path: 'home',
+    loadChildren: () => import('./pages/home/home.module').then(m => m.HomePageModule)
+  },
+  {
+    path: '',
+    redirectTo: 'home',
+    pathMatch: 'full'
+  }
 
 
 

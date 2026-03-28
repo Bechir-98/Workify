@@ -137,8 +137,11 @@ export class HomePage implements OnInit {
   }
 
   // Client methods
-  onCategorySelect(category: string) {
-    this.activeCategory = category;
+  onCategorySelect(event: any) {
+    const category = event?.detail?.value;
+    if (category) {
+      this.activeCategory = category;
+    }
     // Could filter gigs here based on category
   }
 

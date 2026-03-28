@@ -55,10 +55,19 @@
             <label class="field-label">Professional Title</label>
             <ion-input class="custom-input" placeholder="Full-Stack Developer | AI Specialist" formControlName="title"></ion-input>
           </div>
-          <div class="form-field">
-            <label class="field-label">Location</label>
-            <ion-input class="custom-input" placeholder="Country / City" formControlName="location"></ion-input>
-          </div>
+<div class="form-field">
+  <label class="field-label">Location</label>
+  <ion-select
+    class="custom-input"
+    placeholder="Select Country"
+    formControlName="location"
+    interface="popover"
+  >
+    <ion-select-option *ngFor="let country of countries" [value]="country">
+      {{ country.name }}
+    </ion-select-option>
+  </ion-select>
+</div>
         </div>
       </div>
 

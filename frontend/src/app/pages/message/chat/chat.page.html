@@ -1,0 +1,116 @@
+<ion-header class="chat-header ion-no-border">
+  <ion-toolbar>
+
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/inbox" class="back-btn"></ion-back-button>
+    </ion-buttons>
+
+    <div class="header-contact">
+      <div class="header-avatar" *ngIf="contact.avatarSeed">
+        <img [src]="avatarUrl(contact.avatarSeed)" [alt]="contact.name" />
+        <span class="online-dot" *ngIf="contact.isOnline"></span>
+      </div>
+
+      <div
+        class="header-avatar header-avatar--icon"
+        [class.header-avatar--blue]="contact.avatarBg === 'icon-blue'"
+        [class.header-avatar--amber]="contact.avatarBg === 'icon-amber'"
+        *ngIf="contact.avatarIcon"
+      >
+        <ion-icon [name]="contact.avatarIcon"></ion-icon>
+        <span class="online-dot" *ngIf="contact.isOnline"></span>
+      </div>
+
+      <div class="header-info">
+        <span class="header-name">{{ contact.name }}</span>
+        <span class="header-status">
+          <span class="status-dot" [class.status-dot--online]="contact.isOnline"></span>
+          {{ contact.isOnline ? 'Online' : 'Offline' }}
+        </span>
+      </div>
+    </div>
+
+    <!-- only kebab menu remains -->
+    <ion-buttons slot="end">
+      <ion-button fill="clear" class="action-btn">
+        <ion-icon name="ellipsis-vertical-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="chat-content" #messageList>
+  <div class="messages-wrap">
+
+    <div class="date-label">Today</div>
+
+    <ng-container *ngFor="let msg of messages">
+
+      <div class="msg-row msg-row--theirs" *ngIf="!msg.mine">
+        <div class="msg-avatar-sm" *ngIf="contact.avatarSeed">
+          <img [src]="avatarUrl(contact.avatarSeed)" [alt]="contact.name" />
+        </div>
+        <div class="msg-avatar-sm msg-avatar-sm--icon"
+             [class.msg-avatar-sm--blue]="contact.avatarBg === 'icon-blue'"
+             [class.msg-avatar-sm--amber]="contact.avatarBg === 'icon-amber'"
+             *ngIf="contact.avatarIcon"
+        >
+          <ion-icon [name]="contact.avatarIcon"></ion-icon>
+        </div>
+        <div class="bubble bubble--theirs">
+          <p>{{ msg.text }}</p>
+          <span class="bubble-time">{{ msg.timestamp }}</span>
+        </div>
+      </div>
+
+      <div class="msg-row msg-row--mine" *ngIf="msg.mine">
+        <div class="bubble bubble--mine">
+          <p>{{ msg.text }}</p>
+          <div class="bubble-meta">
+            <span class="bubble-time">{{ msg.timestamp }}</span>
+            <ion-icon
+              [name]="msg.status === 'read' ? 'checkmark-done' : 'checkmark'"
+              class="read-icon"
+              [class.read-icon--read]="msg.status === 'read'"
+            ></ion-icon>
+          </div>
+        </div>
+      </div>
+
+    </ng-container>
+  </div>
+</ion-content>
+
+
+<ion-footer class="ion-no-border">
+  <ion-toolbar class="input-toolbar">
+
+    <div class="input-bar">
+
+      <button class="attach-btn">
+        <ion-icon name="attach-outline"></ion-icon>
+      </button>
+
+      <div class="input-wrap">
+        <textarea
+          class="msg-input"
+          placeholder="Type a message..."
+          [(ngModel)]="newMessage"
+          (keydown)="onEnter($event)"
+          rows="1"
+        ></textarea>
+      </div>
+
+      <button
+        class="send-btn"
+        [class.send-btn--active]="newMessage.trim()"
+        (click)="send()"
+      >
+        <ion-icon name="send"></ion-icon>
+      </button>
+
+    </div>
+
+  </ion-toolbar>
+</ion-footer>

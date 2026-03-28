@@ -18,12 +18,22 @@ const routes: Routes = [
     loadChildren: () => import('./profile-setup/profile-setup.module').then( m => m.ProfileSetupPageModule)
   },
 
-
-{
-    path: '**',
-    redirectTo: 'login'
+  {
+    path: 'inbox',
+    loadChildren: () => import('./pages/message/inbox/inbox.module').then( m => m.InboxPageModule)
   },
+  {
+        path: 'chat/:id',
+        loadChildren: () =>
+          import('./pages/message/chat/chat.module').then(m => m.ChatPageModule)
+      }
 
+
+
+// {
+//     path: '**',
+//     redirectTo: 'login'
+//   },
 ];
 
 @NgModule({

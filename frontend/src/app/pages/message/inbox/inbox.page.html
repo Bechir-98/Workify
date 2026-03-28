@@ -1,0 +1,82 @@
+<ion-header class="messages-header ion-no-border">
+  <ion-toolbar>
+    <div class="app-header" slot="start">
+      <div class="brand-icon">
+        <ion-icon name="layers-outline"></ion-icon>
+      </div>
+      <span class="brand-name">FreelanceHub</span>
+    </div>
+    <ion-buttons slot="end">
+      <ion-button class="help-btn" fill="clear">Help</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="messages-content">
+  <div class="page-inner">
+
+    <h1 class="page-title">Messages</h1>
+
+    <div class="search-wrap">
+      <ion-icon name="search-outline" class="search-icon"></ion-icon>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search conversations..."
+        [(ngModel)]="searchQuery"
+      />
+    </div>
+
+    <div class="filter-row">
+      <button
+        *ngFor="let f of filters"
+        class="filter-pill"
+        [class.filter-pill--active]="activeFilter === f.value"
+        (click)="setFilter(f.value)"
+      >
+        {{ f.label }}
+      </button>
+    </div>
+
+    <div class="conv-list">
+      <ng-container *ngFor="let conv of filteredConversations">
+        <a [routerLink]="['/chat', conv.id]" class="conv-item">
+
+          <div class="avatar-wrap" *ngIf="conv.avatarSeed">
+            <img [src]="avatarUrl(conv.avatarSeed)" [alt]="conv.name" class="avatar-img" />
+            <span class="unread-dot" *ngIf="conv.unread"></span>
+          </div>
+
+          <div
+            class="avatar-icon-wrap"
+            [class.avatar-icon-wrap--blue]="conv.avatarBg === 'icon-blue'"
+            [class.avatar-icon-wrap--amber]="conv.avatarBg === 'icon-amber'"
+            *ngIf="conv.avatarIcon"
+          >
+            <ion-icon [name]="conv.avatarIcon"></ion-icon>
+          </div>
+
+          <div class="conv-body">
+            <div class="conv-row-top">
+              <span class="conv-name">{{ conv.name }}</span>
+              <span class="conv-timestamp" [class.conv-timestamp--unread]="conv.unread">
+            {{ conv.timestamp }}
+          </span>
+            </div>
+            <p class="conv-preview" [class.conv-preview--unread]="conv.unread">
+              {{ conv.lastMessage }}
+            </p>
+          </div>
+
+        </a>
+      </ng-container>
+
+      <div class="empty-state" *ngIf="filteredConversations.length === 0">
+        <ion-icon name="chatbubbles-outline"></ion-icon>
+        <p>No conversations found</p>
+      </div>
+    </div>
+
+    <div class="bottom-spacer"></div>
+  </div>
+</ion-content>

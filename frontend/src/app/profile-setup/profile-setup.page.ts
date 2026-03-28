@@ -3,6 +3,7 @@ import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AlertController } from '@ionic/angular';
 import { animate, keyframes, style, transition, trigger } from '@angular/animations';
+import { COUNTRIES } from '../models/countries';
 
 interface EducationEntry {
   degree: string;
@@ -32,6 +33,8 @@ interface HealthCard {
   complete: boolean;
 }
 
+
+
 @Component({
   selector: 'app-profile-setup',
   templateUrl: './profile-setup.page.html',
@@ -53,6 +56,7 @@ export class ProfileSetupPage {
   currentStep = 0;
   readonly totalSteps = 6;
   showNudgeModal = false;
+  countries = COUNTRIES;
 
   readonly stepMeta: StepMeta[] = [
     { id: 1, title: 'Basic Info', subtitle: "Let's get the essentials set up." },

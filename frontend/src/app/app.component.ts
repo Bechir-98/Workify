@@ -7,7 +7,7 @@ import { Component } from '@angular/core';
   standalone: false,
 })
 export class AppComponent {
-  showBottomNav = true;
+  showBottomNav: boolean = true;
 
   constructor() {}
 }

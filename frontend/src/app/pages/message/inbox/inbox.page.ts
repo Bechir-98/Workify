@@ -32,50 +32,7 @@ export class InboxPage implements OnInit {
     { label: 'Archived', value: 'archived' },
   ];
 
-  conversations: ConversationUI[] = [
-    {
-      id: '1',
-      name: 'Alex Morgan',
-      avatarSeed: 'Alex',
-      lastMessage: 'Just sent the first draft of the logo project...',
-      timestamp: '2m ago',
-      unread: true,
-    },
-    {
-      id: '2',
-      name: 'Sarah Chen',
-      avatarSeed: 'Sarah',
-      lastMessage: 'The source code works perfectly! Thanks Sarah.',
-      timestamp: '1h ago',
-      unread: false,
-    },
-    {
-      id: '3',
-      name: 'FreelanceHub Admin',
-      avatarIcon: 'shield-checkmark-outline',
-      avatarBg: 'icon-blue',
-      lastMessage: "Your service 'Logo Design' has been approved.",
-      timestamp: '3h ago',
-      unread: false,
-    },
-    {
-      id: '4',
-      name: 'Mark Wilson',
-      avatarSeed: 'Wilson',
-      lastMessage: 'Can we jump on a quick call to discuss the...',
-      timestamp: 'Yesterday',
-      unread: false,
-    },
-    {
-      id: '5',
-      name: 'Digital Store',
-      avatarIcon: 'bag-handle-outline',
-      avatarBg: 'icon-amber',
-      lastMessage: 'New purchase: Python AI Starter Kit v2.1',
-      timestamp: '2 days ago',
-      unread: false,
-    },
-  ];
+  conversations: ConversationUI[] = [];
 
   constructor(private messagesService: MessagesService) {}
 

@@ -31,14 +31,7 @@ export class ChatPage implements OnInit, AfterViewChecked {
   conversationId: string | null = null;
   currentUserId = localStorage.getItem('userId') || 'mock-user-id';
 
-  // Mock contacts — in a real app this would come from a service
-  private contacts: Contact[] = [
-    { id: '1', name: 'Alex Morgan',        avatarSeed: 'Alex',   role: 'Logo Designer',      isOnline: true  },
-    { id: '2', name: 'Sarah Chen',         avatarSeed: 'Sarah',  role: 'Full-Stack Dev',     isOnline: true  },
-    { id: '3', name: 'FreelanceHub Admin', avatarIcon: 'shield-checkmark-outline', avatarBg: 'icon-blue', role: 'Support', isOnline: true },
-    { id: '4', name: 'Mark Wilson',        avatarSeed: 'Wilson', role: 'UI/UX Designer',     isOnline: false },
-    { id: '5', name: 'Digital Store',      avatarIcon: 'bag-handle-outline', avatarBg: 'icon-amber', role: 'Marketplace', isOnline: false },
-  ];
+  private contacts: Contact[] = [];
 
   constructor(
     private route: ActivatedRoute,

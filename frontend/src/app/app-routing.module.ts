@@ -21,7 +21,11 @@ const routes: Routes = [
   {
     path: 'inbox',
     loadChildren: () => import('./pages/message/inbox/inbox.module').then( m => m.InboxPageModule)
+    path: 'job-marketplace',
+    loadChildren: () =>
+      import('./job-marketplace/job-marketplace.module').then(m => m.JobMarketplacePageModule)
   },
+
   {
         path: 'chat/:id',
         loadChildren: () =>

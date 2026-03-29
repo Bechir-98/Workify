@@ -4,6 +4,8 @@ from .extensions import mongo, bcrypt, jwt
 from .config import Config
 from .routes.auth_routes import auth_bp
 from .routes.messages_routes import messages_bp
+from .routes.store_routes import store_bp
+from .routes.users_routes import users_bp
 
 def create_app():
     app = Flask(__name__)
@@ -16,6 +18,8 @@ def create_app():
 
     app.register_blueprint(auth_bp, url_prefix='/api/auth')
     app.register_blueprint(messages_bp, url_prefix='/api/messages')
+    app.register_blueprint(store_bp, url_prefix='/api/home')
+    app.register_blueprint(users_bp, url_prefix='/api/users')
 
     @app.route('/')
     def home():

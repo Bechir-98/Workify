@@ -51,7 +51,7 @@ export class LoginPage {
 
         await this.presentToast('Login successful!', 'success');
 
-        // Navigate to the home/dashboard page
+        // Navigate to home (role-based dashboard)
         this.router.navigate(['/home']);
       },
       error: async (err: HttpErrorResponse) => {

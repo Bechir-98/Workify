@@ -1,0 +1,189 @@
+<ion-header class="ion-no-border" [collapse]="'condense'">
+  <ion-toolbar class="header-toolbar">
+    <ion-title>
+      <div class="logo-section">
+        <ion-icon name="layers-outline" class="logo-icon"></ion-icon>
+        <span class="logo-text">FreelanceHub</span>
+      </div>
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button>
+        <ion-text class="help-btn">Help</ion-text>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="home-content">
+  <!-- FREELANCER DASHBOARD VIEW -->
+  <div *ngIf="userRole === 'freelancer'" class="dashboard-container">
+    <!-- Greeting & Overview -->
+    <div class="greeting-section">
+      <p class="greeting-label">Overview</p>
+      <h1 class="greeting-title">Hello, {{ userName }}</h1>
+    </div>
+
+    <!-- Earnings Card -->
+    <ion-card class="earnings-card">
+      <ion-card-content>
+        <div class="earnings-header">
+          <div>
+            <p class="earnings-label">Available Earnings</p>
+            <h2 class="earnings-amount">${{ earnings.balance.toFixed(2) }}</h2>
+          </div>
+          <div class="earnings-icon">
+            <ion-icon name="trending-up-outline"></ion-icon>
+          </div>
+        </div>
+        <div class="earnings-actions">
+          <ion-button expand="block" class="withdraw-btn" (click)="onWithdraw()">
+            Withdraw
+          </ion-button>
+          <ion-button expand="block" class="history-btn" (click)="onViewEarningsHistory()">
+            View History
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+      <ion-button expand="block" lines="none" class="action-btn create-gig" (click)="onCreateNewGig()">
+        <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+        <div class="action-text">
+          <p class="action-title">New Gig</p>
+          <p class="action-subtitle">Start selling services</p>
+        </div>
+      </ion-button>
+      <ion-button expand="block" lines="none" class="action-btn browse-offers" (click)="onBrowseOffers()">
+        <ion-icon slot="start" name="search-outline"></ion-icon>
+        <div class="action-text">
+          <p class="action-title">Browse Offers</p>
+          <p class="action-subtitle">Find client projects</p>
+        </div>
+      </ion-button>
+    </div>
+
+    <!-- Active Gigs -->
+    <div class="section">
+      <div class="section-header">
+        <h2 class="section-title">Active Gigs</h2>
+        <ion-button lines="none" (click)="onViewAllGigs()" class="view-all-link">
+          View All
+        </ion-button>
+      </div>
+
+      <div class="gigs-list">
+        <ion-card *ngFor="let gig of activeGigs" class="gig-card" (click)="onGigClick_Freelancer(gig)">
+          <ion-card-content>
+            <div class="gig-item">
+              <img [src]="gig.image" class="gig-thumbnail" />
+              <div class="gig-info">
+                <h4 class="gig-title">{{ gig.title }}</h4>
+                <div class="gig-meta">
+                  <ion-badge 
+                    [color]="gig.status === 'Approved' ? 'success' : 'warning'">
+                    {{ gig.status }}
+                  </ion-badge>
+                  <span class="gig-orders">• {{ gig.orders }} Orders</span>
+                </div>
+              </div>
+              <p class="gig-price">${{ gig.price }}</p>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </div>
+
+    <!-- Recent Proposals -->
+    <div class="section">
+      <h2 class="section-title">Recent Proposals</h2>
+      
+      <ion-card *ngFor="let proposal of recentProposals" class="proposal-card" (click)="onProposalClick(proposal)">
+        <ion-card-content>
+          <div class="proposal-header">
+            <div>
+              <h4 class="proposal-title">{{ proposal.title }}</h4>
+              <p class="proposal-client">Sent to {{ proposal.clientName }}</p>
+            </div>
+            <span class="proposal-price">${{ proposal.price }}</span>
+          </div>
+          <div class="proposal-footer">
+            <div class="proposal-time">
+              <ion-icon name="time-outline"></ion-icon>
+              <span>Sent {{ proposal.sentDaysAgo }} days ago</span>
+            </div>
+            <ion-badge [color]="proposal.status === 'Waiting' ? 'primary' : 'success'">
+              {{ proposal.status }}
+            </ion-badge>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </div>
+
+  <!-- CLIENT GIGS BROWSE VIEW -->
+  <div *ngIf="userRole === 'client'" class="gigs-browse-container">
+    <!-- Header & Search -->
+    <div class="search-section">
+      <h1 class="browse-title">Explore Gigs</h1>
+      <ion-searchbar 
+        [value]="searchQuery"
+        (ionChange)="onSearchChange($event.detail.value || '')"
+        placeholder="Search services..."
+        class="search-bar">
+      </ion-searchbar>
+    </div>
+
+    <!-- Category Filter -->
+    <div class="category-filter">
+      <ion-segment 
+        [value]="activeCategory"
+        (ionChange)="onCategorySelect($event.detail.value || '')"
+        class="segment-tabs">
+        <ion-segment-button 
+          *ngFor="let category of categories"
+          [value]="category"
+          class="segment-button">
+          {{ category }}
+        </ion-segment-button>
+      </ion-segment>
+    </div>
+
+    <!-- Gigs Grid -->
+    <div class="gigs-grid">
+      <ion-card 
+        *ngFor="let gig of gigs" 
+        class="gig-browse-card"
+        (click)="onGigClick(gig)">
+        <img [src]="gig.image" class="gig-image" />
+        
+        <div class="gig-rating">
+          <ion-icon name="star"></ion-icon>
+          <span>{{ gig.rating }}</span>
+        </div>
+
+        <ion-card-content class="gig-content">
+          <div class="freelancer-info">
+            <img [src]="'https://api.dicebear.com/7.x/avataaars/svg?seed=' + gig.freelancerSeed"
+              class="freelancer-avatar" />
+            <span class="freelancer-name">{{ gig.freelancerName }}</span>
+          </div>
+
+          <h3 class="gig-browse-title">{{ gig.title }}</h3>
+
+          <div class="gig-footer">
+            <div class="delivery-info">
+              <ion-icon name="time-outline"></ion-icon>
+              <span class="delivery-text">{{ gig.deliveryDays }} days delivery</span>
+            </div>
+            <div class="price-info">
+              <p class="price-label">Starting at</p>
+              <p class="price-amount">${{ gig.price }}</p>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </div>
+</ion-content>

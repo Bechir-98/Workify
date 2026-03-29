@@ -1,8 +1,9 @@
 from flask import Flask, render_template
 from flask_cors import CORS
-from .extensions import mongo, bcrypt
+from .extensions import mongo, bcrypt, jwt
 from .config import Config
 from .routes.auth_routes import auth_bp
+from .routes.messages_routes import messages_bp
 from .utils.gig_helper import gig_bp
 from .routes.gigs_routes import gigs_bp
 
@@ -13,8 +14,10 @@ def create_app():
 
     mongo.init_app(app)
     bcrypt.init_app(app)
+    jwt.init_app(app)
 
     app.register_blueprint(auth_bp, url_prefix='/api/auth')
+    app.register_blueprint(messages_bp, url_prefix='/api/messages')
     app.register_blueprint(gigs_bp, url_prefix='/api/gigs')
 
     @app.route('/')

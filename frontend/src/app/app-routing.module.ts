@@ -19,17 +19,25 @@ const routes: Routes = [
   },
 
   {
+    path: 'inbox',
+    loadChildren: () => import('./pages/message/inbox/inbox.module').then( m => m.InboxPageModule)
     path: 'job-marketplace',
     loadChildren: () =>
       import('./job-marketplace/job-marketplace.module').then(m => m.JobMarketplacePageModule)
   },
 
+  {
+        path: 'chat/:id',
+        loadChildren: () =>
+          import('./pages/message/chat/chat.module').then(m => m.ChatPageModule)
+      }
 
-{
-    path: '**',
-    redirectTo: 'job-marketplace'
-  },
 
+
+// {
+//     path: '**',
+//     redirectTo: 'login'
+//   },
 ];
 
 @NgModule({

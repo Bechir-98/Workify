@@ -1,0 +1,11 @@
+<div class="bottom-nav">
+  <button
+    *ngFor="let item of navItems"
+    class="nav-item"
+    [class.nav-item--active]="isActive(item.route)"
+    (click)="navigate(item.route)"
+  >
+    <ion-icon [name]="item.icon"></ion-icon>
+    <span class="nav-label">{{ item.label }}</span>
+  </button>
+</div>

@@ -53,8 +53,8 @@ export class LoginPage {
 
         await this.presentToast('Login successful!', 'success');
 
-        // Navigate to profile setup for all users (since we're on auth branch)
-        this.router.navigate(['/profile-setup']);
+        // Navigate to home (role-based dashboard)
+        this.router.navigate(['/home']);
       },
       error: async (err: HttpErrorResponse) => {
         this.loading = false;

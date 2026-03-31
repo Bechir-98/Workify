@@ -1,4 +1,5 @@
 from flask import Blueprint, jsonify
+from flask_jwt_extended import jwt_required
 
 store_bp = Blueprint('store_bp', __name__)
 
@@ -65,4 +66,8 @@ def get_dashboard():
             }
         ],
     }
+<<<<<<< HEAD
     return jsonify(data), 200
+=======
+    return jsonify(data), 200
+>>>>>>> home

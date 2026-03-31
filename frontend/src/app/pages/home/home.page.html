@@ -15,6 +15,11 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="home-content">
+  <div *ngIf="loading" class="loading-wrapper">
+    <ion-spinner name="crescent"></ion-spinner>
+  </div>
+  <ion-text *ngIf="error" color="danger" class="error-text">{{ error }}</ion-text>
+
   <!-- FREELANCER DASHBOARD VIEW -->
   <div *ngIf="userRole === 'freelancer'" class="dashboard-container">
     <!-- Greeting & Overview -->
@@ -139,7 +144,7 @@
     <div class="category-filter">
       <ion-segment 
         [value]="activeCategory"
-        (ionChange)="onCategorySelect($event.detail.value || '')"
+        (ionChange)="onCategorySelect($event);"
         class="segment-tabs">
         <ion-segment-button 
           *ngFor="let category of categories"

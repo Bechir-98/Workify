@@ -13,6 +13,7 @@ def get_current_user():
     if not user:
         return jsonify({'error': 'User not found'}), 404
 
+    # Convert ObjectId to string when needed
     profile = {
         'id': str(user.get('_id')) if user.get('_id') else None,
         'email': user.get('email'),
@@ -46,3 +47,5 @@ def update_profile():
 
     updated_user = UserModel.find_by_id(user_id)
     return jsonify({'message': 'Profile updated', 'user': updated_user}), 200
+    }
+    return jsonify({'user': profile}), 200

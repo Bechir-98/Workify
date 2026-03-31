@@ -1,10 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Inject } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AlertController, LoadingController, ToastController } from '@ionic/angular';
-import { UsersService, UserProfile } from '../services/api/users/users.service';
+import { UsersService, } from '../services/api/users/users.service';
 import { ProfileService, Category, EducationDegree, Currency } from '../services/api/profile/profile.service';
 import { animate, keyframes, style, transition, trigger } from '@angular/animations';
+import { User } from '../models/user.model';
 
 interface EducationEntry {
   degree: string;
@@ -69,7 +70,7 @@ export class ProfileSetupPage implements OnInit {
   showNudgeModal = false;
   loadingProfile = false;
   savingProfile = false;
-  currentUser?: UserProfile;
+  currentUser?: User;
 
   // Real data from backend
   categories: Category[] = [];
@@ -102,7 +103,7 @@ export class ProfileSetupPage implements OnInit {
     private loadingCtrl: LoadingController,
     private toastController: ToastController,
     private usersService: UsersService,
-    private profileService: ProfileService
+    @Inject(ProfileService) private profileService: ProfileService,
   ) {
     this.profileForm = this.fb.group({
       profilePhoto: [''],

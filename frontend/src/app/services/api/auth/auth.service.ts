@@ -20,21 +20,17 @@ export class AuthService {
   }
 
   setToken(token: string): void {
-    console.log('🔑 Storing token:', token.substring(0, 20) + '...');
     localStorage.setItem('token', token);
-    console.log('✅ Token stored, current token:', this.getToken()?.substring(0, 20) + '...');
   }
 
   getToken(): string | null {
     const token = localStorage.getItem('token');
-    console.log('🔍 Retrieved token:', token ? token.substring(0, 20) + '...' : 'null');
     return token;
   }
 
   isLoggedIn(): boolean {
     const token = this.getToken();
     const loggedIn = !!token;
-    console.log('🔐 Is logged in:', loggedIn);
     return loggedIn;
   }
 

@@ -53,7 +53,7 @@ export class ProfileService {
     return this.http.get<{ skills: string[] }>(`${this.url}/profile/skills`);
   }
 
-  // Search skills with optional filters
+  
   searchSkills(query?: string, category?: string): Observable<{ skills: string[] }> {
     const params: any = {};
     if (query) params.q = query;
@@ -65,12 +65,10 @@ export class ProfileService {
     });
   }
 
-  // Get education degree options
   getEducationDegrees(): Observable<{ degrees: EducationDegree[] }> {
     return this.http.get<{ degrees: EducationDegree[] }>(`${this.url}/profile/education-degrees`);
   }
 
-  // Get currency options
   getCurrencies(): Observable<{ currencies: Currency[] }> {
     return this.http.get<{ currencies: Currency[] }>(`${this.url}/profile/currencies`);
   }

@@ -35,17 +35,26 @@ export class LoginPage {
     this.loading = true;
 
     this.authService.login(this.user).subscribe({
-      next: async (res: unknown) => {
+      next: async (res: any) => {
         this.loading = false;
         console.log('✅ Login successful:', res);
 
+        if (res.access_token) {
+          console.log('🎯 Login response has access_token, storing...');
+          this.authService.setToken(res.access_token);
+          const user = res.user;
+          localStorage.setItem('userRole', user?.role || 'freelancer');
+          localStorage.setItem('userName', `${user?.first_name || ''} ${user?.last_name || ''}`.trim() || user?.email || '');
+          localStorage.setItem('userEmail', user?.email || '');
+          console.log('✅ User data stored in localStorage');
+        } else {
+          console.warn('⚠️ Login response missing access_token:', res);
+        }
+
         await this.presentToast('Login successful!', 'success');
 
-        // Optionally save token or user info
-        // localStorage.setItem('token', res.token);
-
-        // Navigate to the home/dashboard page
-        this.router.navigate(['/home']);
+        // Navigate to profile setup for all users (since we're on auth branch)
+        this.router.navigate(['/profile-setup']);
       },
       error: async (err: HttpErrorResponse) => {
         this.loading = false;

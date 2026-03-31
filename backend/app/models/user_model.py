@@ -57,6 +57,42 @@ class UserModel:
         )
 
     @staticmethod
+    def update_profile(user_id, profile_data):
+        """Update nested profile data and top-level fields."""
+        update_fields = {}
+        if profile_data.get('first_name') is not None:
+            update_fields['first_name'] = profile_data['first_name']
+        if profile_data.get('last_name') is not None:
+            update_fields['last_name'] = profile_data['last_name']
+        if profile_data.get('bio') is not None:
+            update_fields['profile.bio'] = profile_data['bio']
+        if profile_data.get('skills') is not None:
+            update_fields['profile.skills'] = profile_data['skills']
+        if profile_data.get('cv_url') is not None:
+            update_fields['profile.cv_url'] = profile_data['cv_url']
+        if profile_data.get('portfolio') is not None:
+            update_fields['profile.portfolio'] = profile_data['portfolio']
+        if profile_data.get('hourly_rate') is not None:
+            update_fields['profile.hourly_rate'] = profile_data['hourly_rate']
+        if profile_data.get('availability') is not None:
+            update_fields['profile.availability'] = profile_data['availability']
+        if profile_data.get('title') is not None:
+            update_fields['profile.title'] = profile_data['title']
+        if profile_data.get('location') is not None:
+            update_fields['profile.location'] = profile_data['location']
+        if profile_data.get('category') is not None:
+            update_fields['profile.category'] = profile_data['category']
+        if profile_data.get('education') is not None:
+            update_fields['profile.education'] = profile_data['education']
+
+        if update_fields:
+            update_fields['updated_at'] = datetime.utcnow()
+            UserModel._collection().update_one(
+                {"_id": ObjectId(user_id)},
+                {"$set": update_fields}
+            )
+
+    @staticmethod
     def delete_user(user_id):
         """Delete user from MongoDB."""
         UserModel._collection().delete_one({"_id": ObjectId(user_id)})

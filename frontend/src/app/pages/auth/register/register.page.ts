@@ -50,19 +50,17 @@ export class RegisterPage {
         this.loading = false;
         console.log('✅ Registration successful:', res);
 
+        // If backend returns token and user
         if (res.access_token) {
-          localStorage.setItem('token', res.access_token);
-        }
-        if (res.user && res.user.id) {
-          localStorage.setItem('userId', res.user.id);
-          localStorage.setItem('userEmail', res.user.email || '');
-          localStorage.setItem('userRole', res.user.role || '');
+          this.authService.setToken(res.access_token);
+          const user = res.user;
+          localStorage.setItem('userRole', user?.role || payload.role);
+          localStorage.setItem('userName', `${user?.first_name || ''} ${user?.last_name || ''}`.trim() || user?.email || '');
+          localStorage.setItem('userEmail', user?.email || '');
         }
 
         await this.presentToast('Account created successfully!', 'success');
-        const redirectPath =
-          payload.role === 'freelancer' ? '/profile-setup' : '/home';
-        this.router.navigate([redirectPath]);
+        this.router.navigate(['/profile-setup']);
       },
       error: async (err: HttpErrorResponse) => {
         this.loading = false;

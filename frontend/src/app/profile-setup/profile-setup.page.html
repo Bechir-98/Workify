@@ -93,17 +93,22 @@
       <div *ngIf="currentStep === 3">
         <div class="section-block">
           <h2 class="section-label">Primary Category</h2>
+          <p class="section-description">Choose the main category that best describes your expertise</p>
           <div class="category-grid">
             <div
               *ngFor="let cat of categories"
               class="category-card"
-              [class.category-card--active]="selectedCategory === cat"
-              (click)="selectCategory(cat)"
+              [class.category-card--active]="selectedCategory === cat.id"
+              (click)="selectCategory(cat.id)"
+              @fadeInUp
             >
-              <div class="category-icon-wrap" [class.category-icon-wrap--active]="selectedCategory === cat">
-                <ion-icon [name]="getCategoryIcon(cat)"></ion-icon>
+              <div class="category-icon-wrap" [class.category-icon-wrap--active]="selectedCategory === cat.id">
+                <ion-icon [name]="cat.icon"></ion-icon>
               </div>
-              <span class="category-label-text">{{ cat }}</span>
+              <div class="category-content">
+                <span class="category-label-text">{{ cat.name }}</span>
+                <p class="category-description">{{ cat.description }}</p>
+              </div>
             </div>
           </div>
         </div>
@@ -178,11 +183,9 @@
               <div class="form-field">
                 <label class="field-label">Degree</label>
                 <ion-select class="custom-select" placeholder="Select degree" formControlName="degree">
-                  <ion-select-option value="Bachelor">Bachelor</ion-select-option>
-                  <ion-select-option value="Master">Master</ion-select-option>
-                  <ion-select-option value="PhD">PhD</ion-select-option>
-                  <ion-select-option value="Associate">Associate</ion-select-option>
-                  <ion-select-option value="Other">Other</ion-select-option>
+                  <ion-select-option *ngFor="let degree of educationDegrees" [value]="degree.value">
+                    {{ degree.label }}
+                  </ion-select-option>
                 </ion-select>
               </div>
               <div class="form-field">
@@ -240,9 +243,9 @@
           <h2 class="section-label-md">Hourly Rate</h2>
           <div class="rate-row">
             <ion-select class="currency-select" formControlName="currency" interface="popover">
-              <ion-select-option value="USD">USD</ion-select-option>
-              <ion-select-option value="EUR">EUR</ion-select-option>
-              <ion-select-option value="TND">TND</ion-select-option>
+              <ion-select-option *ngFor="let currency of currencies" [value]="currency.code">
+                {{ currency.symbol }} {{ currency.name }}
+              </ion-select-option>
             </ion-select>
             <ion-input class="custom-input rate-input" type="number" placeholder="0.00" formControlName="hourlyRate"></ion-input>
           </div>

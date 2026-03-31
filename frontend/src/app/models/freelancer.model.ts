@@ -10,6 +10,11 @@ export interface Freelancer extends User {
     skills?: string[];
     cvUrl?: string;
     portfolio?: string[];
+    education?: any[];
+    title?: string;
+    location?: string;
+    hourly_rate?: number;
+    availability?: string;
   };
   gigs?: any[]; // optional, can define a Gig interface later
 }

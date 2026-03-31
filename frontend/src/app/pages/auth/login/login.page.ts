@@ -39,20 +39,22 @@ export class LoginPage {
         this.loading = false;
         console.log('✅ Login successful:', res);
 
-        // save JWT and user info
         if (res.access_token) {
-          localStorage.setItem('token', res.access_token);
-        }
-        if (res.user && res.user.id) {
-          localStorage.setItem('userId', res.user.id);
-          localStorage.setItem('userEmail', res.user.email || '');
-          localStorage.setItem('userRole', res.user.role || '');
+          console.log('🎯 Login response has access_token, storing...');
+          this.authService.setToken(res.access_token);
+          const user = res.user;
+          localStorage.setItem('userRole', user?.role || 'freelancer');
+          localStorage.setItem('userName', `${user?.first_name || ''} ${user?.last_name || ''}`.trim() || user?.email || '');
+          localStorage.setItem('userEmail', user?.email || '');
+          console.log('✅ User data stored in localStorage');
+        } else {
+          console.warn('⚠️ Login response missing access_token:', res);
         }
 
         await this.presentToast('Login successful!', 'success');
 
-        // Navigate to the home/dashboard page
-        this.router.navigate(['/home']);
+        // Navigate to profile setup for all users (since we're on auth branch)
+        this.router.navigate(['/profile-setup']);
       },
       error: async (err: HttpErrorResponse) => {
         this.loading = false;

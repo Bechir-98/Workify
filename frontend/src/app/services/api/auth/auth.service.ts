@@ -18,4 +18,26 @@ export class AuthService {
   login(user: User): Observable<any> {
     return this.http.post(`${this.url}/login`, user);
   }
+
+  setToken(token: string): void {
+    localStorage.setItem('token', token);
+  }
+
+  getToken(): string | null {
+    const token = localStorage.getItem('token');
+    return token;
+  }
+
+  isLoggedIn(): boolean {
+    const token = this.getToken();
+    const loggedIn = !!token;
+    return loggedIn;
+  }
+
+  logout(): void {
+    localStorage.removeItem('token');
+    localStorage.removeItem('userRole');
+    localStorage.removeItem('userName');
+    localStorage.removeItem('userEmail');
+  }
 }

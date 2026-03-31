@@ -1,6 +1,20 @@
-export interface User {
+ export interface User {
+  id?: string;
   email: string;
-  password: string;
-  role: 'freelancer' | 'client';
-  status?: 'pending' | 'active' | 'blocked';
+  password:string;
+  first_name?: string;
+  last_name?: string;
+  role?: string;
+  status?: string;
+  profile?: {
+    bio?: string;
+    skills?: string[];
+    cv_url?: string;
+    portfolio?: any[];
+    education?: any[];
+    title?: string;
+    location?: string;
+    hourly_rate?: number;
+    availability?: string;
+  };
 }

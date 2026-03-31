@@ -23,14 +23,18 @@ class AuthService:
         )
 
         access_token = create_access_token(identity=str(user["_id"]))
+
         return {
             "message": "User registered successfully",
+            "access_token": access_token,
             "user": {
                 "id": str(user["_id"]),
                 "email": user["email"],
-                "role": user["role"]
-            },
-            "access_token": access_token
+                "first_name": user.get("first_name"),
+                "last_name": user.get("last_name"),
+                "role": user["role"],
+                "status": user["status"]
+            }
         }, 201
 
     @staticmethod
@@ -43,15 +47,17 @@ class AuthService:
         if not bcrypt.checkpw(password.encode('utf-8'), user['password'].encode('utf-8')):
             return {"error": "Invalid email or password"}, 401
 
-        # Generate JWT token for the user
         access_token = create_access_token(identity=str(user["_id"]))
+
         return {
             "message": "Login successful",
+            "access_token": access_token,
             "user": {
                 "id": str(user["_id"]),
                 "email": user["email"],
+                "first_name": user.get("first_name"),
+                "last_name": user.get("last_name"),
                 "role": user["role"],
-                "status": user["status"]
+                "status": user["status"],
             },
-            "access_token": access_token
         }, 200

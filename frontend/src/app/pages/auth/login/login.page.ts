@@ -43,6 +43,7 @@ export class LoginPage {
           console.log('🎯 Login response has access_token, storing...');
           this.authService.setToken(res.access_token);
           const user = res.user;
+          localStorage.setItem('userId', user?.id || '');
           localStorage.setItem('userRole', user?.role || 'freelancer');
           localStorage.setItem('userName', `${user?.first_name || ''} ${user?.last_name || ''}`.trim() || user?.email || '');
           localStorage.setItem('userEmail', user?.email || '');

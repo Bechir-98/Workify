@@ -11,8 +11,7 @@ export class BottomNavComponent {
 
   navItems = [
     { label: 'Home',    icon: 'grid-outline',       route: '/home'     },
-    { label: 'Gigs',    icon: 'search-outline',      route: '/gigs'     },
-    { label: 'Store',   icon: 'bag-handle-outline',  route: '/store'    },
+    { label: 'Users',   icon: 'people-outline',      route: '/users'    },
     { label: 'Inbox',   icon: 'chatbox-outline',     route: '/inbox'    },
     { label: 'Profile', icon: 'person-outline',      route: '/profile'  },
   ];

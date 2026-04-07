@@ -126,14 +126,18 @@
 // ─── Content ──────────────────────────────────────────────────────────
 .chat-content {
   --background: var(--color-slate-50);
-  padding-bottom: calc(80px + 70px + env(safe-area-inset-bottom));
 }
 
 .messages-wrap {
-  padding: 16px 16px 24px;
+  padding: 16px 16px calc(180px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.messages-end-spacer {
+  height: calc(96px + env(safe-area-inset-bottom));
+  flex: 0 0 auto;
 }
 
 // ─── Date label ───────────────────────────────────────────────────────

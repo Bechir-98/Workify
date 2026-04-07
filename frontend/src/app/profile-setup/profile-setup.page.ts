@@ -1,13 +1,15 @@
-import { Component, OnInit, Inject, ViewChild } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AlertController, LoadingController, ToastController } from '@ionic/angular';
-import { UsersService, } from '../services/api/users/users.service';
-import { ProfileService, Category, EducationDegree, Currency } from '../services/api/profile/profile.service';
-import { FileUploadService } from '../services/api/upload/file-upload.service';
+import { AlertController, ToastController } from '@ionic/angular';
 import { animate, keyframes, style, transition, trigger } from '@angular/animations';
+import { firstValueFrom, Subscription } from 'rxjs';
 import { COUNTRIES } from '../models/countries';
 import { User } from '../models/user.model';
+import { UsersService } from '../services/api/users/users.service';
+import { ProfileService, Category, EducationDegree, Currency } from '../services/api/profile/profile.service';
+import { FileUploadService } from '../services/api/upload/file-upload.service';
+import { environment } from '../../environments/environment';
 
 interface EducationEntry {
   degree: string;
@@ -20,7 +22,6 @@ interface PortfolioEntry {
   title: string;
   description: string;
   link: string;
-  image: string;
 }
 
 interface StepMeta {
@@ -37,7 +38,10 @@ interface HealthCard {
   complete: boolean;
 }
 
-
+interface CountryOption {
+  code: string;
+  name: string;
+}
 
 @Component({
   selector: 'app-profile-setup',
@@ -57,27 +61,26 @@ interface HealthCard {
     trigger('fadeInUp', [
       transition(':enter', [
         style({ opacity: 0, transform: 'translateY(20px)' }),
-        animate('0.3s ease-out', style({ opacity: 1, transform: 'translateY(0)' }))
-      ])
+        animate('0.3s ease-out', style({ opacity: 1, transform: 'translateY(0)' })),
+      ]),
     ]),
     trigger('slideInRight', [
       transition(':enter', [
         style({ opacity: 0, transform: 'translateX(20px)' }),
-        animate('0.3s ease-out', style({ opacity: 1, transform: 'translateX(0)' }))
-      ])
-    ])
+        animate('0.3s ease-out', style({ opacity: 1, transform: 'translateX(0)' })),
+      ]),
+    ]),
   ],
 })
-export class ProfileSetupPage implements OnInit {
+export class ProfileSetupPage implements OnInit, OnDestroy {
+  private readonly uploadsBaseUrl = environment.apiUrl.replace(/\/api$/, '');
   currentStep = 0;
   readonly totalSteps = 6;
   showNudgeModal = false;
   countries = COUNTRIES;
   loadingProfile = false;
   savingProfile = false;
-  currentUser?: User;
 
-  // Real data from backend
   categories: Category[] = [];
   skillsSuggestions: string[] = [];
   educationDegrees: EducationDegree[] = [];
@@ -87,30 +90,32 @@ export class ProfileSetupPage implements OnInit {
   selectedCategory = '';
   skillsSearchTerm = '';
 
-  // Missing properties
   stepMeta: StepMeta[] = [
     { id: 0, title: 'Welcome', subtitle: 'Let\'s set up your profile' },
     { id: 1, title: 'Basic Info', subtitle: 'Tell us about yourself' },
-    { id: 2, title: 'Skills & Category', subtitle: 'What do you do best?' },
-    { id: 3, title: 'Experience', subtitle: 'Share your background' },
-    { id: 4, title: 'Portfolio', subtitle: 'Show your work' },
-    { id: 5, title: 'Pricing', subtitle: 'Set your rates' },
-    { id: 6, title: 'Review', subtitle: 'Almost done!' }
+    { id: 2, title: 'Professional Bio', subtitle: 'Show clients how you work' },
+    { id: 3, title: 'Skills & Category', subtitle: 'What do you do best?' },
+    { id: 4, title: 'Experience', subtitle: 'Share your background' },
+    { id: 5, title: 'Portfolio', subtitle: 'Show your work' },
+    { id: 6, title: 'Pricing & Availability', subtitle: 'Set your rates and availability' },
   ];
-  savedSuccessfully = false;
-
   profileForm: FormGroup;
-  photoFile: File | null = null;
-  cvFile: File | null = null;
   uploading = false;
   uploadingPhotoProgress = 0;
   uploadingCVProgress = 0;
+  loadingMessage = 'Loading your profile...';
+  private uploadProgressSub?: Subscription;
+  private activeUploadType: 'photo' | 'cv' | null = null;
+  readonly compareCountry = (first: CountryOption | string | null, second: CountryOption | string | null): boolean => {
+    const firstCode = typeof first === 'string' ? first : first?.code;
+    const secondCode = typeof second === 'string' ? second : second?.code;
+    return firstCode === secondCode;
+  };
 
   constructor(
     private fb: FormBuilder,
     private router: Router,
     private alertCtrl: AlertController,
-    private loadingCtrl: LoadingController,
     private toastController: ToastController,
     private usersService: UsersService,
     @Inject(ProfileService) private profileService: ProfileService,
@@ -135,17 +140,22 @@ export class ProfileSetupPage implements OnInit {
   }
 
   ngOnInit(): void {
+    this.subscribeToUploadProgress();
     this.loadReferenceData();
     this.loadCurrentUser();
+  }
+
+  ngOnDestroy(): void {
+    this.uploadProgressSub?.unsubscribe();
   }
 
   async loadReferenceData(): Promise<void> {
     try {
       const [categoriesRes, skillsRes, degreesRes, currenciesRes] = await Promise.all([
-        this.profileService.getCategories().toPromise(),
-        this.profileService.getSkills().toPromise(),
-        this.profileService.getEducationDegrees().toPromise(),
-        this.profileService.getCurrencies().toPromise()
+        firstValueFrom(this.profileService.getCategories()),
+        firstValueFrom(this.profileService.getSkills()),
+        firstValueFrom(this.profileService.getEducationDegrees()),
+        firstValueFrom(this.profileService.getCurrencies()),
       ]);
 
       this.categories = categoriesRes?.categories || [];
@@ -154,7 +164,6 @@ export class ProfileSetupPage implements OnInit {
       this.currencies = currenciesRes?.currencies || [];
     } catch (error) {
       console.error('Failed to load reference data:', error);
-      // Fallback to basic mock data if API fails
       this.loadFallbackData();
     }
   }
@@ -164,82 +173,83 @@ export class ProfileSetupPage implements OnInit {
       { id: 'web-dev', name: 'Web Development', icon: 'code-slash-outline', description: 'Frontend, backend, and full-stack development' },
       { id: 'mobile', name: 'Mobile Development', icon: 'phone-portrait-outline', description: 'iOS, Android, and cross-platform apps' },
       { id: 'ai-ml', name: 'AI & Machine Learning', icon: 'hardware-chip-outline', description: 'AI models, data science, and ML solutions' },
-      { id: 'ui-ux', name: 'UI/UX Design', icon: 'color-palette-outline', description: 'User interface and experience design' }
+      { id: 'ui-ux', name: 'UI/UX Design', icon: 'color-palette-outline', description: 'User interface and experience design' },
     ];
     this.skillsSuggestions = ['JavaScript', 'Python', 'React', 'Node.js', 'Figma', 'UI/UX'];
     this.educationDegrees = [
       { value: 'bachelor', label: 'Bachelor\'s Degree' },
       { value: 'master', label: 'Master\'s Degree' },
-      { value: 'phd', label: 'PhD/Doctorate' }
+      { value: 'phd', label: 'PhD/Doctorate' },
     ];
     this.currencies = [
       { code: 'USD', symbol: '$', name: 'US Dollar' },
-      { code: 'EUR', symbol: '€', name: 'Euro' },
-      { code: 'TND', symbol: 'د.ت', name: 'Tunisian Dinar' }
+      { code: 'EUR', symbol: 'EUR', name: 'Euro' },
+      { code: 'TND', symbol: 'TND', name: 'Tunisian Dinar' },
     ];
   }
 
   loadCurrentUser(): void {
-    console.log('🔄 Loading current user profile...');
-    const token = localStorage.getItem('token');
-    console.log('🔑 Token in localStorage:', token ? token.substring(0, 20) + '...' : 'null');
-
     this.loadingProfile = true;
     this.usersService.getCurrentUser().subscribe({
       next: (res) => {
-        console.log('✅ User profile loaded successfully:', res);
         this.loadingProfile = false;
-        this.currentUser = res.user;
-        if (this.currentUser) {
-          const fullName = [this.currentUser.first_name, this.currentUser.last_name]
-            .filter(Boolean)
-            .join(' ');
-          this.profileForm.patchValue({
-            fullName: fullName || '',
-            title: this.currentUser.profile?.title || '',
-            location: this.currentUser.profile?.location || '',
-            bio: this.currentUser.profile?.bio || '',
-            hourlyRate: this.currentUser.profile?.hourly_rate || '',
-            availability: this.currentUser.profile?.availability || 'available_now',
-            cv: this.currentUser.profile?.cv_url || '',
-            category: this.currentUser.profile?.title || '',
-          });
-
-          const skills = this.currentUser.profile?.skills || [];
-          this.selectedSkills = Array.isArray(skills) ? skills : [];
-          const skillsArr = this.profileForm.get('skills') as FormArray;
-          skillsArr.clear();
-          this.selectedSkills.forEach((skill) => skillsArr.push(this.fb.control(skill)));
-
-          const portfolio = this.currentUser.profile?.portfolio || [];
-          const portfolioArr = this.profileForm.get('portfolio') as FormArray;
-          portfolioArr.clear();
-          portfolio.forEach((item: any) => {
-            portfolioArr.push(this.fb.group({
-              title: [item.title, Validators.required],
-              description: [item.description, Validators.required],
-              link: [item.link],
-              image: [item.image],
-            }));
-          });
-
-          const education = this.currentUser.profile?.education || [];
-          const educationArr = this.profileForm.get('education') as FormArray;
-          educationArr.clear();
-          education.forEach((item: any) => {
-            educationArr.push(this.fb.group({
-              degree: [item.degree, Validators.required],
-              field: [item.field, Validators.required],
-              startYear: [item.startYear, Validators.required],
-              endYear: [item.endYear, Validators.required],
-            }));
-          });
+        const user = res.user;
+        if (!user) {
+          return;
         }
+
+        const fullName = [user.first_name, user.last_name]
+          .filter(Boolean)
+          .join(' ');
+        const profile = user.profile || {};
+        this.selectedCategory = profile.category || '';
+
+        this.profileForm.patchValue({
+          profilePhoto: profile.avatar || '',
+          fullName: fullName || '',
+          title: profile.title || '',
+          location: profile.location || '',
+          bio: profile.bio || '',
+          hourlyRate: profile.hourly_rate || '',
+          currency: profile.currency || 'USD',
+          availability: profile.availability || 'available_now',
+          cv: profile.cv_url || '',
+          category: profile.category || '',
+          minBudget: profile.min_budget || '',
+        });
+
+        const skills = Array.isArray(profile.skills) ? profile.skills : [];
+        this.selectedSkills = skills;
+        const skillsArr = this.profileForm.get('skills') as FormArray;
+        skillsArr.clear();
+        this.selectedSkills.forEach((skill) => skillsArr.push(this.fb.control(skill)));
+
+        const portfolio = Array.isArray(profile.portfolio) ? profile.portfolio : [];
+        const portfolioArr = this.profileForm.get('portfolio') as FormArray;
+        portfolioArr.clear();
+        portfolio.forEach((item: any) => {
+          portfolioArr.push(this.fb.group({
+            title: [item.title, Validators.required],
+            description: [item.description, Validators.required],
+            link: [item.link],
+          }));
+        });
+
+        const education = Array.isArray(profile.education) ? profile.education : [];
+        const educationArr = this.profileForm.get('education') as FormArray;
+        educationArr.clear();
+        education.forEach((item: any) => {
+          educationArr.push(this.fb.group({
+            degree: [item.degree, Validators.required],
+            field: [item.field, Validators.required],
+            startYear: [item.startYear, Validators.required],
+            endYear: [item.endYear, Validators.required],
+          }));
+        });
       },
       error: (err) => {
         this.loadingProfile = false;
-        console.error('❌ Failed to load user profile:', err);
-        console.error('Error details:', err.error, err.status, err.message);
+        console.error('Failed to load user profile:', err);
         this.presentToast('Failed to load profile data. Please refresh and try again.', 'danger');
       },
     });
@@ -255,6 +265,39 @@ export class ProfileSetupPage implements OnInit {
 
   get portfolioItems(): PortfolioEntry[] {
     return (this.profileForm.get('portfolio') as FormArray).value as PortfolioEntry[];
+  }
+
+  get bioLength(): number {
+    return (this.profileForm.get('bio')?.value || '').length;
+  }
+
+  get selectedCountryName(): string {
+    const location = this.profileForm.get('location')?.value;
+    if (!location) {
+      return 'Not selected';
+    }
+
+    if (typeof location === 'string') {
+      return location;
+    }
+
+    return location.name || 'Not selected';
+  }
+
+  resolveAssetUrl(path?: string | null): string {
+    if (!path) {
+      return '';
+    }
+
+    if (/^https?:\/\//i.test(path)) {
+      return path;
+    }
+
+    if (path.startsWith('/')) {
+      return `${this.uploadsBaseUrl}${path}`;
+    }
+
+    return `${this.uploadsBaseUrl}/${path}`;
   }
 
   get filteredSkillsSuggestions(): string[] {
@@ -281,9 +324,8 @@ export class ProfileSetupPage implements OnInit {
       !!this.profileForm.get('availability')?.value,
     ];
 
-    const total = checks.length;
     const done = checks.filter(Boolean).length;
-    return Math.round((done / total) * 100);
+    return Math.round((done / checks.length) * 100);
   }
 
   get profileHealthCards(): HealthCard[] {
@@ -321,27 +363,45 @@ export class ProfileSetupPage implements OnInit {
     return this.stepMeta.find((item) => item.id === step);
   }
 
-  getCategoryIcon(cat: string): string {
-    const category = this.categories.find(c => c.id === cat);
-    return category?.icon ?? 'briefcase-outline';
+  isControlInvalid(controlName: string): boolean {
+    const control = this.profileForm.get(controlName);
+    return !!control && control.invalid && (control.dirty || control.touched);
   }
 
-  getCategoryName(cat: string): string {
-    const category = this.categories.find(c => c.id === cat);
-    return category?.name ?? cat;
+  getControlError(controlName: string): string {
+    const control = this.profileForm.get(controlName);
+    if (!control?.errors) {
+      return '';
+    }
+
+    if (control.errors['required']) {
+      return 'This field is required.';
+    }
+    if (control.errors['minlength']) {
+      return `Minimum ${control.errors['minlength'].requiredLength} characters.`;
+    }
+    if (control.errors['maxlength']) {
+      return `Maximum ${control.errors['maxlength'].requiredLength} characters.`;
+    }
+    if (control.errors['min']) {
+      return `Value must be at least ${control.errors['min'].min}.`;
+    }
+    if (control.errors['max']) {
+      return `Value must be at most ${control.errors['max'].max}.`;
+    }
+
+    return 'Invalid value.';
   }
 
   selectCategory(cat: string): void {
     this.selectedCategory = cat;
     this.profileForm.patchValue({ category: cat });
-
-    // Update skills suggestions based on selected category
     this.updateSkillsForCategory(cat);
   }
 
   private async updateSkillsForCategory(categoryId: string): Promise<void> {
     try {
-      const response = await this.profileService.searchSkills('', categoryId).toPromise();
+      const response = await firstValueFrom(this.profileService.searchSkills('', categoryId));
       if (response?.skills) {
         this.skillsSuggestions = response.skills;
       }
@@ -365,6 +425,7 @@ export class ProfileSetupPage implements OnInit {
   }
 
   clearCV(): void {
+    this.uploadingCVProgress = 0;
     this.profileForm.patchValue({ cv: '' });
   }
 
@@ -437,11 +498,9 @@ export class ProfileSetupPage implements OnInit {
               title: [title, Validators.required],
               description: [description, Validators.required],
               link: [(data?.link ?? '').trim()],
-              image: [''],
             }));
 
-            // Show message about optional image upload
-            this.presentToast('Project added! You can add an image later.', 'success');
+            this.presentToast('Project added.', 'success');
             return true;
           },
         },
@@ -451,45 +510,48 @@ export class ProfileSetupPage implements OnInit {
     await alert.present();
   }
 
-  uploadPortfolioImage(index: number, event?: Event): void {
-    const input = event?.target as HTMLInputElement;
-    const file = input?.files?.[0];
-    
-    if (!file) {
-      return;
-    }
-
-    // Validate file
-    const validation = this.fileUploadService.validateFile(file, 'portfolio');
-    if (!validation.valid) {
-      this.presentToast(validation.error || 'Invalid file', 'danger');
-      return;
-    }
-
-    this.uploading = true;
-
-    // Upload the file
-    this.fileUploadService.uploadPortfolioImage(file).subscribe({
-      next: (response) => {
-        this.uploading = false;
-        const portfolio = this.profileForm.get('portfolio') as FormArray;
-        const item = portfolio.at(index);
-        if (item) {
-          item.patchValue({ image: response.url });
-          this.presentToast('✅ Portfolio image uploaded', 'success');
-        }
-      },
-      error: (err) => {
-        this.uploading = false;
-        console.error('Portfolio image upload error:', err);
-        const errorMsg = err?.error?.error || 'Failed to upload image. Please try again.';
-        this.presentToast(errorMsg, 'danger');
-      }
-    });
-  }
-
   removePortfolio(index: number): void {
     (this.profileForm.get('portfolio') as FormArray).removeAt(index);
+  }
+
+  async editPortfolioItem(index: number): Promise<void> {
+    const portfolio = this.profileForm.get('portfolio') as FormArray;
+    const item = portfolio.at(index)?.value;
+    if (!item) {
+      return;
+    }
+
+    const alert = await this.alertCtrl.create({
+      header: 'Edit Project',
+      inputs: [
+        { name: 'title', type: 'text', value: item.title, placeholder: 'Project title' },
+        { name: 'description', type: 'textarea', value: item.description, placeholder: 'Short description' },
+        { name: 'link', type: 'url', value: item.link, placeholder: 'Project link (optional)' },
+      ],
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        {
+          text: 'Save Changes',
+          handler: (data) => {
+            const title = (data?.title ?? '').trim();
+            const description = (data?.description ?? '').trim();
+            if (!title || !description) {
+              return false;
+            }
+
+            portfolio.at(index)?.patchValue({
+              title,
+              description,
+              link: (data?.link ?? '').trim(),
+            });
+            this.presentToast('Project updated.', 'success');
+            return true;
+          },
+        },
+      ],
+    });
+
+    await alert.present();
   }
 
   nextStep(): void {
@@ -524,7 +586,16 @@ export class ProfileSetupPage implements OnInit {
     this.showNudgeModal = false;
     if (proceed) {
       this.nextStep();
+      return;
     }
+
+    if (this.currentStep < this.totalSteps) {
+      this.currentStep++;
+    }
+  }
+
+  selectAvailability(value: string): void {
+    this.profileForm.patchValue({ availability: value });
   }
 
   canProceedCurrentStep(): boolean {
@@ -532,15 +603,15 @@ export class ProfileSetupPage implements OnInit {
       case 0:
         return true;
       case 1:
-        return this.hasBasicInfo(false); // Don't require photo for now
+        return this.hasBasicInfo(false);
       case 2:
         return !!this.profileForm.get('bio')?.valid;
       case 3:
-        return this.selectedSkills.length > 0 && !!this.selectedCategory;
+        return !!this.selectedCategory;
       case 4:
-        return true; // Allow proceeding even without CV or education
+        return true;
       case 5:
-        return true; // Allow proceeding to review
+        return true;
       case 6:
         return !!this.profileForm.get('hourlyRate')?.valid && !!this.profileForm.get('availability')?.valid;
       default:
@@ -559,13 +630,7 @@ export class ProfileSetupPage implements OnInit {
   }
 
   submitProfile(): void {
-    console.log('🔄 Starting profile submission...');
-    console.log('📝 Form validity:', this.profileForm.valid);
-    console.log('📝 Form errors:', this.profileForm.errors);
-    console.log('📝 Form values:', this.profileForm.value);
-
     if (this.profileForm.invalid) {
-      console.log('❌ Form is invalid, showing alert');
       this.presentAlert('Error', 'Please complete required fields before continuing.');
       return;
     }
@@ -583,24 +648,30 @@ export class ProfileSetupPage implements OnInit {
       category: formData.category,
       title: formData.title,
       location: formData.location,
+      avatar: formData.profilePhoto,
       cv_url: formData.cv,
       hourly_rate: formData.hourlyRate,
+      currency: formData.currency,
       availability: formData.availability,
-      portfolio: this.portfolioItems,
+      min_budget: formData.minBudget ? Number(formData.minBudget) : null,
+      portfolio: this.portfolioItems.map((item) => ({
+        title: item.title,
+        description: item.description,
+        link: item.link,
+      })),
       education: this.educationEntries,
     };
 
-    console.log('📤 Submitting payload:', payload);
-
+    this.savingProfile = true;
     this.usersService.updateProfile(payload).subscribe({
-      next: (response) => {
-        console.log('✅ Profile update successful:', response);
-        this.savedSuccessfully = true;
-        this.presentAlert('Success', 'Profile updated successfully.');
-        this.router.navigate(['/inbox']);
+      next: () => {
+        this.savingProfile = false;
+        this.currentStep = 7;
+        this.presentToast('Profile updated successfully.', 'success');
       },
       error: (err) => {
-        console.error('❌ Profile update failed:', err);
+        this.savingProfile = false;
+        console.error('Profile update failed:', err);
         this.presentAlert('Error', 'Unable to save profile now. Please try again.');
       },
     });
@@ -616,106 +687,104 @@ export class ProfileSetupPage implements OnInit {
   }
 
   goToDashboard(): void {
-    this.router.navigate(['/inbox']);
+    this.router.navigate(['/profile']);
   }
 
   uploadPhoto(event?: Event): void {
     const input = event?.target as HTMLInputElement;
     const file = input?.files?.[0];
-    
     if (!file) {
       return;
     }
 
-    // Validate file
     const validation = this.fileUploadService.validateFile(file, 'photo');
     if (!validation.valid) {
       this.presentToast(validation.error || 'Invalid file', 'danger');
       return;
     }
 
-    this.photoFile = file;
     this.uploading = true;
     this.uploadingPhotoProgress = 0;
+    this.activeUploadType = 'photo';
 
-    // Subscribe to progress
-    this.fileUploadService.getUploadProgress().subscribe(progress => {
-      this.uploadingPhotoProgress = progress.percentage;
-    });
-
-    // Upload the file
-    this.fileUploadService.uploadProfilePhoto(file).subscribe({
+    this.fileUploadService.uploadWithProgress(file, 'photo').subscribe({
       next: (response) => {
+        if (!response) {
+          return;
+        }
         this.uploading = false;
+        this.activeUploadType = null;
+        this.uploadingPhotoProgress = 100;
         this.profileForm.patchValue({ profilePhoto: response.url });
-        this.presentToast('✅ Photo uploaded successfully', 'success');
+        this.presentToast('Photo uploaded successfully', 'success');
       },
       error: (err) => {
         this.uploading = false;
+        this.activeUploadType = null;
+        this.uploadingPhotoProgress = 0;
         console.error('Photo upload error:', err);
         const errorMsg = err?.error?.error || 'Failed to upload photo. Please try again.';
         this.presentToast(errorMsg, 'danger');
-      }
+      },
     });
   }
 
   clearPhoto(): void {
-    this.photoFile = null;
+    this.uploadingPhotoProgress = 0;
     this.profileForm.patchValue({ profilePhoto: '' });
   }
 
   uploadCV(event?: Event): void {
     const input = event?.target as HTMLInputElement;
     const file = input?.files?.[0];
-    
     if (!file) {
       return;
     }
 
-    // Validate file
     const validation = this.fileUploadService.validateFile(file, 'cv');
     if (!validation.valid) {
       this.presentToast(validation.error || 'Invalid file', 'danger');
       return;
     }
 
-    this.cvFile = file;
     this.uploading = true;
     this.uploadingCVProgress = 0;
+    this.activeUploadType = 'cv';
 
-    // Subscribe to progress
-    this.fileUploadService.getUploadProgress().subscribe(progress => {
-      this.uploadingCVProgress = progress.percentage;
-    });
-
-    // Upload the file
-    this.fileUploadService.uploadCV(file).subscribe({
+    this.fileUploadService.uploadWithProgress(file, 'cv').subscribe({
       next: (response) => {
+        if (!response) {
+          return;
+        }
         this.uploading = false;
+        this.activeUploadType = null;
+        this.uploadingCVProgress = 100;
         this.profileForm.patchValue({ cv: response.url });
-        this.presentToast('✅ CV uploaded successfully', 'success');
+        this.presentToast('CV uploaded successfully', 'success');
       },
       error: (err) => {
         this.uploading = false;
+        this.activeUploadType = null;
+        this.uploadingCVProgress = 0;
         console.error('CV upload error:', err);
         const errorMsg = err?.error?.error || 'Failed to upload CV. Please try again.';
         this.presentToast(errorMsg, 'danger');
-      }
+      },
     });
   }
 
-  private hasBasicInfo(includePhoto = false): boolean {
+  hasBasicInfo(includePhoto = false): boolean {
     const hasName = !!this.profileForm.get('fullName')?.value;
     const hasTitle = !!this.profileForm.get('title')?.value;
     const hasPhoto = !!this.profileForm.get('profilePhoto')?.value;
     return includePhoto ? hasName && hasTitle && hasPhoto : hasName && hasTitle;
   }
 
-  private hasBioAndSkills(): boolean {
+  hasBioAndSkills(): boolean {
     return !!this.profileForm.get('bio')?.value && !!this.selectedCategory && this.selectedSkills.length > 0;
   }
 
-  async presentToast(message: string, color: 'success' | 'warning' | 'danger') {
+  async presentToast(message: string, color: 'success' | 'warning' | 'danger'): Promise<void> {
     const toast = await this.toastController.create({
       message,
       duration: 3000,
@@ -723,11 +792,22 @@ export class ProfileSetupPage implements OnInit {
       position: 'top',
       buttons: [
         {
-          text: '✕',
-          role: 'cancel'
-        }
-      ]
+          text: 'Close',
+          role: 'cancel',
+        },
+      ],
     });
     await toast.present();
+  }
+
+  private subscribeToUploadProgress(): void {
+    this.uploadProgressSub = this.fileUploadService.getUploadProgress().subscribe((progress) => {
+      if (this.activeUploadType === 'photo') {
+        this.uploadingPhotoProgress = progress.percentage;
+      }
+      if (this.activeUploadType === 'cv') {
+        this.uploadingCVProgress = progress.percentage;
+      }
+    });
   }
 }

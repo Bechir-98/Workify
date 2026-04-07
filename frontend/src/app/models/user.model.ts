@@ -1,4 +1,4 @@
- export interface User {
+export interface User {
   id?: string;
   email: string;
   password:string;
@@ -13,8 +13,12 @@
     portfolio?: any[];
     education?: any[];
     title?: string;
-    location?: string;
+    location?: any;
     hourly_rate?: number;
     availability?: string;
+    category?: string;
+    avatar?: string;
+    currency?: string;
+    min_budget?: number;
   };
 }

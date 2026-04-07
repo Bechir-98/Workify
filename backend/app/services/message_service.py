@@ -25,11 +25,19 @@ class MessageService:
         sender_id = str(sender_id)
         recipient_id = str(recipient_id)
 
+        if sender_id == recipient_id:
+            return {"error": "You cannot send a message to yourself"}, 400
+
         # Validate sender and recipient IDs
         if not MessageService._is_valid_object_id(sender_id):
             return {"error": "Invalid sender_id. Must be a valid MongoDB ObjectId"}, 400
         if not MessageService._is_valid_object_id(recipient_id):
             return {"error": "Invalid recipient_id. Must be a valid MongoDB ObjectId"}, 400
+
+        sender = UserModel.find_by_id(sender_id)
+        recipient = UserModel.find_by_id(recipient_id)
+        if not sender or not recipient:
+            return {"error": "Sender or recipient not found"}, 404
 
         # Get or create conversation
         conversation = MessageModel.get_or_create_conversation(sender_id, recipient_id)
@@ -52,6 +60,10 @@ class MessageService:
             "message": "Message sent successfully",
             "message_id": str(message["_id"]),
             "conversation_id": str(conversation["_id"]),
+            "sender_id": sender_id,
+            "recipient_id": recipient_id,
+            "text": message["text"],
+            "status": message["status"],
             "timestamp": message["created_at"].isoformat()
         }, 201
 
@@ -92,6 +104,7 @@ class MessageService:
                         "email": other_user.get("email", ""),
                         "first_name": other_user.get("first_name", ""),
                         "last_name": other_user.get("last_name", ""),
+                        "avatar": other_user.get("profile", {}).get("avatar"),
                     }
 
             result.append({
@@ -150,19 +163,18 @@ class MessageService:
     @staticmethod
     def get_or_create_direct_conversation(user_id_1, user_id_2):
         """Get or create a direct conversation between two users."""
-        conversation = MessageModel.get_or_create_conversation(user_id_1, user_id_2)
-        
-        # Get other user info
-        user_id_1_str = str(user_id_1)
-        user_id_2_str = str(user_id_2)
-        
-        other_user_id = user_id_2_str if user_id_1_str != user_id_1_str else user_id_1_str
-        if user_id_1_str == user_id_1_str:
-            other_user_id = user_id_2_str
-        else:
-            other_user_id = user_id_1_str
+        user_id_1 = str(user_id_1)
+        user_id_2 = str(user_id_2)
 
-        other_user = UserModel.find_by_id(other_user_id)
+        if user_id_1 == user_id_2:
+            return {"error": "Cannot create a direct conversation with the same user"}, 400
+
+        if not MessageService._is_valid_object_id(user_id_1) or not MessageService._is_valid_object_id(user_id_2):
+            return {"error": "Invalid user id"}, 400
+
+        conversation = MessageModel.get_or_create_conversation(user_id_1, user_id_2)
+
+        other_user = UserModel.find_by_id(user_id_2)
         
         return {
             "conversation_id": str(conversation["_id"]),
@@ -171,5 +183,6 @@ class MessageService:
                 "email": other_user.get("email", ""),
                 "first_name": other_user.get("first_name", ""),
                 "last_name": other_user.get("last_name", ""),
+                "avatar": other_user.get("profile", {}).get("avatar"),
             } if other_user else None
         }, 200

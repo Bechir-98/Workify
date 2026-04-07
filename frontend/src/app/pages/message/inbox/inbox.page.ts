@@ -1,10 +1,13 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { environment } from '../../../../environments/environment';
 import { MessagesService } from '../../../services/api/messages/messages.service';
 
-// UI Model - Extended with display properties
 export interface ConversationUI {
   id: string;
+  recipientId: string;
   name: string;
+  avatarUrl?: string;
   avatarSeed?: string;
   avatarIcon?: string;
   avatarBg?: string;
@@ -18,9 +21,11 @@ export interface ConversationUI {
   selector: 'app-inbox',
   templateUrl: './inbox.page.html',
   styleUrls: ['./inbox.page.scss'],
-  standalone:false
+  standalone: false
 })
 export class InboxPage implements OnInit {
+  private readonly uploadsBaseUrl = environment.apiUrl.replace(/\/api$/, '');
+
   searchQuery = '';
   activeFilter: 'all' | 'unread' | 'archived' = 'all';
   loading = true;
@@ -34,7 +39,10 @@ export class InboxPage implements OnInit {
 
   conversations: ConversationUI[] = [];
 
-  constructor(private messagesService: MessagesService) {}
+  constructor(
+    private messagesService: MessagesService,
+    private router: Router,
+  ) {}
 
   ngOnInit() {
     this.loadConversations();
@@ -44,42 +52,41 @@ export class InboxPage implements OnInit {
     this.loading = true;
     this.error = null;
 
-    // TODO: Get userId from auth service/local storage
-    const userId = localStorage.getItem('userId') || 'mock-user-id';
+    const userId = localStorage.getItem('userId');
+    if (!userId) {
+      this.error = 'Missing authenticated user. Please log in again.';
+      this.loading = false;
+      return;
+    }
 
     this.messagesService.getConversations(userId).subscribe({
       next: (response) => {
-        console.log('✅ Conversations loaded:', response);
-        
-        // Transform API response to UI format
-        if (response.conversations && response.conversations.length > 0) {
-          this.conversations = response.conversations.map((conv: any) => ({
-            id: conv.id,
-            name: conv.other_user?.first_name || conv.other_user?.email || 'Unknown',
-            avatarSeed: conv.other_user?.first_name || 'User',
-            avatarIcon: undefined,
-            avatarBg: undefined,
-            lastMessage: conv.last_message || 'No messages yet',
-            timestamp: this.formatTimestamp(conv.last_message_timestamp),
-            unread: conv.unread_count > 0,
-            unreadCount: conv.unread_count,
-          }));
-        }
-        
+        this.conversations = (response.conversations || []).map((conv) => ({
+          id: conv.id,
+          recipientId: conv.other_user?.id || '',
+          name: conv.other_user?.first_name || conv.other_user?.email || 'Unknown',
+          avatarUrl: this.resolveAssetUrl(conv.other_user?.avatar || null),
+          avatarSeed: conv.other_user?.first_name || conv.other_user?.email || 'User',
+          avatarIcon: undefined,
+          avatarBg: undefined,
+          lastMessage: conv.last_message || 'No messages yet',
+          timestamp: this.formatTimestamp(conv.last_message_timestamp || null),
+          unread: conv.unread_count > 0,
+          unreadCount: conv.unread_count,
+        }));
         this.loading = false;
       },
       error: (err) => {
-        console.error('❌ Failed to load conversations:', err);
+        console.error('Failed to load conversations:', err);
         this.error = 'Failed to load conversations';
         this.loading = false;
-        // Keep mock data visible if API fails
       },
     });
   }
 
   private formatTimestamp(isoString: string | null): string {
     if (!isoString) return 'Just now';
-    
+
     const date = new Date(isoString);
     const now = new Date();
     const diffMs = now.getTime() - date.getTime();
@@ -92,7 +99,7 @@ export class InboxPage implements OnInit {
     if (diffHours < 24) return `${diffHours}h ago`;
     if (diffDays < 2) return 'Yesterday';
     if (diffDays < 7) return `${diffDays}d ago`;
-    
+
     return date.toLocaleDateString();
   }
 
@@ -116,11 +123,41 @@ export class InboxPage implements OnInit {
     this.activeFilter = value;
   }
 
-  avatarUrl(seed: string): string {
+  avatarUrl(seed?: string): string {
+    if (!seed) {
+      return '';
+    }
+
     return `https://api.dicebear.com/7.x/avataaars/svg?seed=${seed}`;
+  }
+
+  resolveAssetUrl(path?: string | null): string {
+    if (!path) {
+      return '';
+    }
+
+    if (/^https?:\/\//i.test(path)) {
+      return path;
+    }
+
+    if (path.startsWith('/')) {
+      return `${this.uploadsBaseUrl}${path}`;
+    }
+
+    return `${this.uploadsBaseUrl}/${path}`;
   }
 
   retry() {
     this.loadConversations();
+  }
+
+  openConversation(conversation: ConversationUI): void {
+    this.router.navigate(['/chat', conversation.id], {
+      queryParams: {
+        recipientId: conversation.recipientId,
+        name: conversation.name,
+        avatar: conversation.avatarUrl,
+      },
+    });
   }
 }

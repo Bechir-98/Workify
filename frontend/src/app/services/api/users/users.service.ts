@@ -29,6 +29,12 @@ export class UsersService {
     });
   }
 
+  getUsers(): Observable<{ users: User[] }> {
+    return this.http.get<{ users: User[] }>(this.url, {
+      headers: this.getAuthHeaders(),
+    });
+  }
+
   updateProfile(payload: Partial<User> & { profile?: any; }): Observable<any> {
     return this.http.put(`${this.url}/profile`, payload, {
       headers: this.getAuthHeaders(),

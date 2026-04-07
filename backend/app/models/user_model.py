@@ -49,6 +49,16 @@ class UserModel:
         return UserModel._collection().find_one({"_id": ObjectId(user_id)})
 
     @staticmethod
+    def find_all():
+        """Return all active users sorted by most recently updated."""
+        return list(
+            UserModel._collection().find(
+                {"is_active": True},
+                {"password": 0}
+            ).sort("updated_at", -1)
+        )
+
+    @staticmethod
     def update_user(user_id, data):
         """Update user fields."""
         UserModel._collection().update_one(
@@ -84,6 +94,12 @@ class UserModel:
             update_fields['profile.category'] = profile_data['category']
         if profile_data.get('education') is not None:
             update_fields['profile.education'] = profile_data['education']
+        if profile_data.get('avatar') is not None:
+            update_fields['profile.avatar'] = profile_data['avatar']
+        if profile_data.get('currency') is not None:
+            update_fields['profile.currency'] = profile_data['currency']
+        if profile_data.get('min_budget') is not None:
+            update_fields['profile.min_budget'] = profile_data['min_budget']
 
         if update_fields:
             update_fields['updated_at'] = datetime.utcnow()

@@ -40,10 +40,13 @@
 
     <div class="conv-list">
       <ng-container *ngFor="let conv of filteredConversations">
-        <a [routerLink]="['/chat', conv.id]" class="conv-item">
+        <button type="button" class="conv-item" (click)="openConversation(conv)">
 
-          <div class="avatar-wrap" *ngIf="conv.avatarSeed">
+          <div class="avatar-wrap" *ngIf="conv.avatarUrl || conv.avatarSeed">
+            <img *ngIf="conv.avatarUrl; else generatedAvatar" [src]="conv.avatarUrl" [alt]="conv.name" class="avatar-img" />
+            <ng-template #generatedAvatar>
             <img [src]="avatarUrl(conv.avatarSeed)" [alt]="conv.name" class="avatar-img" />
+            </ng-template>
             <span class="unread-dot" *ngIf="conv.unread"></span>
           </div>
 
@@ -68,7 +71,7 @@
             </p>
           </div>
 
-        </a>
+        </button>
       </ng-container>
 
       <div class="empty-state" *ngIf="filteredConversations.length === 0">

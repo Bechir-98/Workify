@@ -1,5 +1,4 @@
-from flask import Blueprint, jsonify
-from flask_jwt_extended import jwt_required
+from flask import Blueprint, jsonify, request
 
 profile_bp = Blueprint('profile_bp', __name__)
 

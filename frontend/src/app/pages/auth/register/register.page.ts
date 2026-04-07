@@ -54,6 +54,7 @@ export class RegisterPage {
         if (res.access_token) {
           this.authService.setToken(res.access_token);
           const user = res.user;
+          localStorage.setItem('userId', user?.id || '');
           localStorage.setItem('userRole', user?.role || payload.role);
           localStorage.setItem('userName', `${user?.first_name || ''} ${user?.last_name || ''}`.trim() || user?.email || '');
           localStorage.setItem('userEmail', user?.email || '');

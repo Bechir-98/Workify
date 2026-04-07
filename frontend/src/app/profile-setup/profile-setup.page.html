@@ -1,5 +1,10 @@
 <ion-content [fullscreen]="true">
   <div [formGroup]="profileForm" class="page-wrapper">
+    <div *ngIf="loadingProfile" class="loading-overlay">
+      <ion-spinner name="crescent"></ion-spinner>
+      <span>{{ loadingMessage }}</span>
+    </div>
+
     <div class="progress-bar-wrap" *ngIf="currentStep > 0 && currentStep < 7">
       <div class="progress-bar-track">
         <div class="progress-bar-fill" [style.width.%]="(currentStep / totalSteps) * 100"></div>
@@ -24,16 +29,39 @@
         </div>
       </div>
       <div class="welcome-text">
-        <h1>Welcome to <span class="brand-blue">FreelanceHub</span>, {{ profileForm.get('fullName')?.value || 'Cowboy' }}!</h1>
+        <h1>Welcome to <span class="brand-blue">Workify</span>, {{ profileForm.get('fullName')?.value || 'there' }}!</h1>
         <p>You've chosen <strong>Freelancer</strong>. Let's build your profile so you can start landing projects.</p>
       </div>
       <div class="welcome-pill">
         <ion-icon name="sparkles-outline"></ion-icon>
         <span>{{ profileCompleteness }}% completed already</span>
       </div>
+      <div class="welcome-checklist">
+        <div class="welcome-check">
+          <ion-icon [name]="hasBasicInfo() ? 'checkmark-circle' : 'ellipse-outline'"></ion-icon>
+          <span>Basic details</span>
+        </div>
+        <div class="welcome-check">
+          <ion-icon [name]="hasBioAndSkills() ? 'checkmark-circle' : 'ellipse-outline'"></ion-icon>
+          <span>Bio and skills</span>
+        </div>
+        <div class="welcome-check">
+          <ion-icon [name]="portfolioItems.length ? 'checkmark-circle' : 'ellipse-outline'"></ion-icon>
+          <span>Portfolio and pricing</span>
+        </div>
+      </div>
     </div>
 
     <div *ngIf="currentStep > 0 && currentStep < 7" class="step-content">
+      <div class="step-overview">
+        <div class="step-overview-copy">
+          <span class="step-kicker">Profile Strength</span>
+          <strong>{{ profileCompleteness }}%</strong>
+        </div>
+        <div class="mini-progress">
+          <div class="mini-progress-bar" [style.width.%]="profileCompleteness"></div>
+        </div>
+      </div>
       <div class="step-header">
         <h1>{{ getStepHeader(currentStep)?.title }}</h1>
         <p>{{ getStepHeader(currentStep)?.subtitle }}</p>
@@ -41,41 +69,73 @@
 
       <div *ngIf="currentStep === 1">
         <div class="avatar-upload-wrap">
-          <div class="avatar-upload-circle" (click)="photoInput.click()" [class.uploading]="uploading">
-            <ion-icon [name]="profileForm.get('profilePhoto')?.value ? 'checkmark-outline' : 'camera-outline'"></ion-icon>
-            <span>{{ profileForm.get('profilePhoto')?.value ? 'Photo Added' : 'Add Photo' }}</span>
+          <div class="avatar-upload-card">
+            <div class="avatar-upload-circle" (click)="photoInput.click()" [class.uploading]="uploading">
+            <img
+              *ngIf="profileForm.get('profilePhoto')?.value"
+              class="avatar-preview-image"
+              [src]="resolveAssetUrl(profileForm.get('profilePhoto')?.value)"
+              alt="Profile photo preview"
+            >
+            <div class="avatar-upload-overlay" *ngIf="profileForm.get('profilePhoto')?.value">
+              <ion-icon name="camera-outline"></ion-icon>
+              <span>Change</span>
+            </div>
+            <ng-container *ngIf="!profileForm.get('profilePhoto')?.value">
+              <ion-icon name="camera-outline"></ion-icon>
+              <span>Add Photo</span>
+            </ng-container>
             <div class="upload-progress" *ngIf="uploading && uploadingPhotoProgress > 0">
               <div class="progress-text">{{ uploadingPhotoProgress }}%</div>
             </div>
           </div>
+            <div class="avatar-upload-copy">
+              <span class="avatar-upload-title">{{ profileForm.get('profilePhoto')?.value ? 'Profile photo added' : 'Add a profile photo' }}</span>
+              <p class="avatar-upload-sub">A clear headshot makes your profile feel more complete and trustworthy.</p>
+              <p class="upload-hint">Max 5MB | JPG, PNG, GIF, WebP</p>
+              <div class="avatar-upload-actions">
+                <ion-button fill="clear" class="photo-action-btn" (click)="photoInput.click()">
+                  {{ profileForm.get('profilePhoto')?.value ? 'Change Photo' : 'Choose Photo' }}
+                </ion-button>
+                <ion-button *ngIf="profileForm.get('profilePhoto')?.value" fill="clear" color="danger" size="small" (click)="clearPhoto()">
+                  Remove
+                </ion-button>
+              </div>
+            </div>
+          </div>
           <input #photoInput type="file" accept="image/jpeg,image/png,image/gif,image/webp" (change)="uploadPhoto($event)" style="display: none;">
-          <p class="upload-hint">Max 5MB • JPG, PNG, GIF, WebP</p>
-          <ion-button *ngIf="profileForm.get('profilePhoto')?.value" fill="clear" color="danger" size="small" (click)="clearPhoto()">
-            Remove Photo
-          </ion-button>
         </div>
         <div class="form-fields">
           <div class="form-field">
             <label class="field-label">Full Name</label>
             <ion-input class="custom-input" placeholder="e.g. Alex Johnson" formControlName="fullName"></ion-input>
+            <p class="field-error" *ngIf="isControlInvalid('fullName')">{{ getControlError('fullName') }}</p>
           </div>
           <div class="form-field">
             <label class="field-label">Professional Title</label>
             <ion-input class="custom-input" placeholder="Full-Stack Developer | AI Specialist" formControlName="title"></ion-input>
+            <p class="field-error" *ngIf="isControlInvalid('title')">{{ getControlError('title') }}</p>
           </div>
-<div class="form-field">
-  <label class="field-label">Location</label>
-  <ion-select
-    class="custom-input"
-    placeholder="Select Country"
-    formControlName="location"
-    interface="popover"
-  >
-    <ion-select-option *ngFor="let country of countries" [value]="country">
-      {{ country.name }}
-    </ion-select-option>
-  </ion-select>
-</div>
+          <div class="form-field">
+            <label class="field-label">Location</label>
+            <ion-select
+              class="custom-input"
+              placeholder="Select Country"
+              formControlName="location"
+              interface="popover"
+              [compareWith]="compareCountry"
+            >
+              <ion-select-option *ngFor="let country of countries" [value]="country">
+                {{ country.name }}
+              </ion-select-option>
+            </ion-select>
+          </div>
+        </div>
+        <div class="step-aside-card">
+          <span class="step-aside-label">Public preview</span>
+          <strong>{{ profileForm.get('fullName')?.value || 'Your name here' }}</strong>
+          <p>{{ profileForm.get('title')?.value || 'A concise title helps clients understand your fit immediately.' }}</p>
+          <span class="step-aside-meta preview-location">{{ selectedCountryName }}</span>
         </div>
       </div>
 
@@ -84,7 +144,8 @@
           <div class="form-field">
             <label class="field-label">Your Professional Bio</label>
             <ion-textarea class="custom-textarea" rows="6" maxlength="300" placeholder="Tell clients what makes you unique..." formControlName="bio"></ion-textarea>
-            <div class="char-count">{{ profileForm.get('bio')?.value?.length ?? 0 }} / 300</div>
+            <div class="char-count">{{ bioLength }} / 300</div>
+            <p class="field-error" *ngIf="isControlInvalid('bio')">{{ getControlError('bio') }}</p>
           </div>
         </div>
         <div class="tip-box">
@@ -95,6 +156,10 @@
             <p class="tip-title">Pro Tip</p>
             <p class="tip-body">Highlight outcomes and measurable impact, not just responsibilities.</p>
           </div>
+        </div>
+        <div class="bio-meter">
+          <span>Bio quality</span>
+          <strong>{{ bioLength < 50 ? 'Needs detail' : bioLength < 120 ? 'Good start' : 'Strong' }}</strong>
         </div>
       </div>
 
@@ -152,6 +217,7 @@
               <p class="tip-body">{{ selectedSkills.join(', ') }}</p>
             </div>
           </div>
+          <p class="field-error" *ngIf="currentStep === 3 && !selectedCategory">Choose one primary category.</p>
         </div>
       </div>
 
@@ -233,10 +299,24 @@
 
         <div class="portfolio-grid" *ngIf="portfolioItems.length">
           <div *ngFor="let item of portfolioItems; let i = index" class="portfolio-card">
-            <img [src]="item.image || 'assets/portfolio-placeholder.jpg'" [alt]="item.title" class="portfolio-img" />
-            <div class="portfolio-overlay">
-              <span class="portfolio-title">{{ item.title || 'Untitled' }}</span>
-              <p class="portfolio-desc">{{ item.description }}</p>
+            <div class="portfolio-kicker-row">
+              <span class="portfolio-kicker">Project</span>
+              <span class="portfolio-tag">{{ item.link ? 'Link added' : 'Draft' }}</span>
+            </div>
+            <div class="portfolio-body">
+              <div class="portfolio-copy">
+                <span class="portfolio-title">{{ item.title || 'Untitled project' }}</span>
+                <p class="portfolio-desc">{{ item.description || 'Add a short summary for this project.' }}</p>
+                <a *ngIf="item.link" class="portfolio-link" [href]="item.link" target="_blank" rel="noreferrer">
+                  {{ item.link }}
+                </a>
+              </div>
+              <div class="portfolio-actions">
+                <ion-button fill="clear" size="small" class="portfolio-edit" (click)="editPortfolioItem(i)">
+                  <ion-icon name="create-outline" slot="start"></ion-icon>
+                  Edit
+                </ion-button>
+              </div>
             </div>
             <ion-button fill="clear" color="danger" class="portfolio-delete" (click)="removePortfolio(i)">
               <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
@@ -268,7 +348,7 @@
         <div class="section-block">
           <h2 class="section-label-md">Availability</h2>
           <ion-radio-group formControlName="availability" class="availability-group">
-            <div class="availability-option" [class.availability-option--active]="profileForm.get('availability')?.value === 'available_now'">
+            <div class="availability-option" [class.availability-option--active]="profileForm.get('availability')?.value === 'available_now'" (click)="selectAvailability('available_now')">
               <ion-radio value="available_now" mode="md"></ion-radio>
               <div class="availability-text">
                 <span class="availability-title">Available Now</span>
@@ -276,7 +356,7 @@
               </div>
               <div class="availability-dot availability-dot--green"></div>
             </div>
-            <div class="availability-option" [class.availability-option--active]="profileForm.get('availability')?.value === 'part_time'">
+            <div class="availability-option" [class.availability-option--active]="profileForm.get('availability')?.value === 'part_time'" (click)="selectAvailability('part_time')">
               <ion-radio value="part_time" mode="md"></ion-radio>
               <div class="availability-text">
                 <span class="availability-title">Part-time</span>
@@ -284,7 +364,7 @@
               </div>
               <div class="availability-dot availability-dot--amber"></div>
             </div>
-            <div class="availability-option" [class.availability-option--active]="profileForm.get('availability')?.value === 'full_time'">
+            <div class="availability-option" [class.availability-option--active]="profileForm.get('availability')?.value === 'full_time'" (click)="selectAvailability('full_time')">
               <ion-radio value="full_time" mode="md"></ion-radio>
               <div class="availability-text">
                 <span class="availability-title">Full-time</span>
@@ -316,15 +396,46 @@
             [attr.stroke-dashoffset]="414.69 - (414.69 * profileCompleteness / 100)"
           ></circle>
         </svg>
-        <div class="ring-center">
+        <ng-container *ngIf="profileForm.get('profilePhoto')?.value; else summaryInitials">
+          <img
+            class="ring-avatar"
+            [src]="resolveAssetUrl(profileForm.get('profilePhoto')?.value)"
+            alt="Profile photo"
+          >
+        </ng-container>
+        <ng-template #summaryInitials>
+          <div class="ring-avatar ring-avatar--placeholder">
+            {{ (profileForm.get('fullName')?.value || 'F').charAt(0).toUpperCase() }}
+          </div>
+        </ng-template>
+        <div class="ring-meter-copy">
           <span class="ring-pct">{{ profileCompleteness }}%</span>
           <span class="ring-sub">Complete</span>
         </div>
       </div>
 
       <div class="summary-hero">
-        <h1>Great start!</h1>
-        <p>Your profile strength updates in real time as you add sections.</p>
+        <h1>Profile ready to review</h1>
+        <p>Your freelancer profile is saved and ready. You can keep refining it anytime, but the core setup is now in place.</p>
+      </div>
+
+      <div class="summary-snapshot">
+        <div class="snapshot-item">
+          <span>Name</span>
+          <strong>{{ profileForm.get('fullName')?.value || 'Not provided' }}</strong>
+        </div>
+        <div class="snapshot-item">
+          <span>Category</span>
+          <strong>{{ selectedCategory || 'Not selected' }}</strong>
+        </div>
+        <div class="snapshot-item">
+          <span>Skills</span>
+          <strong>{{ selectedSkills.length }}</strong>
+        </div>
+        <div class="snapshot-item">
+          <span>Rate</span>
+          <strong>{{ profileForm.get('hourlyRate')?.value || '0' }}/hr</strong>
+        </div>
       </div>
 
       <div class="health-section">
@@ -356,10 +467,10 @@
 
       <div class="summary-footer-actions">
         <ion-button expand="block" color="primary" class="nav-next-btn" (click)="goToDashboard()">
-          Go to Dashboard
+          View My Profile
           <ion-icon name="arrow-forward-outline" slot="end"></ion-icon>
         </ion-button>
-        <ion-button expand="block" fill="clear" color="medium" (click)="currentStep = 1">Continue Editing</ion-button>
+        <ion-button expand="block" fill="clear" class="summary-secondary-btn" (click)="currentStep = 1">Continue Editing</ion-button>
       </div>
     </div>
   </div>
@@ -372,7 +483,7 @@
       <h3>Don't Miss Out</h3>
       <p>Your profile is only <strong>{{ profileCompleteness }}%</strong> complete. Finish now to get noticed faster.</p>
       <ion-button expand="block" color="primary" class="nudge-btn-primary" (click)="closeNudge(true)">Continue Now</ion-button>
-      <ion-button expand="block" fill="clear" color="medium" (click)="closeNudge(false)">Skip for Now</ion-button>
+      <ion-button expand="block" fill="clear" class="nudge-btn-secondary" (click)="closeNudge(false)">Skip for Now</ion-button>
     </div>
   </div>
 </ion-content>
@@ -389,9 +500,10 @@
         <ion-icon name="chevron-back-outline" slot="icon-only"></ion-icon>
       </ion-button>
 
-      <div class="footer-nav-right">
-        <ion-button fill="clear" color="medium" class="nav-skip-btn" *ngIf="currentStep > 0" (click)="skipStep()">Skip</ion-button>
-        <ion-button color="primary" class="nav-next-btn" (click)="nextStep()" [disabled]="!canProceedCurrentStep()">
+        <div class="footer-nav-right">
+          <ion-button fill="clear" color="medium" class="nav-skip-btn" *ngIf="currentStep > 0" (click)="skipStep()">Skip</ion-button>
+        <ion-button color="primary" class="nav-next-btn" (click)="nextStep()" [disabled]="!canProceedCurrentStep() || savingProfile">
+          <ion-spinner *ngIf="savingProfile" name="crescent" slot="start"></ion-spinner>
           {{ getNextLabel() }}
           <ion-icon name="arrow-forward-outline" slot="end"></ion-icon>
         </ion-button>

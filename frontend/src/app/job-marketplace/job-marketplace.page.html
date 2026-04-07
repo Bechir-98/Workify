@@ -69,9 +69,9 @@
         <div class="gig-footer">
           <div class="gig-poster">
             <ion-avatar slot="start">
-              <img [src]="gig.freelancer?.avatar || 'https://via.placeholder.com/32x32?text=U'" [alt]="gig.freelancer?.name" />
+              <img [src]="gig.freelancer.avatar || 'https://via.placeholder.com/32x32?text=U'" [alt]="gig.freelancer.name" />
             </ion-avatar>
-            <span>{{ gig.freelancer?.name || 'Unknown' }}</span>
+            <span>{{ gig.freelancer.name || 'Unknown' }}</span>
           </div>
           <div class="gig-time">
             <ion-icon name="time-outline"></ion-icon>
@@ -176,10 +176,10 @@
             <h2>About the Seller</h2>
             <div class="seller-card">
               <ion-avatar class="seller-avatar">
-                <img [src]="selectedGig.freelancer?.avatar || 'https://via.placeholder.com/64x64?text=U'" [alt]="selectedGig.freelancer?.name" />
+                <img [src]="selectedGig.freelancer.avatar || 'https://via.placeholder.com/64x64?text=U'" [alt]="selectedGig.freelancer.name" />
               </ion-avatar>
               <div class="seller-info">
-                <h3>{{ selectedGig.freelancer?.name || 'Unknown' }}</h3>
+                <h3>{{ selectedGig.freelancer.name || 'Unknown' }}</h3>
                 <p>{{ selectedGig.rating }} ★ • {{ selectedGig.orders }} orders</p>
               </div>
             </div>

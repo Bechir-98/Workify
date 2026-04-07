@@ -1,0 +1,209 @@
+<ion-content [fullscreen]="true" class="profile-page">
+  <ion-refresher slot="fixed" (ionRefresh)="loadProfile($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="page-shell">
+    <header class="page-header">
+      <button type="button" class="icon-button" (click)="goBack()">
+        <ion-icon name="chevron-back-outline"></ion-icon>
+      </button>
+      <div class="header-actions">
+        <button type="button" class="icon-button" (click)="shareProfile()">
+          <ion-icon name="share-social-outline"></ion-icon>
+        </button>
+        <button type="button" class="icon-button" (click)="openMoreActions()">
+          <ion-icon name="ellipsis-horizontal"></ion-icon>
+        </button>
+      </div>
+    </header>
+
+    <div *ngIf="loading" class="state-panel">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading freelancer profile...</p>
+    </div>
+
+    <div *ngIf="!loading && error" class="state-panel state-panel--error">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <p>{{ error }}</p>
+      <ion-button fill="outline" (click)="loadProfile()">Try again</ion-button>
+    </div>
+
+    <ng-container *ngIf="!loading && !error && user">
+      <section class="hero-card">
+        <div class="avatar-ring">
+          <img
+            *ngIf="user.profile?.avatar; else initialsAvatar"
+            [src]="resolveAssetUrl(user.profile?.avatar)"
+            [alt]="fullName"
+            class="profile-avatar"
+          >
+          <ng-template #initialsAvatar>
+            <div class="initials-avatar">{{ initials }}</div>
+          </ng-template>
+          <div class="verified-badge">
+            <ion-icon name="checkmark-done-outline"></ion-icon>
+          </div>
+        </div>
+
+        <h1 class="hero-name">{{ fullName }}</h1>
+        <p class="hero-title">{{ professionalTitle }}</p>
+
+        <div class="hero-meta">
+          <ion-icon name="location-outline"></ion-icon>
+          <span>{{ locationLabel }}</span>
+        </div>
+
+        <div class="hero-score">
+          <ion-icon name="sparkles"></ion-icon>
+          <span class="hero-score-value">{{ completionScore }}%</span>
+          <span class="hero-score-copy">profile complete</span>
+        </div>
+
+        <div class="hero-stats">
+          <article class="stat-card">
+            <strong>{{ hourlyRateLabel }}</strong>
+            <span>Hourly Rate</span>
+          </article>
+          <article class="stat-card status-card" [ngClass]="availabilityClass">
+            <div class="status-line">
+              <span class="status-dot"></span>
+              <strong>{{ availabilityLabel }}</strong>
+            </div>
+            <span>{{ availabilityMeta }}</span>
+          </article>
+        </div>
+
+        <div class="bio-block">
+          <div class="section-heading">
+            <span>About Me</span>
+            <strong>{{ categoryLabel }}</strong>
+          </div>
+          <p>{{ bio }}</p>
+        </div>
+      </section>
+
+      <section class="content-card">
+        <div class="section-heading section-heading--row">
+          <span>Top Skills</span>
+          <button type="button" class="text-link" (click)="editProfile()">Manage</button>
+        </div>
+
+        <div *ngIf="skills.length; else emptySkills" class="chip-row">
+          <span *ngFor="let skill of skills; trackBy: trackBySkill" class="skill-chip">{{ skill }}</span>
+        </div>
+
+        <ng-template #emptySkills>
+          <div class="empty-card">
+            <ion-icon name="sparkles-outline"></ion-icon>
+            <p>Add your core skills in profile setup so clients can find you faster.</p>
+          </div>
+        </ng-template>
+      </section>
+
+      <section class="content-card">
+        <div class="section-heading section-heading--row">
+          <span>Portfolio</span>
+          <button type="button" class="text-link" (click)="editProfile()">
+            {{ hasPortfolio ? 'Edit' : 'Add work' }}
+          </button>
+        </div>
+
+        <div *ngIf="hasPortfolio; else emptyPortfolio" class="portfolio-grid">
+          <article *ngFor="let item of portfolioItems; trackBy: trackByPortfolio" class="portfolio-card">
+            <div class="portfolio-kicker-row">
+              <span class="portfolio-kicker">Project</span>
+              <span class="portfolio-tag">{{ item.link ? 'Link added' : 'Draft' }}</span>
+            </div>
+            <div class="portfolio-copy">
+              <h3>{{ item.title || 'Untitled project' }}</h3>
+              <p>{{ item.description || 'Add a short project summary in profile setup.' }}</p>
+              <button type="button" class="portfolio-link" (click)="openProjectDetails(item)">
+                Open project
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <ng-template #emptyPortfolio>
+          <div class="empty-card empty-card--soft">
+            <ion-icon name="briefcase-outline"></ion-icon>
+            <p>Your portfolio is empty. Add a few projects to make this page feel complete.</p>
+          </div>
+        </ng-template>
+      </section>
+
+      <section class="content-card">
+        <div class="section-heading section-heading--row">
+          <span>Recent Reviews</span>
+          <button type="button" class="text-link" (click)="openInbox()">Open Inbox</button>
+        </div>
+
+        <div class="empty-card empty-card--review">
+          <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
+          <div>
+            <strong>Reviews will appear here after completed work.</strong>
+            <p>For now, keep your profile polished and reply quickly to new messages.</p>
+          </div>
+        </div>
+      </section>
+    </ng-container>
+  </div>
+
+  <div slot="fixed" class="action-bar" *ngIf="!loading && !error && user">
+    <div class="action-bar-row">
+      <ion-button class="action-button action-button--secondary" (click)="openInbox()">
+        <ion-icon name="chatbubble-outline" slot="start"></ion-icon>
+        Inbox
+      </ion-button>
+      <ion-button class="action-button action-button--primary" (click)="editProfile()">
+        Edit Profile
+      </ion-button>
+    </div>
+    <ion-button class="action-button action-button--ghost" expand="block" (click)="openCv()">
+      <ion-icon [name]="hasCv ? 'document-text-outline' : 'sparkles-outline'" slot="start"></ion-icon>
+      {{ hasCv ? 'View CV' : 'Complete Profile Setup' }}
+    </ion-button>
+  </div>
+
+  <ion-modal [isOpen]="!!selectedProject" (didDismiss)="closeProjectDetails()" class="project-modal">
+    <ng-template>
+      <div class="project-modal-sheet" *ngIf="selectedProject as project">
+        <div class="project-modal-handle"></div>
+        <div class="project-modal-copy">
+          <div class="section-heading section-heading--row">
+            <span>Project Details</span>
+            <button type="button" class="text-link" (click)="closeProjectDetails()">Close</button>
+          </div>
+
+          <h2>{{ project.title || 'Untitled project' }}</h2>
+          <p>{{ project.description || 'No project description was added yet. Update this item from profile setup to show clients more context.' }}</p>
+
+          <div class="project-modal-meta">
+            <div class="project-meta-card">
+              <span>Status</span>
+              <strong>{{ project.link ? 'Live link added' : 'No external link' }}</strong>
+            </div>
+            <div class="project-meta-card">
+              <span>Format</span>
+              <strong>Text-first case study</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="project-modal-actions">
+          <ion-button fill="outline" class="project-modal-btn" (click)="closeProjectDetails()">
+            Back
+          </ion-button>
+          <ion-button
+            class="project-modal-btn project-modal-btn--primary"
+            [disabled]="!project.link"
+            (click)="openProjectLink(project)"
+          >
+            {{ project.link ? 'Open Live Project' : 'No Link Added' }}
+          </ion-button>
+        </div>
+      </div>
+    </ng-template>
+  </ion-modal>
+</ion-content>

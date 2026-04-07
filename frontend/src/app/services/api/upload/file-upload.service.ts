@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpEventType, HttpProgressEvent } from '@angular/common/http';
+import { HttpClient, HttpEventType } from '@angular/common/http';
 import { Observable, Subject } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { API_BASE_URL } from '../../../config/api.config';
@@ -23,6 +23,11 @@ export class FileUploadService {
 
   constructor(private http: HttpClient) { }
 
+  private getAuthHeaders(): Record<string, string> {
+    const token = localStorage.getItem('token');
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  }
+
   /**
    * Upload profile photo
    * @param file File to upload
@@ -34,7 +39,8 @@ export class FileUploadService {
 
     return this.http.post<UploadResponse>(
       `${API_BASE_URL}/upload/photo`,
-      formData
+      formData,
+      { headers: this.getAuthHeaders() }
     );
   }
 
@@ -49,7 +55,8 @@ export class FileUploadService {
 
     return this.http.post<UploadResponse>(
       `${API_BASE_URL}/upload/cv`,
-      formData
+      formData,
+      { headers: this.getAuthHeaders() }
     );
   }
 
@@ -64,7 +71,8 @@ export class FileUploadService {
 
     return this.http.post<UploadResponse>(
       `${API_BASE_URL}/upload/portfolio-image`,
-      formData
+      formData,
+      { headers: this.getAuthHeaders() }
     );
   }
 
@@ -85,7 +93,11 @@ export class FileUploadService {
     return this.http.post<UploadResponse>(
       endpoint,
       formData,
-      { reportProgress: true, observe: 'events' }
+      {
+        headers: this.getAuthHeaders(),
+        reportProgress: true,
+        observe: 'events'
+      }
     ).pipe(
       map(event => {
         if (event.type === HttpEventType.UploadProgress && event.total) {

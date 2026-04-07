@@ -1,9 +1,10 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, Inject, ViewChild } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AlertController, LoadingController, ToastController } from '@ionic/angular';
 import { UsersService, } from '../services/api/users/users.service';
 import { ProfileService, Category, EducationDegree, Currency } from '../services/api/profile/profile.service';
+import { FileUploadService } from '../services/api/upload/file-upload.service';
 import { animate, keyframes, style, transition, trigger } from '@angular/animations';
 import { COUNTRIES } from '../models/countries';
 import { User } from '../models/user.model';
@@ -99,6 +100,11 @@ export class ProfileSetupPage implements OnInit {
   savedSuccessfully = false;
 
   profileForm: FormGroup;
+  photoFile: File | null = null;
+  cvFile: File | null = null;
+  uploading = false;
+  uploadingPhotoProgress = 0;
+  uploadingCVProgress = 0;
 
   constructor(
     private fb: FormBuilder,
@@ -108,6 +114,7 @@ export class ProfileSetupPage implements OnInit {
     private toastController: ToastController,
     private usersService: UsersService,
     @Inject(ProfileService) private profileService: ProfileService,
+    private fileUploadService: FileUploadService,
   ) {
     this.profileForm = this.fb.group({
       profilePhoto: [''],
@@ -413,7 +420,6 @@ export class ProfileSetupPage implements OnInit {
         { name: 'title', type: 'text', placeholder: 'Project title' },
         { name: 'description', type: 'textarea', placeholder: 'Short description' },
         { name: 'link', type: 'url', placeholder: 'Project link (optional)' },
-        { name: 'image', type: 'url', placeholder: 'Image URL (optional)' },
       ],
       buttons: [
         { text: 'Cancel', role: 'cancel' },
@@ -431,9 +437,11 @@ export class ProfileSetupPage implements OnInit {
               title: [title, Validators.required],
               description: [description, Validators.required],
               link: [(data?.link ?? '').trim()],
-              image: [(data?.image ?? '').trim()],
+              image: [''],
             }));
 
+            // Show message about optional image upload
+            this.presentToast('Project added! You can add an image later.', 'success');
             return true;
           },
         },
@@ -441,6 +449,43 @@ export class ProfileSetupPage implements OnInit {
     });
 
     await alert.present();
+  }
+
+  uploadPortfolioImage(index: number, event?: Event): void {
+    const input = event?.target as HTMLInputElement;
+    const file = input?.files?.[0];
+    
+    if (!file) {
+      return;
+    }
+
+    // Validate file
+    const validation = this.fileUploadService.validateFile(file, 'portfolio');
+    if (!validation.valid) {
+      this.presentToast(validation.error || 'Invalid file', 'danger');
+      return;
+    }
+
+    this.uploading = true;
+
+    // Upload the file
+    this.fileUploadService.uploadPortfolioImage(file).subscribe({
+      next: (response) => {
+        this.uploading = false;
+        const portfolio = this.profileForm.get('portfolio') as FormArray;
+        const item = portfolio.at(index);
+        if (item) {
+          item.patchValue({ image: response.url });
+          this.presentToast('✅ Portfolio image uploaded', 'success');
+        }
+      },
+      error: (err) => {
+        this.uploading = false;
+        console.error('Portfolio image upload error:', err);
+        const errorMsg = err?.error?.error || 'Failed to upload image. Please try again.';
+        this.presentToast(errorMsg, 'danger');
+      }
+    });
   }
 
   removePortfolio(index: number): void {
@@ -574,12 +619,89 @@ export class ProfileSetupPage implements OnInit {
     this.router.navigate(['/inbox']);
   }
 
-  uploadPhoto(_event?: Event): void {
-    this.profileForm.patchValue({ profilePhoto: 'simulated-photo-url' });
+  uploadPhoto(event?: Event): void {
+    const input = event?.target as HTMLInputElement;
+    const file = input?.files?.[0];
+    
+    if (!file) {
+      return;
+    }
+
+    // Validate file
+    const validation = this.fileUploadService.validateFile(file, 'photo');
+    if (!validation.valid) {
+      this.presentToast(validation.error || 'Invalid file', 'danger');
+      return;
+    }
+
+    this.photoFile = file;
+    this.uploading = true;
+    this.uploadingPhotoProgress = 0;
+
+    // Subscribe to progress
+    this.fileUploadService.getUploadProgress().subscribe(progress => {
+      this.uploadingPhotoProgress = progress.percentage;
+    });
+
+    // Upload the file
+    this.fileUploadService.uploadProfilePhoto(file).subscribe({
+      next: (response) => {
+        this.uploading = false;
+        this.profileForm.patchValue({ profilePhoto: response.url });
+        this.presentToast('✅ Photo uploaded successfully', 'success');
+      },
+      error: (err) => {
+        this.uploading = false;
+        console.error('Photo upload error:', err);
+        const errorMsg = err?.error?.error || 'Failed to upload photo. Please try again.';
+        this.presentToast(errorMsg, 'danger');
+      }
+    });
   }
 
-  uploadCV(_event?: Event): void {
-    this.profileForm.patchValue({ cv: 'simulated-cv.pdf' });
+  clearPhoto(): void {
+    this.photoFile = null;
+    this.profileForm.patchValue({ profilePhoto: '' });
+  }
+
+  uploadCV(event?: Event): void {
+    const input = event?.target as HTMLInputElement;
+    const file = input?.files?.[0];
+    
+    if (!file) {
+      return;
+    }
+
+    // Validate file
+    const validation = this.fileUploadService.validateFile(file, 'cv');
+    if (!validation.valid) {
+      this.presentToast(validation.error || 'Invalid file', 'danger');
+      return;
+    }
+
+    this.cvFile = file;
+    this.uploading = true;
+    this.uploadingCVProgress = 0;
+
+    // Subscribe to progress
+    this.fileUploadService.getUploadProgress().subscribe(progress => {
+      this.uploadingCVProgress = progress.percentage;
+    });
+
+    // Upload the file
+    this.fileUploadService.uploadCV(file).subscribe({
+      next: (response) => {
+        this.uploading = false;
+        this.profileForm.patchValue({ cv: response.url });
+        this.presentToast('✅ CV uploaded successfully', 'success');
+      },
+      error: (err) => {
+        this.uploading = false;
+        console.error('CV upload error:', err);
+        const errorMsg = err?.error?.error || 'Failed to upload CV. Please try again.';
+        this.presentToast(errorMsg, 'danger');
+      }
+    });
   }
 
   private hasBasicInfo(includePhoto = false): boolean {

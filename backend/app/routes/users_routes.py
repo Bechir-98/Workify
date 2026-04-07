@@ -47,5 +47,5 @@ def update_profile():
 
     updated_user = UserModel.find_by_id(user_id)
     return jsonify({'message': 'Profile updated', 'user': updated_user}), 200
-    }
+    
     return jsonify({'user': profile}), 200

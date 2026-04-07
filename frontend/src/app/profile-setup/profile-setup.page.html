@@ -41,10 +41,18 @@
 
       <div *ngIf="currentStep === 1">
         <div class="avatar-upload-wrap">
-          <div class="avatar-upload-circle" (click)="uploadPhoto()">
+          <div class="avatar-upload-circle" (click)="photoInput.click()" [class.uploading]="uploading">
             <ion-icon [name]="profileForm.get('profilePhoto')?.value ? 'checkmark-outline' : 'camera-outline'"></ion-icon>
             <span>{{ profileForm.get('profilePhoto')?.value ? 'Photo Added' : 'Add Photo' }}</span>
+            <div class="upload-progress" *ngIf="uploading && uploadingPhotoProgress > 0">
+              <div class="progress-text">{{ uploadingPhotoProgress }}%</div>
+            </div>
           </div>
+          <input #photoInput type="file" accept="image/jpeg,image/png,image/gif,image/webp" (change)="uploadPhoto($event)" style="display: none;">
+          <p class="upload-hint">Max 5MB • JPG, PNG, GIF, WebP</p>
+          <ion-button *ngIf="profileForm.get('profilePhoto')?.value" fill="clear" color="danger" size="small" (click)="clearPhoto()">
+            Remove Photo
+          </ion-button>
         </div>
         <div class="form-fields">
           <div class="form-field">
@@ -150,18 +158,23 @@
       <div *ngIf="currentStep === 4">
         <div class="section-block">
           <h2 class="section-label-md">Curriculum Vitae</h2>
-          <div class="upload-zone" (click)="uploadCV()">
+          <div class="upload-zone" (click)="cvInput.click()" [class.uploading]="uploading">
             <div class="upload-zone-icon">
               <ion-icon name="cloud-upload-outline"></ion-icon>
             </div>
             <p class="upload-zone-title">{{ profileForm.get('cv')?.value ? 'Replace CV' : 'Upload your CV' }}</p>
-            <p class="upload-zone-sub">PDF only, max 5MB</p>
+            <p class="upload-zone-sub">PDF, DOC, DOCX only, max 10MB</p>
+            <div class="upload-progress-bar" *ngIf="uploading && uploadingCVProgress > 0">
+              <div class="progress-fill" [style.width.%]="uploadingCVProgress"></div>
+              <span class="progress-percent">{{ uploadingCVProgress }}%</span>
+            </div>
           </div>
+          <input #cvInput type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" (change)="uploadCV($event)" style="display: none;">
 
           <div *ngIf="profileForm.get('cv')?.value" class="cv-preview-card">
             <div class="cv-preview-icon"><ion-icon name="document-text-outline"></ion-icon></div>
             <div class="cv-preview-info">
-              <p class="cv-filename">{{ profileForm.get('cv')?.value }}</p>
+              <p class="cv-filename">{{ profileForm.get('cv')?.value | slice:-30 }}</p>
               <p class="cv-meta">File attached</p>
             </div>
             <ion-button fill="clear" color="danger" (click)="clearCV()">

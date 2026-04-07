@@ -58,7 +58,7 @@ export class LoginPage {
       },
       error: async (err: HttpErrorResponse) => {
         this.loading = false;
-        console.error('❌ Login failed:', err);
+        console.error(' Login failed:', err);
 
         const message =
           err.error?.error || 'Invalid email or password. Please try again.';

@@ -66,8 +66,4 @@ def get_dashboard():
             }
         ],
     }
-<<<<<<< HEAD
     return jsonify(data), 200
-=======
-    return jsonify(data), 200
->>>>>>> home

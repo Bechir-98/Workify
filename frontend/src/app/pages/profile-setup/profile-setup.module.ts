@@ -11,8 +11,8 @@ import { ProfileSetupPage } from './profile-setup.page';
 @NgModule({
   imports: [
     CommonModule,
-    ReactiveFormsModule, // ← Required for formControlName / formGroup
-    FormsModule,         // ← Required for ngModel (used in education standalone controls)
+    ReactiveFormsModule,
+    FormsModule,
     IonicModule,
     ProfileSetupPageRoutingModule
   ],

@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { environment } from '../../../environments/environment';
 import { User } from '../../models/user.model';
 import { MessagesService } from '../../services/api/messages/messages.service';
 import { UsersService } from '../../services/api/users/users.service';
+import { resolveAssetUrl } from '../../utils/media-url.util';
 
 @Component({
   selector: 'app-users',
@@ -12,8 +12,6 @@ import { UsersService } from '../../services/api/users/users.service';
   standalone: false,
 })
 export class UsersPage implements OnInit {
-  private readonly uploadsBaseUrl = environment.apiUrl.replace(/\/api$/, '');
-
   loading = true;
   error: string | null = null;
   searchQuery = '';
@@ -21,6 +19,7 @@ export class UsersPage implements OnInit {
   chattingWithUserId: string | null = null;
   users: User[] = [];
   currentUserId = localStorage.getItem('userId') || '';
+  protected readonly resolveAssetUrl = resolveAssetUrl;
 
   constructor(
     private usersService: UsersService,
@@ -139,7 +138,7 @@ export class UsersPage implements OnInit {
           queryParams: {
             recipientId: user.id,
             name: this.getDisplayName(user),
-            avatar: this.resolveAssetUrl(user.profile?.avatar || null),
+            avatar: resolveAssetUrl(user.profile?.avatar || null),
           },
         });
       },
@@ -148,22 +147,6 @@ export class UsersPage implements OnInit {
         this.chattingWithUserId = null;
       },
     });
-  }
-
-  resolveAssetUrl(path?: string | null): string {
-    if (!path) {
-      return '';
-    }
-
-    if (/^https?:\/\//i.test(path)) {
-      return path;
-    }
-
-    if (path.startsWith('/')) {
-      return `${this.uploadsBaseUrl}${path}`;
-    }
-
-    return `${this.uploadsBaseUrl}/${path}`;
   }
 
   formatRole(role?: string): string {

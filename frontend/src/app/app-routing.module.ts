@@ -20,7 +20,7 @@ const routes: Routes = [
   {
     path: 'profile-setup',
     canActivate: [AuthGuard],
-    loadChildren: () => import('./profile-setup/profile-setup.module').then( m => m.ProfileSetupPageModule)
+    loadChildren: () => import('./pages/profile-setup/profile-setup.module').then( m => m.ProfileSetupPageModule)
   },
 
   {
@@ -30,7 +30,7 @@ const routes: Routes = [
     {
     path: 'job-marketplace',
     loadChildren: () =>
-      import('./job-marketplace/job-marketplace.module').then(m => m.JobMarketplacePageModule)
+      import('./pages/job-marketplace/job-marketplace.module').then(m => m.JobMarketplacePageModule)
   },
 
   {

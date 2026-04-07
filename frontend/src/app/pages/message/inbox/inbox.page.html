@@ -45,18 +45,9 @@
           <div class="avatar-wrap" *ngIf="conv.avatarUrl || conv.avatarSeed">
             <img *ngIf="conv.avatarUrl; else generatedAvatar" [src]="conv.avatarUrl" [alt]="conv.name" class="avatar-img" />
             <ng-template #generatedAvatar>
-            <img [src]="avatarUrl(conv.avatarSeed)" [alt]="conv.name" class="avatar-img" />
+            <img [src]="buildAvatarUrl(conv.avatarSeed)" [alt]="conv.name" class="avatar-img" />
             </ng-template>
             <span class="unread-dot" *ngIf="conv.unread"></span>
-          </div>
-
-          <div
-            class="avatar-icon-wrap"
-            [class.avatar-icon-wrap--blue]="conv.avatarBg === 'icon-blue'"
-            [class.avatar-icon-wrap--amber]="conv.avatarBg === 'icon-amber'"
-            *ngIf="conv.avatarIcon"
-          >
-            <ion-icon [name]="conv.avatarIcon"></ion-icon>
           </div>
 
           <div class="conv-body">

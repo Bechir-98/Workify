@@ -2,29 +2,8 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-
-export interface Category {
-  id: string;
-  name: string;
-  icon: string;
-  description: string;
-}
-
-export interface Skill {
-  name: string;
-  category?: string;
-}
-
-export interface EducationDegree {
-  value: string;
-  label: string;
-}
-
-export interface Currency {
-  code: string;
-  symbol: string;
-  name: string;
-}
+import { Category, Currency, EducationDegree } from '../../../models/profile.model';
+import { AuthService } from '../auth/auth.service';
 
 @Injectable({
   providedIn: 'root',
@@ -32,16 +11,10 @@ export interface Currency {
 export class ProfileService {
   private url = environment.apiUrl;
 
-  constructor(private http: HttpClient) {}
-
-  private getAuthHeaders(): Record<string, string> {
-    const token = localStorage.getItem('token');
-    const headers: Record<string, string> = {};
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-    return headers;
-  }
+  constructor(
+    private http: HttpClient,
+    private authService: AuthService,
+  ) {}
 
   // Get all available categories
   getCategories(): Observable<{ categories: Category[] }> {
@@ -61,7 +34,7 @@ export class ProfileService {
 
     return this.http.get<{ skills: string[] }>(`${this.url}/profile/skills/search`, {
       params,
-      headers: this.getAuthHeaders(),
+      headers: this.authService.getAuthHeaders(),
     });
   }
 

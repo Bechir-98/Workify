@@ -1,20 +1,11 @@
-import { AfterViewChecked, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { IonContent } from '@ionic/angular';
-import { environment } from '../../../../environments/environment';
-import { Message, MessagesService } from '../../../services/api/messages/messages.service';
+import { Contact } from '../../../models/message-ui.model';
+import { Message } from '../../../models/message.model';
+import { MessagesService } from '../../../services/api/messages/messages.service';
 import { MessagesSocketService, RealtimeMessage } from '../../../services/realtime/messages-socket.service';
-
-export interface Contact {
-  id: string;
-  name: string;
-  avatarUrl?: string;
-  avatarSeed?: string;
-  avatarIcon?: string;
-  avatarBg?: string;
-  role: string;
-  isOnline: boolean;
-}
+import { buildAvatarUrl, resolveAssetUrl } from '../../../utils/media-url.util';
 
 @Component({
   selector: 'app-chat',
@@ -22,10 +13,8 @@ export interface Contact {
   styleUrls: ['./chat.page.scss'],
   standalone: false,
 })
-export class ChatPage implements OnInit, AfterViewChecked {
-  private readonly uploadsBaseUrl = environment.apiUrl.replace(/\/api$/, '');
+export class ChatPage implements OnInit, OnDestroy {
   @ViewChild('messageList') messageList!: IonContent;
-  @ViewChild('messagesEnd') messagesEnd!: ElementRef<HTMLDivElement>;
 
   newMessage = '';
   loading = true;
@@ -34,15 +23,10 @@ export class ChatPage implements OnInit, AfterViewChecked {
   conversationId: string | null = null;
   recipientId: string | null = null;
   currentUserId = localStorage.getItem('userId') || '';
-  contact: Contact = {
-    id: '',
-    name: 'Conversation',
-    avatarSeed: 'Conversation',
-    role: 'Freelancer',
-    isOnline: false,
-  };
+  contact: Contact | null = null;
+  protected readonly buildAvatarUrl = buildAvatarUrl;
 
-  private shouldScroll = false;
+  private scrollTimeoutId: ReturnType<typeof setTimeout> | null = null;
   private readonly token = localStorage.getItem('token') || '';
   private readonly onRealtimeMessage = (message: RealtimeMessage) => {
     if (message.conversation_id !== this.conversationId) {
@@ -68,7 +52,7 @@ export class ChatPage implements OnInit, AfterViewChecked {
       this.messages = [...this.messages, normalizedMessage];
     }
 
-    this.shouldScroll = true;
+    this.scheduleScrollToBottom();
     this.error = null;
   };
 
@@ -95,16 +79,9 @@ export class ChatPage implements OnInit, AfterViewChecked {
   ngOnInit() {
     this.conversationId = this.route.snapshot.paramMap.get('id');
     this.recipientId = this.route.snapshot.queryParamMap.get('recipientId');
-
-    const contactName = this.route.snapshot.queryParamMap.get('name') || 'Conversation';
-    this.contact = {
-      id: this.recipientId || '',
-      name: contactName,
-      avatarUrl: this.resolveAssetUrl(this.route.snapshot.queryParamMap.get('avatar')),
-      avatarSeed: contactName,
-      role: 'Freelancer',
-      isOnline: false,
-    };
+    const contactName = this.route.snapshot.queryParamMap.get('name');
+    const avatarPath = this.route.snapshot.queryParamMap.get('avatar');
+    const isOnlineParam = this.route.snapshot.queryParamMap.get('isOnline');
 
     if (!this.currentUserId) {
       this.loading = false;
@@ -112,11 +89,19 @@ export class ChatPage implements OnInit, AfterViewChecked {
       return;
     }
 
-    if (!this.conversationId || !this.recipientId) {
+    if (!this.conversationId || !this.recipientId || !contactName) {
       this.loading = false;
       this.error = 'This conversation is missing required details.';
       return;
     }
+
+    this.contact = {
+      id: this.recipientId,
+      name: contactName,
+      avatarUrl: resolveAssetUrl(avatarPath),
+      avatarSeed: contactName,
+      isOnline: isOnlineParam === null ? undefined : isOnlineParam === 'true',
+    };
 
     if (this.token) {
       this.messagesSocketService.connect(this.token);
@@ -130,6 +115,11 @@ export class ChatPage implements OnInit, AfterViewChecked {
   }
 
   ngOnDestroy() {
+    if (this.scrollTimeoutId) {
+      clearTimeout(this.scrollTimeoutId);
+      this.scrollTimeoutId = null;
+    }
+
     this.messagesSocketService.offMessage(this.onRealtimeMessage);
     this.messagesSocketService.offRead(this.onReadReceipt);
     this.messagesSocketService.offError(this.onSocketError);
@@ -152,7 +142,7 @@ export class ChatPage implements OnInit, AfterViewChecked {
         if (this.conversationId && this.token) {
           this.messagesSocketService.markRead(this.conversationId);
         }
-        this.shouldScroll = true;
+        this.scheduleScrollToBottom(0);
         this.loading = false;
       },
       error: () => {
@@ -160,13 +150,6 @@ export class ChatPage implements OnInit, AfterViewChecked {
         this.loading = false;
       },
     });
-  }
-
-  ngAfterViewChecked() {
-    if (this.shouldScroll) {
-      this.scrollToBottom();
-      this.shouldScroll = false;
-    }
   }
 
   send() {
@@ -186,7 +169,7 @@ export class ChatPage implements OnInit, AfterViewChecked {
 
     this.messages = [...this.messages, optimisticMessage];
     this.newMessage = '';
-    this.shouldScroll = true;
+    this.scheduleScrollToBottom();
     this.messagesSocketService.sendMessage(this.recipientId, text, clientMessageId);
   }
 
@@ -197,42 +180,37 @@ export class ChatPage implements OnInit, AfterViewChecked {
     }
   }
 
-  avatarUrl(seed?: string) {
-    if (!seed) {
-      return '';
-    }
-
-    return `https://api.dicebear.com/7.x/avataaars/svg?seed=${seed}`;
-  }
-
-  resolveAssetUrl(path?: string | null): string {
-    if (!path) {
-      return '';
-    }
-
-    if (/^https?:\/\//i.test(path)) {
-      return path;
-    }
-
-    if (path.startsWith('/')) {
-      return `${this.uploadsBaseUrl}${path}`;
-    }
-
-    return `${this.uploadsBaseUrl}/${path}`;
-  }
-
   retry() {
     this.loadMessages();
   }
 
-  private scrollToBottom() {
-    try {
-      requestAnimationFrame(() => {
-        this.messagesEnd?.nativeElement.scrollIntoView({
-          behavior: 'smooth',
-          block: 'end',
-        });
-      });
-    } catch {}
+  get contactName(): string {
+    return this.contact?.name || '';
+  }
+
+  get isContactOnline(): boolean {
+    return !!this.contact?.isOnline;
+  }
+
+  get hasContactPresence(): boolean {
+    return typeof this.contact?.isOnline === 'boolean';
+  }
+
+  private scheduleScrollToBottom(duration = 220) {
+    if (this.scrollTimeoutId) {
+      clearTimeout(this.scrollTimeoutId);
+    }
+
+    this.scrollTimeoutId = setTimeout(async () => {
+      this.scrollTimeoutId = null;
+
+      if (!this.messageList) {
+        return;
+      }
+
+      try {
+        await this.messageList.scrollToBottom(duration);
+      } catch {}
+    }, 30);
   }
 }

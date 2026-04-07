@@ -6,29 +6,19 @@
     </ion-buttons>
 
     <div class="header-contact">
-      <div class="header-avatar" *ngIf="contact.avatarUrl || contact.avatarSeed">
-        <img *ngIf="contact.avatarUrl; else headerGeneratedAvatar" [src]="contact.avatarUrl" [alt]="contact.name" />
+      <div class="header-avatar" *ngIf="contact?.avatarUrl || contact?.avatarSeed">
+        <img *ngIf="contact?.avatarUrl; else headerGeneratedAvatar" [src]="contact?.avatarUrl" [alt]="contactName" />
         <ng-template #headerGeneratedAvatar>
-          <img [src]="avatarUrl(contact.avatarSeed)" [alt]="contact.name" />
+          <img [src]="buildAvatarUrl(contact?.avatarSeed)" [alt]="contactName" />
         </ng-template>
-        <span class="online-dot" *ngIf="contact.isOnline"></span>
-      </div>
-
-      <div
-        class="header-avatar header-avatar--icon"
-        [class.header-avatar--blue]="contact.avatarBg === 'icon-blue'"
-        [class.header-avatar--amber]="contact.avatarBg === 'icon-amber'"
-        *ngIf="contact.avatarIcon"
-      >
-        <ion-icon [name]="contact.avatarIcon"></ion-icon>
-        <span class="online-dot" *ngIf="contact.isOnline"></span>
+        <span class="online-dot" *ngIf="hasContactPresence && isContactOnline"></span>
       </div>
 
       <div class="header-info">
-        <span class="header-name">{{ contact.name }}</span>
-        <span class="header-status">
-          <span class="status-dot" [class.status-dot--online]="contact.isOnline"></span>
-          {{ contact.isOnline ? 'Online' : 'Offline' }}
+        <span class="header-name">{{ contactName }}</span>
+        <span class="header-status" *ngIf="hasContactPresence">
+          <span class="status-dot" [class.status-dot--online]="isContactOnline"></span>
+          {{ isContactOnline ? 'Online' : 'Offline' }}
         </span>
       </div>
     </div>
@@ -56,24 +46,14 @@
   </div>
 
   <div class="messages-wrap" *ngIf="!loading && !error">
-
-    <div class="date-label">Today</div>
-
     <ng-container *ngFor="let msg of messages">
 
       <div class="msg-row msg-row--theirs" *ngIf="msg.sender_id !== currentUserId">
-        <div class="msg-avatar-sm" *ngIf="contact.avatarUrl || contact.avatarSeed">
-          <img *ngIf="contact.avatarUrl; else messageGeneratedAvatar" [src]="contact.avatarUrl" [alt]="contact.name" />
+        <div class="msg-avatar-sm" *ngIf="contact?.avatarUrl || contact?.avatarSeed">
+          <img *ngIf="contact?.avatarUrl; else messageGeneratedAvatar" [src]="contact?.avatarUrl" [alt]="contactName" />
           <ng-template #messageGeneratedAvatar>
-            <img [src]="avatarUrl(contact.avatarSeed)" [alt]="contact.name" />
+            <img [src]="buildAvatarUrl(contact?.avatarSeed)" [alt]="contactName" />
           </ng-template>
-        </div>
-        <div class="msg-avatar-sm msg-avatar-sm--icon"
-             [class.msg-avatar-sm--blue]="contact.avatarBg === 'icon-blue'"
-             [class.msg-avatar-sm--amber]="contact.avatarBg === 'icon-amber'"
-             *ngIf="contact.avatarIcon"
-        >
-          <ion-icon [name]="contact.avatarIcon"></ion-icon>
         </div>
         <div class="bubble bubble--theirs">
           <p>{{ msg.text }}</p>

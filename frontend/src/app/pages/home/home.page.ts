@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { HomeService, Gig, FreelancerGig, EarningsData, Proposal } from '../../services/api/home/home.service';
+import { EarningsData, FreelancerGig, HomeGig, Proposal } from '../../models/home.model';
+import { HomeService } from '../../services/api/home/home.service';
 
 
 @Component({
@@ -19,7 +20,7 @@ export class HomePage implements OnInit {
   categories: string[] = ['All', 'Design', 'Writing', 'AI Models', 'DevOps'];
 
   // Client: Browse Gigs
-  gigs: Gig[] = [];
+  gigs: HomeGig[] = [];
 
   // Freelancer: Dashboard Data
   earnings: EarningsData = {
@@ -57,7 +58,6 @@ export class HomePage implements OnInit {
 
   initializeUserRole() {
     const userRole = localStorage.getItem('userRole');
-    const userEmail = localStorage.getItem('userEmail');
     const userName = localStorage.getItem('userName');
 
     if (userName) {
@@ -106,7 +106,7 @@ export class HomePage implements OnInit {
     // Could filter gigs based on search
   }
 
-  onGigClick(gig: Gig) {
+  onGigClick(gig: HomeGig) {
     this.router.navigate(['/gig-detail', gig.id]);
   }
 

@@ -4,44 +4,26 @@ import { Router } from '@angular/router';
 import { AlertController, ToastController } from '@ionic/angular';
 import { animate, keyframes, style, transition, trigger } from '@angular/animations';
 import { firstValueFrom, Subscription } from 'rxjs';
-import { COUNTRIES } from '../models/countries';
-import { User } from '../models/user.model';
-import { UsersService } from '../services/api/users/users.service';
-import { ProfileService, Category, EducationDegree, Currency } from '../services/api/profile/profile.service';
-import { FileUploadService } from '../services/api/upload/file-upload.service';
-import { environment } from '../../environments/environment';
-
-interface EducationEntry {
-  degree: string;
-  field: string;
-  startYear: string;
-  endYear: string;
-}
-
-interface PortfolioEntry {
-  title: string;
-  description: string;
-  link: string;
-}
-
-interface StepMeta {
-  id: number;
-  title: string;
-  subtitle: string;
-}
-
-interface HealthCard {
-  title: string;
-  subtitle: string;
-  icon: string;
-  boost?: string;
-  complete: boolean;
-}
-
-interface CountryOption {
-  code: string;
-  name: string;
-}
+import { COUNTRIES } from '../../models/countries';
+import { Category, Currency, EducationDegree } from '../../models/profile.model';
+import {
+  CountryOption,
+  EducationEntry,
+  FALLBACK_CURRENCIES,
+  FALLBACK_EDUCATION_DEGREES,
+  FALLBACK_PROFILE_CATEGORIES,
+  FALLBACK_PROFILE_SKILLS,
+  HealthCard,
+  PortfolioEntry,
+  PROFILE_SETUP_STEPS,
+  StepMeta,
+} from '../../models/profile-setup.model';
+import { User } from '../../models/user.model';
+import { UsersService } from '../../services/api/users/users.service';
+import { ProfileService } from '../../services/api/profile/profile.service';
+import { FileUploadService } from '../../services/api/upload/file-upload.service';
+import { NativeFileSourceService } from '../../services/device/native-file-source.service';
+import { resolveAssetUrl } from '../../utils/media-url.util';
 
 @Component({
   selector: 'app-profile-setup',
@@ -73,7 +55,6 @@ interface CountryOption {
   ],
 })
 export class ProfileSetupPage implements OnInit, OnDestroy {
-  private readonly uploadsBaseUrl = environment.apiUrl.replace(/\/api$/, '');
   currentStep = 0;
   readonly totalSteps = 6;
   showNudgeModal = false;
@@ -90,15 +71,7 @@ export class ProfileSetupPage implements OnInit, OnDestroy {
   selectedCategory = '';
   skillsSearchTerm = '';
 
-  stepMeta: StepMeta[] = [
-    { id: 0, title: 'Welcome', subtitle: 'Let\'s set up your profile' },
-    { id: 1, title: 'Basic Info', subtitle: 'Tell us about yourself' },
-    { id: 2, title: 'Professional Bio', subtitle: 'Show clients how you work' },
-    { id: 3, title: 'Skills & Category', subtitle: 'What do you do best?' },
-    { id: 4, title: 'Experience', subtitle: 'Share your background' },
-    { id: 5, title: 'Portfolio', subtitle: 'Show your work' },
-    { id: 6, title: 'Pricing & Availability', subtitle: 'Set your rates and availability' },
-  ];
+  stepMeta: StepMeta[] = PROFILE_SETUP_STEPS;
   profileForm: FormGroup;
   uploading = false;
   uploadingPhotoProgress = 0;
@@ -120,6 +93,7 @@ export class ProfileSetupPage implements OnInit, OnDestroy {
     private usersService: UsersService,
     @Inject(ProfileService) private profileService: ProfileService,
     private fileUploadService: FileUploadService,
+    private nativeFileSourceService: NativeFileSourceService,
   ) {
     this.profileForm = this.fb.group({
       profilePhoto: [''],
@@ -169,23 +143,10 @@ export class ProfileSetupPage implements OnInit, OnDestroy {
   }
 
   private loadFallbackData(): void {
-    this.categories = [
-      { id: 'web-dev', name: 'Web Development', icon: 'code-slash-outline', description: 'Frontend, backend, and full-stack development' },
-      { id: 'mobile', name: 'Mobile Development', icon: 'phone-portrait-outline', description: 'iOS, Android, and cross-platform apps' },
-      { id: 'ai-ml', name: 'AI & Machine Learning', icon: 'hardware-chip-outline', description: 'AI models, data science, and ML solutions' },
-      { id: 'ui-ux', name: 'UI/UX Design', icon: 'color-palette-outline', description: 'User interface and experience design' },
-    ];
-    this.skillsSuggestions = ['JavaScript', 'Python', 'React', 'Node.js', 'Figma', 'UI/UX'];
-    this.educationDegrees = [
-      { value: 'bachelor', label: 'Bachelor\'s Degree' },
-      { value: 'master', label: 'Master\'s Degree' },
-      { value: 'phd', label: 'PhD/Doctorate' },
-    ];
-    this.currencies = [
-      { code: 'USD', symbol: '$', name: 'US Dollar' },
-      { code: 'EUR', symbol: 'EUR', name: 'Euro' },
-      { code: 'TND', symbol: 'TND', name: 'Tunisian Dinar' },
-    ];
+    this.categories = [...FALLBACK_PROFILE_CATEGORIES];
+    this.skillsSuggestions = [...FALLBACK_PROFILE_SKILLS];
+    this.educationDegrees = [...FALLBACK_EDUCATION_DEGREES];
+    this.currencies = [...FALLBACK_CURRENCIES];
   }
 
   loadCurrentUser(): void {
@@ -284,21 +245,7 @@ export class ProfileSetupPage implements OnInit, OnDestroy {
     return location.name || 'Not selected';
   }
 
-  resolveAssetUrl(path?: string | null): string {
-    if (!path) {
-      return '';
-    }
-
-    if (/^https?:\/\//i.test(path)) {
-      return path;
-    }
-
-    if (path.startsWith('/')) {
-      return `${this.uploadsBaseUrl}${path}`;
-    }
-
-    return `${this.uploadsBaseUrl}/${path}`;
-  }
+  protected readonly resolveAssetUrl = resolveAssetUrl;
 
   get filteredSkillsSuggestions(): string[] {
     const query = this.skillsSearchTerm.trim().toLowerCase();
@@ -690,9 +637,9 @@ export class ProfileSetupPage implements OnInit, OnDestroy {
     this.router.navigate(['/profile']);
   }
 
-  uploadPhoto(event?: Event): void {
-    const input = event?.target as HTMLInputElement;
-    const file = input?.files?.[0];
+  async uploadPhoto(): Promise<void> {
+    const selection = await this.nativeFileSourceService.pickPhoto();
+    const file = selection?.file;
     if (!file) {
       return;
     }
@@ -734,9 +681,9 @@ export class ProfileSetupPage implements OnInit, OnDestroy {
     this.profileForm.patchValue({ profilePhoto: '' });
   }
 
-  uploadCV(event?: Event): void {
-    const input = event?.target as HTMLInputElement;
-    const file = input?.files?.[0];
+  async uploadCV(): Promise<void> {
+    const selection = await this.nativeFileSourceService.pickCvDocument();
+    const file = selection?.file;
     if (!file) {
       return;
     }

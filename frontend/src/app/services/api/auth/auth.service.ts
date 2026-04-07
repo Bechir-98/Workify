@@ -28,6 +28,11 @@ export class AuthService {
     return token;
   }
 
+  getAuthHeaders(): Record<string, string> {
+    const token = this.getToken();
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  }
+
   isLoggedIn(): boolean {
     const token = this.getToken();
     const loggedIn = !!token;

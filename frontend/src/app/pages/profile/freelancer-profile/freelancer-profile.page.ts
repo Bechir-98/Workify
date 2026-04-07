@@ -2,9 +2,9 @@ import { Location } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ActionSheetController, ToastController } from '@ionic/angular';
-import { environment } from '../../../../environments/environment';
 import { User } from '../../../models/user.model';
 import { UsersService } from '../../../services/api/users/users.service';
+import { resolveAssetUrl } from '../../../utils/media-url.util';
 
 interface PortfolioItem {
   title?: string;
@@ -20,12 +20,11 @@ interface PortfolioItem {
   standalone: false,
 })
 export class FreelancerProfilePage implements OnInit {
-  private readonly uploadsBaseUrl = environment.apiUrl.replace(/\/api$/, '');
-
   loading = true;
   error: string | null = null;
   user: User | null = null;
   selectedProject: PortfolioItem | null = null;
+  protected readonly resolveAssetUrl = resolveAssetUrl;
 
   constructor(
     private readonly usersService: UsersService,
@@ -189,22 +188,6 @@ export class FreelancerProfilePage implements OnInit {
   get initials(): string {
     const parts = this.fullName.split(' ').filter(Boolean);
     return parts.slice(0, 2).map((part) => part[0]?.toUpperCase()).join('') || 'F';
-  }
-
-  resolveAssetUrl(path?: string | null): string {
-    if (!path) {
-      return '';
-    }
-
-    if (/^https?:\/\//i.test(path)) {
-      return path;
-    }
-
-    if (path.startsWith('/')) {
-      return `${this.uploadsBaseUrl}${path}`;
-    }
-
-    return `${this.uploadsBaseUrl}/${path}`;
   }
 
   async goBack(): Promise<void> {

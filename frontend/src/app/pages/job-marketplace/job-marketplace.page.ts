@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { InfiniteScrollCustomEvent, RefresherCustomEvent } from '@ionic/angular';
-import { GigService, Gig } from '../services/api/gig/gig.service';
+import { Gig } from '../../models/gig.model';
+import { GigService } from '../../services/api/gig/gig.service';
 
 @Component({
   selector: 'app-job-marketplace',

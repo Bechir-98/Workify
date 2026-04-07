@@ -2053,14 +2053,15 @@ ion-select.currency-select::part(placeholder) {
 
 .ring-avatar {
   position: absolute;
-  top: 31px;
+  top: 23px;
   left: 50%;
   transform: translateX(-50%);
-  width: 98px;
-  height: 98px;
+  width: 114px;
+  height: 114px;
   object-fit: cover;
   border-radius: 50%;
   border: 0;
+  overflow: hidden;
   box-shadow: 0 10px 22px rgba(15, 23, 42, 0.12);
   background: #ffffff;
 }

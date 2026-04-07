@@ -3,6 +3,7 @@ import { HttpClient, HttpEventType } from '@angular/common/http';
 import { Observable, Subject } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { API_BASE_URL } from '../../../config/api.config';
+import { AuthService } from '../auth/auth.service';
 
 export interface UploadProgress {
   loaded: number;
@@ -21,15 +22,12 @@ export interface UploadResponse {
 export class FileUploadService {
   private uploadProgress$ = new Subject<UploadProgress>();
 
-  constructor(private http: HttpClient) { }
-
-  private getAuthHeaders(): Record<string, string> {
-    const token = localStorage.getItem('token');
-    return token ? { Authorization: `Bearer ${token}` } : {};
-  }
+  constructor(
+    private http: HttpClient,
+    private authService: AuthService,
+  ) { }
 
   /**
-   * Upload profile photo
    * @param file File to upload
    * @returns Observable with upload URL
    */
@@ -40,7 +38,7 @@ export class FileUploadService {
     return this.http.post<UploadResponse>(
       `${API_BASE_URL}/upload/photo`,
       formData,
-      { headers: this.getAuthHeaders() }
+      { headers: this.authService.getAuthHeaders() }
     );
   }
 
@@ -56,7 +54,7 @@ export class FileUploadService {
     return this.http.post<UploadResponse>(
       `${API_BASE_URL}/upload/cv`,
       formData,
-      { headers: this.getAuthHeaders() }
+      { headers: this.authService.getAuthHeaders() }
     );
   }
 
@@ -72,7 +70,7 @@ export class FileUploadService {
     return this.http.post<UploadResponse>(
       `${API_BASE_URL}/upload/portfolio-image`,
       formData,
-      { headers: this.getAuthHeaders() }
+      { headers: this.authService.getAuthHeaders() }
     );
   }
 
@@ -94,7 +92,7 @@ export class FileUploadService {
       endpoint,
       formData,
       {
-        headers: this.getAuthHeaders(),
+        headers: this.authService.getAuthHeaders(),
         reportProgress: true,
         observe: 'events'
       }

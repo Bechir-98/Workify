@@ -1,0 +1,202 @@
+<ion-content [fullscreen]="true" class="client-edit-page">
+  <ion-refresher slot="fixed" (ionRefresh)="loadProfile($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="page-shell" [formGroup]="profileForm">
+    <header class="page-header">
+      <div class="header-main">
+        <button type="button" class="icon-button" (click)="goBack()">
+          <ion-icon name="arrow-back-outline"></ion-icon>
+        </button>
+        <div class="header-copy">
+          <span>Client Workspace</span>
+          <h1>Edit Profile</h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="icon-button icon-button--soft" (click)="openReviews()">
+          <ion-icon name="star-outline"></ion-icon>
+        </button>
+        <button type="button" class="icon-button icon-button--logout" (click)="logout()">
+          <ion-icon name="log-out-outline"></ion-icon>
+        </button>
+      </div>
+    </header>
+
+    <div *ngIf="loading" class="state-panel">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading company profile...</p>
+    </div>
+
+    <ng-container *ngIf="!loading">
+      <section class="hero-card">
+        <div class="logo-section">
+          <button type="button" class="logo-wrap" (click)="uploadLogo()">
+            <ng-container *ngIf="logoUrl; else logoInitials">
+              <img [src]="logoUrl" [alt]="companyName" class="logo-image">
+            </ng-container>
+            <ng-template #logoInitials>
+              <div class="logo-fallback">{{ companyName.charAt(0).toUpperCase() }}</div>
+            </ng-template>
+
+            <div class="logo-overlay">
+              <ion-icon [name]="uploadingLogo ? 'cloud-upload-outline' : 'camera-outline'"></ion-icon>
+              <span>{{ uploadingLogo ? logoUploadProgress + '%' : 'Change logo' }}</span>
+            </div>
+          </button>
+
+          <button type="button" class="logo-add-button" (click)="uploadLogo()">
+            <ion-icon name="add-outline"></ion-icon>
+          </button>
+        </div>
+
+        <h2 class="hero-name">{{ companyName }}</h2>
+        <p class="hero-title">{{ profileForm.get('industry')?.value || 'Technology' }}</p>
+
+        <div class="hero-highlights">
+          <div class="hero-pill">
+            <ion-icon name="business-outline"></ion-icon>
+            <span>{{ profileForm.get('company_size')?.value || 'small' }}</span>
+          </div>
+          <div class="hero-pill hero-pill--soft">
+            <ion-icon name="document-text-outline"></ion-icon>
+            <span>{{ aboutLength }}/300 filled</span>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <button type="button" class="hero-action" (click)="openReviews()">
+            <ion-icon name="star-outline"></ion-icon>
+            <span>Reviews</span>
+          </button>
+          <button type="button" class="hero-action" (click)="openHires()">
+            <ion-icon name="people-outline"></ion-icon>
+            <span>My Hires</span>
+          </button>
+        </div>
+
+        <p class="hero-caption">Tap the logo to keep your company identity current across the app.</p>
+      </section>
+
+      <section class="content-card">
+        <div class="section-heading">
+          <span>Basic Information</span>
+          <button type="button" class="mini-link" (click)="openHires()">My hires</button>
+        </div>
+
+        <label class="field-block">
+          <span class="field-label">Company Name</span>
+          <div class="field-shell">
+            <ion-input formControlName="company_name" placeholder="Vortex Solutions"></ion-input>
+            <ion-icon name="checkmark-circle" class="field-check"></ion-icon>
+          </div>
+          <small *ngIf="isFieldInvalid('company_name')" class="field-error">Enter a valid company name.</small>
+        </label>
+
+        <label class="field-block">
+          <span class="field-label">Industry</span>
+          <div class="field-shell">
+            <ion-select formControlName="industry" interface="popover">
+              <ion-select-option *ngFor="let industry of industries" [value]="industry">
+                {{ industry }}
+              </ion-select-option>
+            </ion-select>
+          </div>
+        </label>
+
+        <div class="field-block">
+          <span class="field-label">Company Size</span>
+          <div class="size-grid">
+            <button
+              *ngFor="let option of companySizes; trackBy: trackBySize"
+              type="button"
+              class="size-card"
+              [class.size-card--active]="profileForm.get('company_size')?.value === option.value"
+              (click)="profileForm.patchValue({ company_size: option.value })"
+            >
+              <span class="radio-mark"></span>
+              <strong>{{ option.label }}</strong>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-card">
+        <div class="section-heading">
+          <span>Online Presence</span>
+        </div>
+
+        <label class="field-block">
+          <span class="field-label">Website URL</span>
+          <div class="field-shell field-shell--prefix">
+            <span class="prefix">https://</span>
+            <ion-input [value]="websiteDisplayValue" (ionInput)="profileForm.patchValue({ website_url: $event.detail.value || '' })" placeholder="vortex.com"></ion-input>
+          </div>
+          <small *ngIf="isFieldInvalid('website_url')" class="field-error">Enter a valid domain or leave it empty.</small>
+        </label>
+      </section>
+
+      <section class="content-card">
+        <div class="section-heading section-heading--row">
+          <span>About Company</span>
+          <strong>{{ aboutLength }} / 300</strong>
+        </div>
+
+        <label class="field-block field-block--textarea">
+          <ion-textarea formControlName="bio" rows="6" maxlength="300"></ion-textarea>
+          <small *ngIf="isFieldInvalid('bio')" class="field-error">Add 40 to 300 characters describing the company.</small>
+        </label>
+      </section>
+
+      <section class="content-card">
+        <div class="section-heading">
+          <span>Contact Information</span>
+        </div>
+
+        <label class="field-block">
+          <span class="field-label">Location</span>
+          <div class="field-shell">
+            <ion-icon name="location-outline" class="field-icon"></ion-icon>
+            <ion-input formControlName="location" placeholder="New York, USA"></ion-input>
+          </div>
+        </label>
+
+        <label class="field-block">
+          <span class="field-label">Public Email</span>
+          <div class="field-shell">
+            <ion-icon name="mail-outline" class="field-icon"></ion-icon>
+            <ion-input type="email" formControlName="public_email" placeholder="contact@company.com"></ion-input>
+          </div>
+          <small *ngIf="isFieldInvalid('public_email')" class="field-error">Enter a valid contact email.</small>
+        </label>
+
+        <label class="field-block">
+          <span class="field-label">Phone Number</span>
+          <div class="field-shell">
+            <ion-icon name="call-outline" class="field-icon"></ion-icon>
+            <ion-input formControlName="phone" placeholder="+1 (555) 000-0000"></ion-input>
+          </div>
+        </label>
+      </section>
+    </ng-container>
+  </div>
+</ion-content>
+
+<ion-footer class="client-edit-footer" *ngIf="!loading">
+  <ion-toolbar>
+    <div class="footer-actions">
+      <ion-button fill="outline" class="footer-btn footer-btn--secondary" (click)="cancelChanges()">
+        Cancel
+      </ion-button>
+      <ion-button class="footer-btn footer-btn--primary" (click)="saveProfile()" [disabled]="saving">
+        <ion-spinner *ngIf="saving" name="crescent" slot="start"></ion-spinner>
+        Save Changes
+      </ion-button>
+    </div>
+    <ion-button fill="clear" class="footer-logout" (click)="logout()">
+      <ion-icon name="log-out-outline" slot="start"></ion-icon>
+      Log Out
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>

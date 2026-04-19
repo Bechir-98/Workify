@@ -3,6 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ActionSheetController, ToastController } from '@ionic/angular';
 import { User } from '../../../models/user.model';
+import { AuthService } from '../../../services/api/auth/auth.service';
 import { UsersService } from '../../../services/api/users/users.service';
 import { resolveAssetUrl } from '../../../utils/media-url.util';
 
@@ -28,6 +29,7 @@ export class FreelancerProfilePage implements OnInit {
 
   constructor(
     private readonly usersService: UsersService,
+    private readonly authService: AuthService,
     private readonly router: Router,
     private readonly location: Location,
     private readonly toastController: ToastController,
@@ -190,6 +192,42 @@ export class FreelancerProfilePage implements OnInit {
     return parts.slice(0, 2).map((part) => part[0]?.toUpperCase()).join('') || 'F';
   }
 
+  get verificationStatusLabel(): string {
+    switch (this.user?.status) {
+      case 'active':
+        return 'Verified';
+      case 'blocked':
+        return 'Verification Rejected';
+      case 'pending':
+      default:
+        return 'Pending Verification';
+    }
+  }
+
+  get verificationStatusCopy(): string {
+    switch (this.user?.status) {
+      case 'active':
+        return 'Your freelancer account is approved and visible to clients.';
+      case 'blocked':
+        return 'Your account needs admin attention before it can be shown publicly.';
+      case 'pending':
+      default:
+        return 'Your account was submitted automatically and is waiting for admin review.';
+    }
+  }
+
+  get verificationStatusClass(): string {
+    switch (this.user?.status) {
+      case 'active':
+        return 'verification-banner--active';
+      case 'blocked':
+        return 'verification-banner--blocked';
+      case 'pending':
+      default:
+        return 'verification-banner--pending';
+    }
+  }
+
   async goBack(): Promise<void> {
     if (window.history.length > 1) {
       this.location.back();
@@ -242,6 +280,14 @@ export class FreelancerProfilePage implements OnInit {
           handler: () => this.loadProfile(),
         },
         {
+          text: 'Log out',
+          icon: 'log-out-outline',
+          role: 'destructive',
+          handler: () => {
+            void this.logout();
+          },
+        },
+        {
           text: 'Cancel',
           role: 'cancel',
         },
@@ -257,6 +303,11 @@ export class FreelancerProfilePage implements OnInit {
 
   openInbox(): void {
     this.router.navigate(['/inbox']);
+  }
+
+  async logout(): Promise<void> {
+    this.authService.logout();
+    await this.router.navigateByUrl('/login');
   }
 
   openCv(): void {

@@ -3,6 +3,8 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { User } from '../../../models/user.model';
 
+export type AccountRole = 'freelancer' | 'client' | 'admin';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -33,6 +35,30 @@ export class AuthService {
     return token ? { Authorization: `Bearer ${token}` } : {};
   }
 
+  getStoredUserRole(): AccountRole {
+    const role = localStorage.getItem('userRole');
+    if (role === 'client' || role === 'admin') {
+      return role;
+    }
+    return 'freelancer';
+  }
+
+  getProfileRoute(role: string | null | undefined = this.getStoredUserRole()): string {
+    if (role === 'admin') {
+      return '/admin';
+    }
+
+    return role === 'client' ? '/client/profile' : '/profile';
+  }
+
+  getPostRegistrationRoute(role: string | null | undefined = this.getStoredUserRole()): string {
+    if (role === 'admin') {
+      return '/admin';
+    }
+
+    return role === 'client' ? '/client/profile' : '/profile-setup';
+  }
+
   isLoggedIn(): boolean {
     const token = this.getToken();
     const loggedIn = !!token;
@@ -41,6 +67,7 @@ export class AuthService {
 
   logout(): void {
     localStorage.removeItem('token');
+    localStorage.removeItem('userId');
     localStorage.removeItem('userRole');
     localStorage.removeItem('userName');
     localStorage.removeItem('userEmail');

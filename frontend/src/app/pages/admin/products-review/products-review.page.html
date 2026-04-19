@@ -1,0 +1,98 @@
+<ion-header class="review-header ion-no-border">
+  <ion-toolbar class="review-toolbar">
+    <div class="brand-lockup" slot="start">
+      <div class="brand-badge">
+        <ion-icon name="layers-outline"></ion-icon>
+      </div>
+      <span class="brand-name">FreelanceHub</span>
+    </div>
+
+    <ion-buttons slot="end">
+      <ion-button fill="clear" class="help-button">Help</ion-button>
+      <ion-button fill="clear" class="help-button" (click)="logout()">Log out</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="review-page">
+  <section class="review-shell">
+    <div class="title-row">
+      <div>
+        <h1>Review Products</h1>
+        <p>4 products awaiting verification</p>
+      </div>
+
+      <button type="button" class="filter-button" aria-label="Filter products">
+        <ion-icon name="options-outline"></ion-icon>
+      </button>
+    </div>
+
+    <div class="products-stack">
+      <article class="product-card" *ngFor="let product of products">
+        <div class="product-card__media">
+          <ion-icon [name]="product.icon"></ion-icon>
+          <span class="product-badge" [class.product-badge--amber]="product.badgeTone === 'amber'">
+            {{ product.badge }}
+          </span>
+        </div>
+
+        <div class="product-card__body">
+          <div class="product-card__head">
+            <h2>{{ product.title }}</h2>
+            <strong>{{ product.price }}</strong>
+          </div>
+
+          <div class="product-card__author">
+            <span class="avatar">{{ product.authorInitials }}</span>
+            <p>by {{ product.author }}</p>
+          </div>
+
+          <div class="meta-grid">
+            <div class="meta-tile">
+              <span>{{ product.metaOneLabel }}</span>
+              <strong>{{ product.metaOneValue }}</strong>
+            </div>
+            <div class="meta-tile">
+              <span>{{ product.metaTwoLabel }}</span>
+              <strong>{{ product.metaTwoValue }}</strong>
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <ion-button expand="block" class="approve-button">
+              <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+              Approve
+            </ion-button>
+            <button type="button" class="reject-button" aria-label="Reject product">
+              <ion-icon name="trash-outline"></ion-icon>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <article class="empty-card">
+        <ion-icon name="time-outline"></ion-icon>
+        <p>Older submissions will appear as they arrive</p>
+      </article>
+    </div>
+  </section>
+</ion-content>
+
+<footer class="review-footer">
+  <button type="button" class="back-link" (click)="goBack()">
+    <ion-icon name="chevron-back-outline"></ion-icon>
+    <span>Back to Stats</span>
+  </button>
+
+  <div class="footer-nav">
+    <button type="button" class="footer-nav__item">
+      <ion-icon name="people-outline"></ion-icon>
+    </button>
+    <button type="button" class="footer-nav__item footer-nav__item--active">
+      <ion-icon name="bag-handle-outline"></ion-icon>
+    </button>
+    <button type="button" class="footer-nav__item" (click)="logout()">
+      <ion-icon name="log-out-outline"></ion-icon>
+    </button>
+  </div>
+</footer>

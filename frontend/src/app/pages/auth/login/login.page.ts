@@ -54,8 +54,7 @@ export class LoginPage {
 
         await this.presentToast('Login successful!', 'success');
 
-        // Navigate to home (role-based dashboard)
-        this.router.navigate(['/home']);
+        this.router.navigateByUrl(this.authService.getProfileRoute(res.user?.role));
       },
       error: async (err: HttpErrorResponse) => {
         this.loading = false;

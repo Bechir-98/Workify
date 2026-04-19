@@ -29,7 +29,6 @@ export class JobMarketplacePage implements OnInit {
 
   constructor(private gigService: GigService) {}
 
-
   ngOnInit() {
     this.loadCategories();
     this.loadInitialGigs();
@@ -77,7 +76,7 @@ export class JobMarketplacePage implements OnInit {
   }
 
   onSearchChange(event: any) {
-    this.searchQuery = event.target.value?.toLowerCase() || '';
+    this.searchQuery = event?.detail?.value?.toLowerCase() || '';
     this.currentPage = 1;
     this.loadInitialGigs();
   }
@@ -175,21 +174,37 @@ export class JobMarketplacePage implements OnInit {
   }
 
   trackByGigId(index: number, gig: Gig): string {
-    return gig.id;
+    return gig.id || `${index}`;
   }
 
-  private transformGigs(apiGigs: Gig[]): Gig[] {
-    // Transform API response to ensure all properties are present
-    return apiGigs.map(gig => ({
-      ...gig,
-      // Ensure freelancer object exists
-      freelancer: {
-        id: gig.freelancer?.id || '',
-        name: gig.freelancer?.name || 'Unknown',
-        avatar: gig.freelancer?.avatar
-      },
-      // Ensure image has a fallback
-      image: gig.image || 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=640&q=80'
-    }));
+  private transformGigs(apiGigs: any[]): Gig[] {
+    return apiGigs.map((gig) => {
+      const gigId = gig.id || gig._id || '';
+      const freelancer = gig.freelancer || {};
+
+      return {
+        ...gig,
+        id: gigId,
+        title: gig.title || '',
+        description: gig.description || '',
+        category: gig.category || 'Other',
+        price: Number(gig.price ?? 0),
+        location: gig.location || 'Remote',
+        rating: Number(gig.rating ?? 0),
+        delivery: gig.delivery || '3 days',
+        freelancer: {
+          id: freelancer.id || gig.freelancer_id || '',
+          name: freelancer.name || gig.freelancer_name || 'Unknown',
+          avatar: freelancer.avatar || gig.freelancer_avatar
+        },
+        tags: Array.isArray(gig.tags) ? gig.tags : [],
+        status: gig.status || 'active',
+        created_at: gig.created_at || '',
+        updated_at: gig.updated_at || '',
+        views: Number(gig.views ?? 0),
+        orders: Number(gig.orders ?? 0),
+        image: gig.image || 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=640&q=80'
+      };
+    });
   }
 }

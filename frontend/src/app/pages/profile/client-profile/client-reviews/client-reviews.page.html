@@ -1,0 +1,92 @@
+<ion-content [fullscreen]="true" class="reviews-page">
+  <div class="page-shell">
+    <header class="page-header">
+      <button type="button" class="icon-button" (click)="goBack()">
+        <ion-icon name="chevron-back-outline"></ion-icon>
+      </button>
+      <div class="header-copy">
+        <span>Client Reputation</span>
+        <h1>Reviews &amp; Ratings</h1>
+      </div>
+      <button type="button" class="icon-button" (click)="shareReviews()">
+        <ion-icon name="share-social-outline"></ion-icon>
+      </button>
+    </header>
+
+    <div *ngIf="loading" class="state-panel">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading review summary...</p>
+    </div>
+
+    <ng-container *ngIf="!loading">
+      <section class="summary-card">
+        <div class="summary-top">
+          <div class="score-block">
+            <strong>{{ ratingSummary.score }}</strong>
+            <div class="stars">
+              <ion-icon *ngFor="let star of [1,2,3,4]" name="star"></ion-icon>
+              <ion-icon name="star-half"></ion-icon>
+            </div>
+            <span>{{ ratingSummary.count }} Reviews</span>
+          </div>
+
+          <div class="distribution">
+            <div *ngFor="let bar of ratingSummary.bars" class="distribution-row">
+              <span>{{ bar.rating }}</span>
+              <div class="distribution-track">
+                <div class="distribution-fill" [style.width.%]="bar.percent"></div>
+              </div>
+              <strong>{{ bar.percent }}%</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="metric-grid">
+          <article *ngFor="let metric of ratingSummary.metrics" class="metric-card" [class]="'metric-card metric-card--' + metric.tone">
+            <ion-icon [name]="metric.icon"></ion-icon>
+            <strong>{{ metric.value }}</strong>
+            <span>{{ metric.label }}</span>
+          </article>
+        </div>
+      </section>
+
+      <div class="filters">
+        <button type="button" class="filter-chip" [class.filter-chip--active]="activeFilter === 'all'" (click)="setFilter('all')">All</button>
+        <button type="button" class="filter-chip" [class.filter-chip--active]="activeFilter === 5" (click)="setFilter(5)">5-Star</button>
+        <button type="button" class="filter-chip" [class.filter-chip--active]="activeFilter === 4" (click)="setFilter(4)">4-Star</button>
+        <button type="button" class="filter-chip" [class.filter-chip--active]="activeFilter === 3" (click)="setFilter(3)">3-Star</button>
+      </div>
+
+      <section class="review-list">
+        <article *ngFor="let review of filteredReviews; trackBy: trackByReview" class="review-card" [class.review-card--muted]="review.author === 'Elena Kostas'">
+          <div class="review-head">
+            <div class="review-author">
+              <img [src]="review.avatar" [alt]="review.author">
+              <div>
+                <h2>{{ review.author }}</h2>
+                <p>{{ review.project }}</p>
+              </div>
+            </div>
+            <span>{{ review.timeAgo }}</span>
+          </div>
+
+          <div class="review-rating">
+            <ion-icon *ngFor="let star of [1,2,3,4,5]; let idx = index" [name]="idx < review.rating ? 'star' : 'star-outline'"></ion-icon>
+            <strong>{{ review.rating.toFixed(1) }}</strong>
+          </div>
+
+          <p class="review-quote">"{{ review.quote }}"</p>
+        </article>
+      </section>
+    </ng-container>
+  </div>
+</ion-content>
+
+<ion-footer class="reviews-footer">
+  <ion-toolbar>
+    <ion-button expand="block" class="cta-button" (click)="submitFeedback()">
+      <ion-icon name="create-outline" slot="start"></ion-icon>
+      Submit Your Feedback
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>

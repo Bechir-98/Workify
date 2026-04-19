@@ -1,0 +1,117 @@
+<ion-content [fullscreen]="true" class="hires-page">
+  <div class="page-shell">
+    <header class="page-header">
+      <div class="header-row">
+        <div>
+          <span>Client Workspace</span>
+          <h1>My Hires</h1>
+        </div>
+        <button type="button" class="filter-button">
+          <ion-icon name="options-outline"></ion-icon>
+        </button>
+      </div>
+
+      <nav class="tabs">
+        <button type="button" class="tab-button" [class.tab-button--active]="activeTab === 'active'" (click)="setTab('active')">
+          Active Engagements
+        </button>
+        <button type="button" class="tab-button" [class.tab-button--active]="activeTab === 'past'" (click)="setTab('past')">
+          Past Hires
+        </button>
+      </nav>
+    </header>
+
+    <section class="list-head">
+      <span>{{ visibleHires.length }} {{ activeTab === 'active' ? 'Active Projects' : 'Past Hires' }}</span>
+      <div class="pill">Filter: All</div>
+    </section>
+
+    <section class="hire-list">
+      <article *ngFor="let hire of visibleHires; trackBy: trackByHire" class="hire-card" [class.hire-card--past]="activeTab === 'past'">
+        <div class="hire-head">
+          <div class="freelancer-block">
+            <div class="avatar-wrap">
+              <img [src]="hire.avatar" [alt]="hire.freelancer">
+              <div class="status-badge" [class]="'status-badge status-badge--' + hire.statusTone">
+                <ion-icon [name]="hire.statusIcon"></ion-icon>
+              </div>
+            </div>
+
+            <div class="freelancer-copy">
+              <div class="freelancer-topline">
+                <h2>{{ hire.freelancer }}</h2>
+                <span class="status-pill" [class]="'status-pill status-pill--' + hire.statusTone">{{ hire.status }}</span>
+              </div>
+              <p>{{ hire.project }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="meta-row">
+          <div>
+            <span>Rate</span>
+            <strong>{{ hire.rate }}</strong>
+          </div>
+          <div class="meta-right">
+            <span>Spent</span>
+            <strong>{{ hire.spent }}</strong>
+          </div>
+        </div>
+
+        <div class="progress-block">
+          <div class="progress-copy">
+            <span>{{ hire.milestone }}</span>
+            <strong>{{ hire.progress }}%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" [style.width.%]="hire.progress" [class.progress-fill--amber]="hire.statusTone === 'amber'"></div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <ion-button fill="outline" class="action-btn action-btn--secondary" (click)="viewProfile()">
+            View Profile
+          </ion-button>
+          <ion-button class="action-btn action-btn--primary" (click)="messageFreelancer()">
+            <ion-icon name="chatbubble-ellipses-outline" slot="start"></ion-icon>
+            Message
+          </ion-button>
+        </div>
+      </article>
+    </section>
+
+    <div class="browse-row">
+      <button type="button" class="browse-button" (click)="hireMore()">
+        <ion-icon name="add-circle-outline"></ion-icon>
+        Hire New Freelancer
+      </button>
+    </div>
+  </div>
+</ion-content>
+
+<ion-footer class="hires-footer">
+  <ion-toolbar>
+    <nav class="bottom-nav">
+      <button type="button" class="nav-item" (click)="openDashboard()">
+        <ion-icon name="grid-outline"></ion-icon>
+        <span>Dashboard</span>
+      </button>
+      <button type="button" class="nav-item nav-item--active" (click)="setTab('active')">
+        <ion-icon name="people-outline"></ion-icon>
+        <span>My Hires</span>
+      </button>
+      <button type="button" class="nav-item" (click)="openOffers()">
+        <ion-icon name="document-text-outline"></ion-icon>
+        <span>Offers</span>
+      </button>
+      <button type="button" class="nav-item" (click)="openMessages()">
+        <ion-icon name="mail-outline"></ion-icon>
+        <span>Inbox</span>
+      </button>
+      <button type="button" class="nav-item" (click)="openProfile()">
+        <ion-icon name="person-outline"></ion-icon>
+        <span>Profile</span>
+      </button>
+    </nav>
+  </ion-toolbar>
+</ion-footer>

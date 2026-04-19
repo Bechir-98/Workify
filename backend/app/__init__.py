@@ -10,6 +10,7 @@ from .routes.profile_routes import profile_bp
 from .routes.store_routes import store_bp
 from .routes.users_routes import users_bp
 from .routes.upload_routes import upload_bp
+from .routes.admin_routes import admin_bp
 from .socket_events import register_socket_events
 
 def create_app():
@@ -29,6 +30,7 @@ def create_app():
     app.register_blueprint(users_bp, url_prefix='/api/users')
     app.register_blueprint(profile_bp, url_prefix='/api/profile')
     app.register_blueprint(upload_bp, url_prefix='/api/upload')
+    app.register_blueprint(admin_bp, url_prefix='/api/admin')
 
     # Serve uploaded files
     import os

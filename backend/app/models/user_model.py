@@ -22,7 +22,7 @@ class UserModel:
             "email": email.lower(),
             "password": password_hash,
             "role": role,
-            "status": "pending",  # pending | active | blocked
+            "status": "pending" if role == 'freelancer' else "active",  # pending | active | blocked
             "first_name": first_name,
             "last_name": last_name,
             "profile": {
@@ -53,9 +53,19 @@ class UserModel:
         """Return all active users sorted by most recently updated."""
         return list(
             UserModel._collection().find(
-                {"is_active": True},
+                {"is_active": True, "status": "active"},
                 {"password": 0}
             ).sort("updated_at", -1)
+        )
+
+    @staticmethod
+    def find_pending_freelancers():
+        """Return pending freelancer accounts that should appear in admin verification."""
+        return list(
+            UserModel._collection().find(
+                {"is_active": True, "role": "freelancer", "status": "pending"},
+                {"password": 0}
+            ).sort("created_at", -1)
         )
 
     @staticmethod
@@ -100,6 +110,18 @@ class UserModel:
             update_fields['profile.currency'] = profile_data['currency']
         if profile_data.get('min_budget') is not None:
             update_fields['profile.min_budget'] = profile_data['min_budget']
+        if profile_data.get('company_name') is not None:
+            update_fields['profile.company_name'] = profile_data['company_name']
+        if profile_data.get('industry') is not None:
+            update_fields['profile.industry'] = profile_data['industry']
+        if profile_data.get('company_size') is not None:
+            update_fields['profile.company_size'] = profile_data['company_size']
+        if profile_data.get('website_url') is not None:
+            update_fields['profile.website_url'] = profile_data['website_url']
+        if profile_data.get('public_email') is not None:
+            update_fields['profile.public_email'] = profile_data['public_email']
+        if profile_data.get('phone') is not None:
+            update_fields['profile.phone'] = profile_data['phone']
 
         if update_fields:
             update_fields['updated_at'] = datetime.utcnow()

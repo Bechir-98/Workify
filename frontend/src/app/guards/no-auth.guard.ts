@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CanActivate, Router } from '@angular/router';
+import { CanActivate, Router, UrlTree } from '@angular/router';
 import { AuthService } from '../services/api/auth/auth.service';
 
 @Injectable({
@@ -8,10 +8,9 @@ import { AuthService } from '../services/api/auth/auth.service';
 export class NoAuthGuard implements CanActivate {
   constructor(private authService: AuthService, private router: Router) {}
 
-  canActivate(): boolean {
+  canActivate(): boolean | UrlTree {
     if (this.authService.isLoggedIn()) {
-      this.router.navigate(['/profile-setup']);
-      return false;
+      return this.router.parseUrl(this.authService.getProfileRoute());
     }
     return true;
   }

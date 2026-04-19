@@ -2,12 +2,13 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { GigResponse } from '../../../models/gig.model';
+import { API_BASE_URL } from '../../../config/api.config';
 
 @Injectable({
   providedIn: 'root',
 })
 export class GigService {
-  private apiUrl = 'http://127.0.0.1:5000/api/gigs';
+  private apiUrl = `${API_BASE_URL}/gigs`;
 
   constructor(private http: HttpClient) {}
 

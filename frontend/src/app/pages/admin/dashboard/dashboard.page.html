@@ -1,0 +1,153 @@
+<ion-content [fullscreen]="true" class="admin-page">
+  <section class="page-shell">
+    <header class="page-header">
+      <div class="header-main">
+        <div class="brand-badge">
+          <ion-icon name="layers-outline"></ion-icon>
+        </div>
+        <div class="header-copy">
+          <span>Admin Workspace</span>
+          <h1>Control Center</h1>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="icon-button icon-button--danger" aria-label="Log out" (click)="logout()">
+          <ion-icon name="log-out-outline"></ion-icon>
+        </button>
+        <button type="button" class="icon-button" aria-label="Notifications">
+          <ion-icon name="notifications-outline"></ion-icon>
+        </button>
+      </div>
+    </header>
+
+    <section class="hero-card">
+      <div class="hero-copy">
+        <span class="hero-eyebrow">Platform Overview</span>
+        <h2>System overview and moderation</h2>
+        <p>Review freelancer approvals, watch platform signals, and keep the marketplace clean from one mobile-friendly dashboard.</p>
+      </div>
+
+      <div class="hero-pills">
+        <div class="hero-pill">
+          <ion-icon name="person-add-outline"></ion-icon>
+          <span>{{ pendingCount }} pending verifications</span>
+        </div>
+        <div class="hero-pill hero-pill--soft">
+          <ion-icon name="shield-checkmark-outline"></ion-icon>
+          <span>{{ queues.length }} moderation lanes</span>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <button type="button" class="hero-action hero-action--primary" (click)="openQueue(queues[0])">
+          <ion-icon name="checkmark-circle-outline"></ion-icon>
+          <span>Review Freelancers</span>
+        </button>
+        <button type="button" class="hero-action" (click)="goToProductsReview()">
+          <ion-icon name="cube-outline"></ion-icon>
+          <span>Product Queue</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="content-card">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">Snapshot</span>
+          <h2>Key Metrics</h2>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+      <article class="stat-card" [class.stat-card--indigo]="stat.accent === 'indigo'" *ngFor="let stat of stats">
+        <div class="stat-card__eyebrow">
+          <ion-icon [name]="stat.icon"></ion-icon>
+          <span>{{ stat.label }}</span>
+        </div>
+        <strong>{{ stat.value }}</strong>
+        <p>{{ stat.delta }}</p>
+      </article>
+      </div>
+    </section>
+
+    <section class="content-card">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">Approvals</span>
+          <h2>Verification Queues</h2>
+        </div>
+        <span class="pill">{{ pendingCount }} Pending</span>
+      </div>
+
+      <button
+        type="button"
+        class="queue-card"
+        [class.queue-card--clickable]="queue.route"
+        [class.queue-card--amber]="queue.accent === 'amber'"
+        [class.queue-card--indigo]="queue.accent === 'indigo'"
+        *ngFor="let queue of queues"
+        (click)="openQueue(queue)">
+        <div class="queue-card__icon">
+          <ion-icon [name]="queue.icon"></ion-icon>
+        </div>
+        <div class="queue-card__copy">
+          <h3>{{ queue.title }}</h3>
+          <p>{{ queue.subtitle }}</p>
+        </div>
+        <ion-icon name="chevron-forward-outline" class="queue-card__arrow"></ion-icon>
+      </button>
+    </section>
+
+    <section class="content-card">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">Trust & Safety</span>
+          <h2>System Moderation</h2>
+        </div>
+      </div>
+
+      <article class="reports-card">
+        <div class="reports-card__head">
+          <div class="reports-card__title">
+            <span class="pulse-dot"></span>
+            <strong>Recent Reports</strong>
+          </div>
+          <button type="button">View All</button>
+        </div>
+
+        <div class="report-item">
+          <div class="report-item__icon">
+            <ion-icon name="flag-outline"></ion-icon>
+          </div>
+          <div class="report-item__copy">
+            <div class="report-item__meta">
+              <h3>{{ recentReport.title }}</h3>
+              <span>{{ recentReport.timeAgo }}</span>
+            </div>
+            <p>{{ recentReport.summary }}</p>
+          </div>
+        </div>
+      </article>
+    </section>
+  </section>
+</ion-content>
+
+<footer class="admin-footer">
+  <button type="button" class="admin-footer__item admin-footer__item--active" (click)="goHome()">
+    <ion-icon name="grid-outline"></ion-icon>
+    <span>Stats</span>
+  </button>
+  <button type="button" class="admin-footer__item" (click)="goToProductsReview()">
+    <ion-icon name="shield-checkmark-outline"></ion-icon>
+    <span>Queues</span>
+  </button>
+  <button type="button" class="admin-footer__item">
+    <ion-icon name="alert-circle-outline"></ion-icon>
+    <span>Reports</span>
+  </button>
+  <button type="button" class="admin-footer__item admin-footer__item--danger" (click)="logout()">
+    <ion-icon name="log-out-outline"></ion-icon>
+    <span>Exit</span>
+  </button>
+</footer>

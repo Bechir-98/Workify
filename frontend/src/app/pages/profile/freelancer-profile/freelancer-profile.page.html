@@ -5,9 +5,15 @@
 
   <div class="page-shell">
     <header class="page-header">
-      <button type="button" class="icon-button" (click)="goBack()">
-        <ion-icon name="chevron-back-outline"></ion-icon>
-      </button>
+      <div class="header-main">
+        <button type="button" class="icon-button" (click)="goBack()">
+          <ion-icon name="chevron-back-outline"></ion-icon>
+        </button>
+        <div class="header-copy">
+          <span>Freelancer Profile</span>
+          <h2>My Workspace</h2>
+        </div>
+      </div>
       <div class="header-actions">
         <button type="button" class="icon-button" (click)="shareProfile()">
           <ion-icon name="share-social-outline"></ion-icon>
@@ -31,6 +37,14 @@
 
     <ng-container *ngIf="!loading && !error && user">
       <section class="hero-card">
+        <div class="verification-banner" [ngClass]="verificationStatusClass">
+          <ion-icon [name]="user.status === 'active' ? 'checkmark-circle-outline' : user.status === 'blocked' ? 'alert-circle-outline' : 'time-outline'"></ion-icon>
+          <div>
+            <strong>{{ verificationStatusLabel }}</strong>
+            <p>{{ verificationStatusCopy }}</p>
+          </div>
+        </div>
+
         <div class="avatar-ring">
           <img
             *ngIf="user.profile?.avatar; else initialsAvatar"
@@ -54,10 +68,16 @@
           <span>{{ locationLabel }}</span>
         </div>
 
-        <div class="hero-score">
-          <ion-icon name="sparkles"></ion-icon>
-          <span class="hero-score-value">{{ completionScore }}%</span>
-          <span class="hero-score-copy">profile complete</span>
+        <div class="hero-highlights">
+          <div class="hero-score">
+            <ion-icon name="sparkles"></ion-icon>
+            <span class="hero-score-value">{{ completionScore }}%</span>
+            <span class="hero-score-copy">profile complete</span>
+          </div>
+          <div class="hero-pill">
+            <ion-icon name="briefcase-outline"></ion-icon>
+            <span>{{ hasPortfolio ? portfolioItems.length + ' portfolio items' : 'Portfolio empty' }}</span>
+          </div>
         </div>
 
         <div class="hero-stats">
@@ -163,6 +183,10 @@
     <ion-button class="action-button action-button--ghost" expand="block" (click)="openCv()">
       <ion-icon [name]="hasCv ? 'document-text-outline' : 'sparkles-outline'" slot="start"></ion-icon>
       {{ hasCv ? 'View CV' : 'Complete Profile Setup' }}
+    </ion-button>
+    <ion-button class="action-button action-button--logout" expand="block" fill="clear" (click)="logout()">
+      <ion-icon name="log-out-outline" slot="start"></ion-icon>
+      Log Out
     </ion-button>
   </div>
 

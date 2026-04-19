@@ -1,6 +1,7 @@
 import bcrypt
 from flask_jwt_extended import create_access_token
 from app.models.user_model import UserModel
+from app.services.verification_service import VerificationService
 
 
 class AuthService:
@@ -14,13 +15,20 @@ class AuthService:
         # Hash password with bcrypt
         hashed_password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
 
-        user = UserModel.create_user(
-            email=email,
-            password_hash=hashed_password.decode('utf-8'),  # store as string
-            role=role,
-            first_name=first_name,
-            last_name=last_name
-        )
+        user = None
+        try:
+            user = UserModel.create_user(
+                email=email,
+                password_hash=hashed_password.decode('utf-8'),  # store as string
+                role=role,
+                first_name=first_name,
+                last_name=last_name
+            )
+            VerificationService.create_request_for_user(user)
+        except Exception:
+            if user and user.get("_id"):
+                UserModel.delete_user(str(user["_id"]))
+            return {"error": "Unable to create account right now"}, 500
 
         access_token = create_access_token(identity=str(user["_id"]))
 
@@ -42,6 +50,9 @@ class AuthService:
         user = UserModel.find_by_email(email)
         if not user:
             return {"error": "Invalid email or password"}, 401
+
+        if user.get('status') == 'blocked':
+            return {"error": "Your account is blocked. Contact support for help."}, 403
 
         # Verify password
         if not bcrypt.checkpw(password.encode('utf-8'), user['password'].encode('utf-8')):

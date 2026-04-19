@@ -1,5 +1,5 @@
 <ion-header class="users-header ion-no-border">
-  <ion-toolbar>
+  <ion-toolbar class="users-toolbar">
     <ion-title>All Profiles</ion-title>
   </ion-toolbar>
 </ion-header>
@@ -10,13 +10,26 @@
   </ion-refresher>
 
   <section class="users-shell">
-    <div class="hero-card">
-      <p class="eyebrow">Network directory</p>
-      <h1>Browse every profile in one place.</h1>
-      <p class="hero-copy">
-        Search by name, skill, title, or role to scan the current users in Workify.
-      </p>
-    </div>
+    <section class="hero-card">
+      <div class="hero-copy-wrap">
+        <p class="eyebrow">Network directory</p>
+        <h1>Browse every profile in one place.</h1>
+        <p class="hero-copy">
+          Search by name, skill, title, or role to scan the current users in Workify.
+        </p>
+      </div>
+
+      <div class="hero-stats" *ngIf="!loading && !error">
+        <div class="stat-pill">
+          <strong>{{ users.length }}</strong>
+          <span>Total members</span>
+        </div>
+        <div class="stat-pill">
+          <strong>{{ filteredUsers.length }}</strong>
+          <span>Visible now</span>
+        </div>
+      </div>
+    </section>
 
     <div class="controls-card">
       <ion-searchbar

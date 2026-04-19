@@ -1,0 +1,250 @@
+:host {
+  --page-bg: #f6f9fc;
+  --surface: #ffffff;
+  --line: #e2e8f0;
+  --ink-900: #0f172a;
+  --ink-700: #334155;
+  --ink-500: #64748b;
+  --blue: #2563eb;
+  --blue-dark: #1d4ed8;
+  --danger: #dc2626;
+  --shadow: 0 18px 48px rgba(15, 23, 42, 0.07);
+}
+
+.queue-header ion-toolbar {
+  --background: rgba(255, 255, 255, 0.96);
+  --border-color: transparent;
+  padding-top: calc(env(safe-area-inset-top) + 6px);
+}
+
+.queue-toolbar .icon-button {
+  --color: var(--ink-900);
+}
+
+ion-content.queue-page {
+  --background: linear-gradient(180deg, #ffffff 0%, #f6f9fc 24%, #eef4fb 100%);
+}
+
+.queue-shell {
+  padding: 18px;
+}
+
+.queue-hero {
+  margin-bottom: 18px;
+}
+
+.queue-hero h1 {
+  margin: 0;
+  color: var(--ink-900);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.queue-hero p {
+  margin: 10px 0 0;
+  color: var(--ink-500);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.state-panel,
+.empty-state {
+  min-height: 38vh;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 12px;
+  text-align: center;
+  color: var(--ink-500);
+}
+
+.state-panel--error ion-icon,
+.empty-state ion-icon {
+  font-size: 28px;
+}
+
+.empty-state ion-icon {
+  color: #16a34a;
+}
+
+.empty-state h2 {
+  margin: 0;
+  color: var(--ink-900);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.empty-state p {
+  margin: 0;
+  max-width: 320px;
+  line-height: 1.6;
+}
+
+.request-list {
+  display: grid;
+  gap: 16px;
+}
+
+.request-card {
+  padding: 20px;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: var(--shadow);
+}
+
+.request-head {
+  display: flex;
+  gap: 14px;
+}
+
+.avatar-wrap img,
+.avatar-fallback {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+}
+
+.avatar-wrap img {
+  object-fit: cover;
+}
+
+.avatar-fallback {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #0f172a 0%, var(--blue) 100%);
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.request-copy {
+  flex: 1;
+}
+
+.request-copy__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.request-copy__top h2 {
+  margin: 0;
+  color: var(--ink-900);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.request-copy p {
+  margin: 6px 0 0;
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.request-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 10px;
+  color: var(--ink-500);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-pill,
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.status-pill {
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: var(--blue);
+}
+
+.request-section {
+  margin-top: 18px;
+}
+
+.section-label {
+  color: #94a3b8;
+}
+
+.request-section strong {
+  display: block;
+  margin-top: 8px;
+  color: var(--ink-900);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.request-section p {
+  margin: 8px 0 0;
+  color: var(--ink-500);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.skill-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.request-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.request-btn {
+  margin: 0;
+  height: 50px;
+  --border-radius: 18px;
+  font-size: 14px;
+  font-weight: 800;
+  text-transform: none;
+}
+
+.request-btn--approve {
+  --background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%);
+  --color: #ffffff;
+  --box-shadow: 0 16px 30px rgba(37, 99, 235, 0.24);
+}
+
+@media (max-width: 480px) {
+  .queue-shell {
+    padding: 14px;
+  }
+
+  .request-head,
+  .request-actions {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+}

@@ -1,0 +1,110 @@
+<ion-header class="queue-header ion-no-border">
+  <ion-toolbar class="queue-toolbar">
+    <ion-buttons slot="start">
+      <ion-button fill="clear" class="icon-button" (click)="goBack()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Freelancer Verification</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" class="icon-button" (click)="loadRequests()">
+        <ion-icon name="refresh-outline"></ion-icon>
+      </ion-button>
+      <ion-button fill="clear" class="icon-button" (click)="logout()">
+        <ion-icon name="log-out-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="queue-page">
+  <ion-refresher slot="fixed" (ionRefresh)="loadRequests($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <section class="queue-shell">
+    <div class="queue-hero">
+      <h1>Pending freelancer requests</h1>
+      <p>Review new freelancer accounts before they become visible across the marketplace.</p>
+    </div>
+
+    <div *ngIf="loading" class="state-panel">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading verification queue...</p>
+    </div>
+
+    <div *ngIf="!loading && error" class="state-panel state-panel--error">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <p>{{ error }}</p>
+      <ion-button fill="outline" (click)="loadRequests()">Try again</ion-button>
+    </div>
+
+    <div *ngIf="!loading && !error && !requests.length" class="empty-state">
+      <ion-icon name="checkmark-circle-outline"></ion-icon>
+      <h2>No pending requests</h2>
+      <p>All freelancer accounts are reviewed. New signups will appear here automatically.</p>
+    </div>
+
+    <div class="request-list" *ngIf="!loading && !error && requests.length">
+      <article class="request-card" *ngFor="let request of requests; trackBy: trackByRequest">
+        <div class="request-head">
+          <div class="avatar-wrap">
+            <img *ngIf="request.freelancer.avatar; else fallbackAvatar" [src]="resolveAssetUrl(request.freelancer.avatar)" [alt]="request.freelancer.full_name">
+            <ng-template #fallbackAvatar>
+              <div class="avatar-fallback">{{ request.freelancer.full_name.charAt(0).toUpperCase() }}</div>
+            </ng-template>
+          </div>
+
+          <div class="request-copy">
+            <div class="request-copy__top">
+              <h2>{{ request.freelancer.full_name }}</h2>
+              <span class="status-pill">Pending</span>
+            </div>
+            <p>{{ request.freelancer.title || 'Title not added yet' }}</p>
+            <div class="request-meta">
+              <span>{{ request.freelancer.email }}</span>
+              <span>{{ getLocationLabel(request) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="request-section">
+          <span class="section-label">Requested</span>
+          <strong>{{ getRequestedAtLabel(request) }}</strong>
+        </div>
+
+        <div class="request-section" *ngIf="request.freelancer.bio">
+          <span class="section-label">Bio</span>
+          <p>{{ request.freelancer.bio }}</p>
+        </div>
+
+        <div class="request-section" *ngIf="request.freelancer.skills?.length">
+          <span class="section-label">Skills</span>
+          <div class="chip-row">
+            <span class="skill-chip" *ngFor="let skill of request.freelancer.skills">{{ skill }}</span>
+          </div>
+        </div>
+
+        <div class="request-actions">
+          <ion-button
+            fill="outline"
+            color="danger"
+            class="request-btn"
+            (click)="rejectRequest(request)"
+            [disabled]="processingId === request.id"
+          >
+            Reject
+          </ion-button>
+          <ion-button
+            class="request-btn request-btn--approve"
+            (click)="approveRequest(request)"
+            [disabled]="processingId === request.id"
+          >
+            <ion-spinner *ngIf="processingId === request.id" name="crescent" slot="start"></ion-spinner>
+            Approve
+          </ion-button>
+        </div>
+      </article>
+    </div>
+  </section>
+</ion-content>

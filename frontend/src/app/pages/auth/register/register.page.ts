@@ -61,7 +61,7 @@ export class RegisterPage {
         }
 
         await this.presentToast('Account created successfully!', 'success');
-        this.router.navigate(['/profile-setup']);
+        this.router.navigateByUrl(this.authService.getPostRegistrationRoute(payload.role));
       },
       error: async (err: HttpErrorResponse) => {
         this.loading = false;

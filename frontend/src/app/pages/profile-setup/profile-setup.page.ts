@@ -24,6 +24,7 @@ import { ProfileService } from '../../services/api/profile/profile.service';
 import { FileUploadService } from '../../services/api/upload/file-upload.service';
 import { NativeFileSourceService } from '../../services/device/native-file-source.service';
 import { resolveAssetUrl } from '../../utils/media-url.util';
+import { AuthService } from '../../services/api/auth/auth.service';
 
 @Component({
   selector: 'app-profile-setup',
@@ -94,6 +95,7 @@ export class ProfileSetupPage implements OnInit, OnDestroy {
     @Inject(ProfileService) private profileService: ProfileService,
     private fileUploadService: FileUploadService,
     private nativeFileSourceService: NativeFileSourceService,
+    private authService: AuthService,
   ) {
     this.profileForm = this.fb.group({
       profilePhoto: [''],
@@ -114,6 +116,11 @@ export class ProfileSetupPage implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    if (this.authService.getStoredUserRole() === 'client') {
+      void this.router.navigateByUrl(this.authService.getProfileRoute('client'));
+      return;
+    }
+
     this.subscribeToUploadProgress();
     this.loadReferenceData();
     this.loadCurrentUser();
@@ -634,7 +641,7 @@ export class ProfileSetupPage implements OnInit, OnDestroy {
   }
 
   goToDashboard(): void {
-    this.router.navigate(['/profile']);
+    this.router.navigateByUrl(this.authService.getProfileRoute());
   }
 
   async uploadPhoto(): Promise<void> {

@@ -28,7 +28,7 @@ export class UsersService {
     });
   }
 
-  updateProfile(payload: Partial<User> & { profile?: any; }): Observable<any> {
+  updateProfile(payload: Partial<User> & { profile?: any; [key: string]: any }): Observable<any> {
     return this.http.put(`${this.url}/profile`, payload, {
       headers: this.authService.getAuthHeaders(),
     });

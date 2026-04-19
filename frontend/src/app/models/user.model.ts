@@ -1,7 +1,7 @@
 export interface User {
   id?: string;
   email: string;
-  password:string;
+  password: string;
   first_name?: string;
   last_name?: string;
   role?: string;
@@ -20,5 +20,11 @@ export interface User {
     avatar?: string;
     currency?: string;
     min_budget?: number;
+    company_name?: string;
+    industry?: string;
+    company_size?: string;
+    website_url?: string;
+    public_email?: string;
+    phone?: string;
   };
 }

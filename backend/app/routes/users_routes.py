@@ -44,7 +44,9 @@ def update_profile():
     allowed = {
         'first_name', 'last_name', 'bio', 'skills', 'cv_url',
         'portfolio', 'hourly_rate', 'availability', 'title', 'location',
-        'category', 'education', 'avatar', 'currency', 'min_budget'
+        'category', 'education', 'avatar', 'currency', 'min_budget',
+        'company_name', 'industry', 'company_size', 'website_url',
+        'public_email', 'phone'
     }
 
     profile_updates = {k: v for k, v in data.items() if k in allowed}

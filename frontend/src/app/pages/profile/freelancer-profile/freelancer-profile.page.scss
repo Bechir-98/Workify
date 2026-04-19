@@ -30,8 +30,38 @@ ion-content.profile-page {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   margin-bottom: 20px;
   padding-top: calc(18px + env(safe-area-inset-top));
+}
+
+.header-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.header-copy {
+  min-width: 0;
+}
+
+.header-copy span {
+  display: block;
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.header-copy h2 {
+  margin: 6px 0 0;
+  color: var(--ink-900);
+  font-family: var(--font-heading);
+  font-size: 24px;
+  line-height: 1;
+  font-weight: 800;
 }
 
 .header-actions {
@@ -87,6 +117,52 @@ ion-content.profile-page {
 .hero-card {
   padding: 28px 22px 24px;
   text-align: center;
+}
+
+.verification-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  text-align: left;
+}
+
+.verification-banner ion-icon {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  font-size: 20px;
+}
+
+.verification-banner strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.verification-banner p {
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.verification-banner--pending {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #b45309;
+}
+
+.verification-banner--active {
+  background: #ecfdf5;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+}
+
+.verification-banner--blocked {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
 }
 
 .avatar-ring {
@@ -157,7 +233,8 @@ ion-content.profile-page {
 }
 
 .hero-meta,
-.hero-score {
+.hero-score,
+.hero-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -171,8 +248,16 @@ ion-content.profile-page {
   font-weight: 600;
 }
 
-.hero-score {
+.hero-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
   margin-top: 16px;
+}
+
+.hero-score,
+.hero-pill {
   padding: 9px 14px;
   border-radius: 999px;
   background: #f8fafc;
@@ -181,7 +266,8 @@ ion-content.profile-page {
   font-weight: 700;
 }
 
-.hero-score ion-icon {
+.hero-score ion-icon,
+.hero-pill ion-icon {
   color: #f59e0b;
   font-size: 18px;
 }
@@ -192,6 +278,15 @@ ion-content.profile-page {
 
 .hero-score-copy {
   color: var(--ink-500);
+}
+
+.hero-pill {
+  background: #eff6ff;
+  color: var(--blue);
+}
+
+.hero-pill ion-icon {
+  color: var(--blue);
 }
 
 .hero-stats {
@@ -521,6 +616,14 @@ ion-content.profile-page {
   --color: var(--ink-700);
 }
 
+.action-button--logout {
+  --background: transparent;
+  --background-hover: rgba(220, 38, 38, 0.06);
+  --background-activated: rgba(220, 38, 38, 0.1);
+  --color: #dc2626;
+  margin-top: 2px;
+}
+
 .project-modal {
   --height: auto;
   --border-radius: 30px 30px 0 0;
@@ -618,6 +721,15 @@ ion-content.profile-page {
   .page-shell {
     padding-left: 14px;
     padding-right: 14px;
+  }
+
+  .page-header,
+  .header-main {
+    align-items: flex-start;
+  }
+
+  .page-header {
+    flex-direction: column;
   }
 
   .hero-name {

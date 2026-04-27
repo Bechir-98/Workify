@@ -1,0 +1,44 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Earnings History</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="page-content">
+  <div class="page-shell">
+    <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+    <ion-text *ngIf="error" color="danger">{{ error }}</ion-text>
+
+    <ion-card class="summary-card">
+      <ion-card-content>
+        <div class="metrics">
+          <div>
+            <strong>${{ estimatedEarnings.toFixed(2) }}</strong>
+            <span>Estimated earnings</span>
+          </div>
+          <div>
+            <strong>{{ totalOrders }}</strong>
+            <span>Total orders</span>
+          </div>
+          <div>
+            <strong>{{ gigs.length }}</strong>
+            <span>Active gigs</span>
+          </div>
+        </div>
+        <p class="note">Withdrawal integration is still pending. This page now gives you a real earnings overview from your gigs.</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngFor="let gig of gigs" class="gig-card">
+      <ion-card-content>
+        <div class="gig-row">
+          <div>
+            <h3>{{ gig.title }}</h3>
+            <p>{{ gig.orders }} orders x ${{ gig.price }}</p>
+          </div>
+          <strong>${{ (gig.price * gig.orders).toFixed(2) }}</strong>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

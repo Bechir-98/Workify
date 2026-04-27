@@ -2,7 +2,9 @@ import { Location } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ToastController } from '@ionic/angular';
+import { AuthService } from '../../../../services/api/auth/auth.service';
 import { UsersService } from '../../../../services/api/users/users.service';
+import { ReviewsService, ReviewItem, ReviewSummary } from '../../../../services/api/reviews/reviews.service';
 
 interface ClientReview {
   author: string;
@@ -26,9 +28,9 @@ export class ClientReviewsPage implements OnInit {
   companyName = 'Client';
   activeFilter: ReviewFilter = 'all';
 
-  readonly ratingSummary = {
-    score: 4.8,
-    count: 124,
+  ratingSummary = {
+    score: 0,
+    count: 0,
     bars: [
       { rating: 5, percent: 85 },
       { rating: 4, percent: 12 },
@@ -43,43 +45,12 @@ export class ClientReviewsPage implements OnInit {
     ],
   };
 
-  readonly reviews: ClientReview[] = [
-    {
-      author: 'Alex Riviera',
-      project: 'E-commerce platform',
-      timeAgo: '2 days ago',
-      rating: 5,
-      quote: 'Client provided clear documentation and responded instantly to all queries. Payment was processed faster than expected. Truly a professional experience!',
-      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=100&h=100&auto=format&fit=crop',
-    },
-    {
-      author: 'Jessica Wu',
-      project: 'Mobile App Redesign',
-      timeAgo: '1 week ago',
-      rating: 5,
-      quote: 'Fast payment and great feedback throughout the project. Very respectful of my time as a freelancer.',
-      avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=100&h=100&auto=format&fit=crop',
-    },
-    {
-      author: 'Marcus Thorne',
-      project: 'Logo Design & Branding',
-      timeAgo: '3 weeks ago',
-      rating: 4,
-      quote: 'Good project overall. Requirements shifted slightly mid-way but client was willing to adjust the budget accordingly. Solid communicator.',
-      avatar: 'https://images.unsplash.com/photo-1599566150163-29194dcaad36?q=80&w=100&h=100&auto=format&fit=crop',
-    },
-    {
-      author: 'Elena Kostas',
-      project: 'API Integration',
-      timeAgo: '1 month ago',
-      rating: 5,
-      quote: 'Brilliant client. Very technical, which made the hand-off a breeze. Highly recommend for any engineering projects.',
-      avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=100&h=100&auto=format&fit=crop',
-    },
-  ];
+  reviews: ClientReview[] = [];
 
   constructor(
     private readonly usersService: UsersService,
+    private readonly reviewsService: ReviewsService,
+    private readonly authService: AuthService,
     private readonly location: Location,
     private readonly router: Router,
     private readonly toastController: ToastController,
@@ -90,10 +61,46 @@ export class ClientReviewsPage implements OnInit {
       next: (response) => {
         const profile = response.user.profile || {};
         this.companyName = profile.company_name || profile.title || response.user.email?.split('@')[0] || 'Client';
-        this.loading = false;
+        this.loadReviews(response.user.id || '');
       },
       error: (error) => {
         console.error('Failed to load client review header:', error);
+        this.loading = false;
+      },
+    });
+  }
+
+  private loadReviews(userId: string): void {
+    if (!userId) {
+      this.loading = false;
+      return;
+    }
+
+    this.reviewsService.getReviewsForUser(userId).subscribe({
+      next: (response) => {
+        const summary = response.summary || ({} as ReviewSummary);
+        this.ratingSummary = {
+          score: Number(summary.average_rating || 0),
+          count: Number(summary.count || 0),
+          bars: [
+            { rating: 5, percent: this.percent(summary.five_star, summary.count) },
+            { rating: 4, percent: this.percent(summary.four_star, summary.count) },
+            { rating: 3, percent: this.percent(summary.three_star, summary.count) },
+            { rating: 2, percent: this.percent(summary.two_star, summary.count) },
+            { rating: 1, percent: this.percent(summary.one_star, summary.count) },
+          ],
+          metrics: [
+            { icon: 'chatbubble-ellipses-outline', label: 'Comm.', value: this.averageFromSummary(summary), tone: 'blue' },
+            { icon: 'wallet-outline', label: 'Payment', value: this.averageFromSummary(summary), tone: 'green' },
+            { icon: 'briefcase-outline', label: 'Prof.', value: this.averageFromSummary(summary), tone: 'sky' },
+          ],
+        };
+
+        this.reviews = (response.reviews || []).map((review) => this.mapReview(review));
+        this.loading = false;
+      },
+      error: (error) => {
+        console.error('Failed to load reviews:', error);
         this.loading = false;
       },
     });
@@ -145,6 +152,11 @@ export class ClientReviewsPage implements OnInit {
     void this.presentToast('Feedback submission flow is not wired yet.');
   }
 
+  logout(): void {
+    this.authService.logout();
+    void this.router.navigateByUrl('/login');
+  }
+
   trackByReview(_: number, review: ClientReview): string {
     return `${review.author}-${review.project}`;
   }
@@ -156,5 +168,57 @@ export class ClientReviewsPage implements OnInit {
       position: 'top',
     });
     await toast.present();
+  }
+
+  private percent(value: number | undefined, total: number | undefined): number {
+    if (!total) {
+      return 0;
+    }
+
+    return Math.round(((value || 0) / total) * 100);
+  }
+
+  private averageFromSummary(summary: ReviewSummary): string {
+    const total = summary.count || 0;
+    if (!total) {
+      return '0.0';
+    }
+
+    const score = (
+      ((summary.five_star || 0) * 5) +
+      ((summary.four_star || 0) * 4) +
+      ((summary.three_star || 0) * 3) +
+      ((summary.two_star || 0) * 2) +
+      ((summary.one_star || 0) * 1)
+    ) / total;
+    return score.toFixed(1);
+  }
+
+  private mapReview(review: ReviewItem): ClientReview {
+    const author = [review.reviewer?.first_name, review.reviewer?.last_name].filter(Boolean).join(' ') || review.reviewer?.email || 'Freelancer';
+    const project = review.title || 'Project review';
+
+    return {
+      author,
+      project,
+      timeAgo: review.created_at ? this.formatRelativeDate(review.created_at) : 'Recently',
+      rating: review.rating,
+      quote: review.comment || 'No comment provided.',
+      avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(author)}`,
+    };
+  }
+
+  private formatRelativeDate(iso: string): string {
+    const date = new Date(iso);
+    const diffMs = Date.now() - date.getTime();
+    const diffDays = Math.floor(diffMs / 86400000);
+    if (diffDays <= 0) {
+      const diffHours = Math.floor(diffMs / 3600000);
+      if (diffHours <= 0) return 'Just now';
+      return `${diffHours}h ago`;
+    }
+    if (diffDays === 1) return '1 day ago';
+    if (diffDays < 7) return `${diffDays} days ago`;
+    return date.toLocaleDateString();
   }
 }

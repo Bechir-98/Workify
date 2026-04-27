@@ -1,7 +1,11 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { InfiniteScrollCustomEvent, RefresherCustomEvent } from '@ionic/angular';
 import { Gig } from '../../models/gig.model';
 import { GigService } from '../../services/api/gig/gig.service';
+import { AuthService } from '../../services/api/auth/auth.service';
+import { MessagesService } from '../../services/api/messages/messages.service';
+import { ToastController } from '@ionic/angular';
 
 @Component({
   selector: 'app-job-marketplace',
@@ -15,21 +19,31 @@ export class JobMarketplacePage implements OnInit {
   isLoadingMore = false;
   hasMoreGigs = true;
   currentPage = 1;
-  pageSize = 20;
+  pageSize = 50;
   errorMessage = '';
 
   allGigs: Gig[] = [];
   filteredGigs: Gig[] = [];
   categories: string[] = ['All'];
   selectedCategory = 'All';
+  currentUserId = localStorage.getItem('userId') || '';
+  currentUserRole: 'freelancer' | 'client' | 'admin' = 'freelancer';
 
   // Modal state
   isDetailModalOpen = false;
   selectedGig: Gig | null = null;
+  contactBusy = false;
 
-  constructor(private gigService: GigService) {}
+  constructor(
+    private gigService: GigService,
+    private authService: AuthService,
+    private messagesService: MessagesService,
+    private router: Router,
+    private toastController: ToastController,
+  ) {}
 
   ngOnInit() {
+    this.currentUserRole = this.authService.getStoredUserRole();
     this.loadCategories();
     this.loadInitialGigs();
   }
@@ -50,29 +64,12 @@ export class JobMarketplacePage implements OnInit {
   loadInitialGigs() {
     this.isLoading = true;
     this.errorMessage = '';
+    this.allGigs = [];
+    this.filteredGigs = [];
+    this.hasMoreGigs = true;
+    this.currentPage = 1;
 
-    this.gigService.getGigs(
-      this.searchQuery,
-      this.selectedCategory,
-      undefined,
-      undefined,
-      undefined,
-      1,
-      this.pageSize
-    ).subscribe({
-      next: (response) => {
-        this.currentPage = 1;
-        this.allGigs = this.transformGigs(response.gigs);
-        this.filteredGigs = [...this.allGigs];
-        this.hasMoreGigs = response.pagination.has_next;
-        this.isLoading = false;
-      },
-      error: (error) => {
-        console.error('Error loading gigs:', error);
-        this.errorMessage = 'Failed to load gigs. Please try again.';
-        this.isLoading = false;
-      }
-    });
+    this.loadGigsPage(1, null);
   }
 
   onSearchChange(event: any) {
@@ -103,9 +100,87 @@ export class JobMarketplacePage implements OnInit {
     this.isDetailModalOpen = true;
   }
 
+  hireGig(gig: Gig, event?: Event) {
+    event?.stopPropagation();
+    this.selectedGig = gig;
+    this.isDetailModalOpen = true;
+  }
+
   closeGigDetails() {
     this.isDetailModalOpen = false;
     this.selectedGig = null;
+    this.contactBusy = false;
+  }
+
+  openContact() {
+    const gig = this.selectedGig;
+    if (!gig) {
+      return;
+    }
+
+    this.closeGigDetails();
+
+    window.setTimeout(() => {
+      void this.startConversationForGig(gig);
+    }, 250);
+  }
+
+  private async startConversationForGig(gig: Gig) {
+    if (!gig.freelancer?.id) {
+      return;
+    }
+
+    if (!this.authService.isLoggedIn()) {
+      this.router.navigate(['/login'], { queryParams: { returnUrl: '/job-marketplace' } });
+      return;
+    }
+
+    if (this.currentUserRole !== 'client') {
+      void this.presentToast('Only clients can contact freelancers from the marketplace.', 'warning');
+      return;
+    }
+
+    if (this.contactBusy) {
+      return;
+    }
+
+    this.contactBusy = true;
+    this.messagesService.startConversation(this.currentUserId, gig.freelancer.id).subscribe({
+      next: (response) => {
+        const otherUser = response.other_user || {};
+        this.contactBusy = false;
+        this.router.navigate(['/chat', response.conversation_id], {
+          queryParams: {
+            recipientId: otherUser.id || gig.freelancer.id,
+            name: `${otherUser.first_name || ''} ${otherUser.last_name || ''}`.trim() || otherUser.email || gig.freelancer?.name || 'Freelancer',
+            avatar: otherUser.avatar || gig.freelancer?.avatar || '',
+            isOnline: otherUser.is_online ?? false,
+          }
+        });
+      },
+      error: async () => {
+        this.contactBusy = false;
+        await this.presentToast('Unable to start a conversation right now.', 'danger');
+      },
+    });
+  }
+
+  isClient(): boolean {
+    return this.currentUserRole === 'client';
+  }
+
+  get canContactSelectedGig(): boolean {
+    return !!this.selectedGig?.freelancer?.id && this.isClient() && this.authService.isLoggedIn();
+  }
+
+  private async presentToast(message: string, color: 'success' | 'warning' | 'danger') {
+    const toast = await this.toastController.create({
+      message,
+      duration: 2200,
+      position: 'bottom',
+      color,
+    });
+    await toast.present();
   }
 
   loadMoreGigs(event: InfiniteScrollCustomEvent) {
@@ -115,62 +190,12 @@ export class JobMarketplacePage implements OnInit {
     }
 
     this.isLoadingMore = true;
-    this.currentPage++;
-
-    this.gigService.getGigs(
-      this.searchQuery,
-      this.selectedCategory,
-      undefined,
-      undefined,
-      undefined,
-      this.currentPage,
-      this.pageSize
-    ).subscribe({
-      next: (response) => {
-        const newGigs = this.transformGigs(response.gigs);
-        this.allGigs = [...this.allGigs, ...newGigs];
-        this.filteredGigs = [...this.allGigs];
-        this.hasMoreGigs = response.pagination.has_next;
-        this.isLoadingMore = false;
-        event.target.complete();
-
-        if (!this.hasMoreGigs) {
-          event.target.disabled = true;
-        }
-      },
-      error: (error) => {
-        console.error('Error loading more gigs:', error);
-        this.currentPage--; // Revert page number on error
-        this.isLoadingMore = false;
-        event.target.complete();
-      }
-    });
+    this.loadGigsPage(this.currentPage + 1, event.target);
   }
 
   doRefresh(event: RefresherCustomEvent) {
-    this.currentPage = 1;
-    this.hasMoreGigs = true;
-
-    this.gigService.getGigs(
-      this.searchQuery,
-      this.selectedCategory,
-      undefined,
-      undefined,
-      undefined,
-      1,
-      this.pageSize
-    ).subscribe({
-      next: (response) => {
-        this.allGigs = this.transformGigs(response.gigs);
-        this.filteredGigs = [...this.allGigs];
-        this.hasMoreGigs = response.pagination.has_next;
-        event.target.complete();
-      },
-      error: (error) => {
-        console.error('Error refreshing gigs:', error);
-        event.target.complete();
-      }
-    });
+    this.loadInitialGigs();
+    window.setTimeout(() => event.target.complete(), 250);
   }
 
   trackByGigId(index: number, gig: Gig): string {
@@ -205,6 +230,45 @@ export class JobMarketplacePage implements OnInit {
         orders: Number(gig.orders ?? 0),
         image: gig.image || 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=640&q=80'
       };
+    });
+  }
+
+  private loadGigsPage(page: number, completionTarget?: { complete?: () => void; disabled?: boolean } | null): void {
+    this.gigService.getGigs(
+      this.searchQuery,
+      this.selectedCategory,
+      undefined,
+      undefined,
+      undefined,
+      page,
+      this.pageSize
+    ).subscribe({
+      next: (response) => {
+        const newGigs = this.transformGigs(response.gigs);
+        this.allGigs = [...this.allGigs, ...newGigs];
+        this.filteredGigs = [...this.allGigs];
+        this.currentPage = page;
+        this.hasMoreGigs = response.pagination.has_next;
+
+        if (response.pagination.has_next && !completionTarget) {
+          this.loadGigsPage(page + 1);
+          return;
+        }
+
+        this.isLoading = false;
+        this.isLoadingMore = false;
+        completionTarget?.complete?.();
+        if (completionTarget && !this.hasMoreGigs) {
+          completionTarget.disabled = true;
+        }
+      },
+      error: (error) => {
+        console.error('Error loading gigs:', error);
+        this.errorMessage = 'Failed to load gigs. Please try again.';
+        this.isLoading = false;
+        this.isLoadingMore = false;
+        completionTarget?.complete?.();
+      }
     });
   }
 }

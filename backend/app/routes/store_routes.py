@@ -1,69 +1,139 @@
-from flask import Blueprint, jsonify
-from flask_jwt_extended import jwt_required
+from datetime import datetime
+
+from flask import Blueprint, jsonify, request
+from flask_jwt_extended import get_jwt_identity, jwt_required
+
+from app.models.gig_model import GigModel
+from app.models.product_model import ProductModel
+from app.models.proposal_model import ProposalModel
+from app.models.user_model import UserModel
+from app.services.order_service import OrderService
+from app.services.product_service import ProductService
 
 store_bp = Blueprint('store_bp', __name__)
 
 
 @store_bp.route('/dashboard', methods=['GET'])
-#@jwt_required()  # optional auth for initial dev; enable once auth is wired
+@jwt_required(optional=True)
 def get_dashboard():
-    """Return home dashboard data for franchise via API."""
-    data = {
-        "gigs": [
+    """Return a real dashboard payload built from current marketplace data."""
+    user_id = get_jwt_identity()
+    user = UserModel.find_by_id(user_id) if user_id else None
+
+    featured_gigs = GigModel.find_all_gigs(limit=6)
+    public_products = ProductModel.list_public(limit=6)
+    recent_proposals = ProposalModel.list_recent(limit=5)
+
+    def _serialize_gig(gig):
+        return {
+            "id": str(gig["_id"]),
+            "title": gig.get("title"),
+            "freelancerName": gig.get("freelancer_name", ""),
+            "freelancerSeed": gig.get("freelancer_name", "").split(" ")[0] if gig.get("freelancer_name") else "Freelancer",
+            "image": gig.get("image") or "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&q=80&w=800",
+            "rating": float(gig.get("rating", 0)),
+            "deliveryDays": int(str(gig.get("delivery", "3 days")).split(" ")[0]) if str(gig.get("delivery", "3 days")).split(" ")[0].isdigit() else 3,
+            "price": gig.get("price", 0),
+            "category": gig.get("category", "General"),
+        }
+
+    def _serialize_product(product):
+        seller = UserModel.find_by_id(str(product["seller_id"])) if product.get("seller_id") else None
+        seller_name = " ".join(filter(None, [seller.get("first_name") if seller else None, seller.get("last_name") if seller else None])).strip() if seller else ""
+        return {
+            "id": str(product["_id"]),
+            "title": product.get("title"),
+            "price": product.get("price", 0),
+            "category": product.get("category", "General"),
+            "status": product.get("status", "pending"),
+            "author": seller_name or (seller.get("email") if seller else "Seller"),
+        }
+
+    def _serialize_proposal(proposal):
+        client = UserModel.find_by_id(str(proposal["client_id"])) if proposal.get("client_id") else None
+        client_name = " ".join(filter(None, [client.get("first_name") if client else None, client.get("last_name") if client else None])).strip() if client else ""
+        created_at = proposal.get("created_at")
+        sent_days_ago = 0
+        if created_at:
+            sent_days_ago = max(0, (datetime.utcnow() - created_at).days)
+        return {
+            "id": str(proposal["_id"]),
+            "title": proposal.get("title"),
+            "clientName": client_name or (client.get("email") if client else "Client"),
+            "price": proposal.get("budget", 0),
+            "sentDaysAgo": sent_days_ago,
+            "status": proposal.get("status", "pending").capitalize(),
+        }
+
+    active_gigs = []
+    if user and user.get("role") == "freelancer":
+        active_gigs = [
             {
-                "id": "1",
-                "title": "Modern UI Design for Mobile Apps with Figma",
-                "freelancerName": "Alex Rivera",
-                "freelancerSeed": "Alex",
-                "image": "https://images.unsplash.com/photo-1551288049-bbda38a5f970?auto=format&fit=crop&q=80&w=800",
-                "rating": 4.9,
-                "deliveryDays": 3,
-                "price": 45,
-                "category": "Design",
-            },
-            {
-                "id": "2",
-                "title": "Fullstack Flask & React Web Application Development",
-                "freelancerName": "Sarah Connor",
-                "freelancerSeed": "Sarah",
-                "image": "https://images.unsplash.com/photo-1587620962725-abab7fe55159?auto=format&fit=crop&q=80&w=800",
-                "rating": 5.0,
-                "deliveryDays": 7,
-                "price": 120,
-                "category": "Writing",
-            },
-        ],
-        "earnings": {
-            "balance": 2450.0,
-            "userName": "Alex",
-        },
-        "activeGigs": [
-            {
-                "id": "1",
-                "title": "Modern SaaS UI Kit Design",
-                "image": "https://images.unsplash.com/photo-1581291518633-83b4ebd1d83e?auto=format&fit=crop&w=100&h=100",
-                "status": "Approved",
-                "orders": 12,
-                "price": 450,
-            },
-            {
-                "id": "2",
-                "title": "Fullstack Web App with Ionic",
-                "image": "https://images.unsplash.com/photo-1618477247222-acbdb0e159b3?auto=format&fit=crop&w=100&h=100",
-                "status": "Pending Review",
-                "orders": 0,
-                "price": 1200,
-            },
-        ],
-        "recentProposals": [
-            {
-                "id": "1",
-                "title": "E-commerce App for Startups",
-                "clientName": "TechSolutions Inc.",
-                "price": 2800,
-                "sentDaysAgo": 2,
-                "status": "Waiting",
+                "id": str(gig["_id"]),
+                "title": gig.get("title"),
+                "image": gig.get("image") or "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=100&h=100",
+                "status": "Approved" if gig.get("status") == "active" else "Inactive",
+                "orders": gig.get("orders", 0),
+                "price": gig.get("price", 0),
             }
-        ],
+            for gig in GigModel.find_by_freelancer(user_id, limit=6)
+        ]
+
+    earnings_balance = sum((gig.get("price", 0) * gig.get("orders", 0)) for gig in GigModel.find_by_freelancer(user_id, limit=50)) if user else 0
+    earnings_name = user.get("first_name") if user and user.get("first_name") else "Freelancer"
+
+    data = {
+        "gigs": [_serialize_gig(gig) for gig in featured_gigs],
+        "earnings": {
+            "balance": float(earnings_balance),
+            "userName": earnings_name,
+        },
+        "activeGigs": active_gigs,
+        "recentProposals": [_serialize_proposal(proposal) for proposal in recent_proposals],
+        "products": [_serialize_product(product) for product in public_products],
     }
     return jsonify(data), 200
+
+
+@store_bp.route('/products', methods=['GET'])
+def list_products():
+    products = ProductModel.list_public(limit=50)
+    return jsonify({
+        "products": [
+            {
+                "id": str(product["_id"]),
+                "title": product.get("title"),
+                "description": product.get("description", ""),
+                "price": product.get("price", 0),
+                "category": product.get("category", "General"),
+                "status": product.get("status", "pending"),
+                "downloads": product.get("downloads", 0),
+                "rating": product.get("rating", 0),
+                "review_count": product.get("review_count", 0),
+                "preview_url": product.get("preview_url"),
+                "file_url": product.get("file_url"),
+            }
+            for product in products
+        ]
+    }), 200
+
+
+@store_bp.route('/products', methods=['POST'])
+@jwt_required()
+def create_product():
+    result, code = ProductService.create_product(get_jwt_identity(), request.get_json() or {})
+    return jsonify(result), code
+
+
+@store_bp.route('/products/<product_id>/buy', methods=['POST'])
+@jwt_required()
+def buy_product(product_id):
+    result, code = OrderService.purchase_product(get_jwt_identity(), product_id)
+    return jsonify(result), code
+
+
+@store_bp.route('/purchases', methods=['GET'])
+@jwt_required()
+def my_purchases():
+    result, code = OrderService.get_my_orders(get_jwt_identity())
+    return jsonify(result), code

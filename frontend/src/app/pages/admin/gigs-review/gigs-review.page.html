@@ -1,0 +1,87 @@
+<ion-header class="review-header ion-no-border">
+  <ion-toolbar class="review-toolbar">
+    <div class="brand-lockup" slot="start">
+      <div class="brand-badge">
+        <ion-icon name="briefcase-outline"></ion-icon>
+      </div>
+      <span class="brand-name">FreelanceHub</span>
+    </div>
+
+    <ion-buttons slot="end">
+      <ion-button fill="clear" class="icon-button" aria-label="Log out" (click)="logout()">
+        <ion-icon name="log-out-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="review-page">
+  <section class="review-shell">
+    <div class="title-row">
+      <div>
+        <h1>Review Gigs</h1>
+        <p>{{ pendingCount }} gigs in the moderation queue</p>
+      </div>
+
+      <button type="button" class="filter-button" aria-label="Refresh gigs" (click)="loadGigs()">
+        <ion-icon name="refresh-outline"></ion-icon>
+      </button>
+    </div>
+
+    <div *ngIf="loading" class="empty-card">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading gig moderation queue...</p>
+    </div>
+
+    <div *ngIf="!loading && error" class="empty-card">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <p>{{ error }}</p>
+      <ion-button expand="block" class="approve-button" (click)="loadGigs()">Retry</ion-button>
+    </div>
+
+    <div class="products-stack" *ngIf="!loading && !error">
+      <article class="product-card" *ngFor="let gig of gigs; trackBy: trackByGig">
+        <div class="product-card__media">
+          <ion-icon name="briefcase-outline"></ion-icon>
+          <span class="product-badge">{{ gig.category }}</span>
+        </div>
+
+        <div class="product-card__body">
+          <div class="product-card__head">
+            <h2>{{ gig.title }}</h2>
+            <strong>{{ gig.price }}</strong>
+          </div>
+
+          <div class="product-card__author">
+            <span class="avatar">{{ gig.authorInitials }}</span>
+            <p>by {{ gig.author }}</p>
+          </div>
+
+          <p class="gig-description">{{ gig.description }}</p>
+
+          <div class="meta-grid">
+            <div class="meta-tile">
+              <span>Status</span>
+              <strong>{{ gig.status }}</strong>
+            </div>
+            <div class="meta-tile">
+              <span>Orders</span>
+              <strong>{{ gig.orders }}</strong>
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <ion-button expand="block" class="approve-button" (click)="approve(gig)" [disabled]="processingId === gig.id">
+              <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+              <ion-spinner *ngIf="processingId === gig.id" name="crescent" slot="start"></ion-spinner>
+              Restore
+            </ion-button>
+            <button type="button" class="reject-button" aria-label="Delete gig" (click)="reject(gig)" [disabled]="processingId === gig.id">
+              <ion-icon name="trash-outline"></ion-icon>
+            </button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+</ion-content>

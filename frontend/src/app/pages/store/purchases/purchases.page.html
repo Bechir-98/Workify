@@ -1,0 +1,64 @@
+<ion-header class="purchases-header ion-no-border">
+  <ion-toolbar class="purchases-toolbar">
+    <div class="brand-lockup" slot="start">
+      <div class="brand-badge">
+        <ion-icon name="bag-handle-outline"></ion-icon>
+      </div>
+      <span class="brand-name">My Purchases</span>
+    </div>
+
+    <ion-buttons slot="end">
+      <ion-button fill="clear" class="help-button" (click)="goToStore()">Store</ion-button>
+      <ion-button fill="clear" class="help-button" (click)="logout()">Log out</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="purchases-page">
+  <section class="purchases-shell">
+    <div class="hero-row">
+      <div>
+        <p class="eyebrow">Library</p>
+        <h1>Your digital downloads</h1>
+        <p class="hero-copy">Access the products you bought, review license keys, and re-download files anytime.</p>
+      </div>
+      <button type="button" class="hero-button" (click)="loadPurchases()">Refresh</button>
+    </div>
+
+    <div *ngIf="loading" class="state-card">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading your purchases...</p>
+    </div>
+
+    <div *ngIf="!loading && error" class="state-card state-card--error">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <p>{{ error }}</p>
+      <ion-button expand="block" class="primary-button" (click)="loadPurchases()">Try again</ion-button>
+    </div>
+
+    <div *ngIf="!loading && !error" class="purchase-list">
+      <article *ngFor="let item of purchases; trackBy: trackByPurchase" class="purchase-card">
+        <div class="purchase-card__top">
+          <span class="purchase-status">{{ item.status }}</span>
+          <strong>${{ item.amount }}</strong>
+        </div>
+        <h2>{{ item.product?.title || 'Product' }}</h2>
+        <p class="purchase-copy">License: {{ item.license_key || 'N/A' }}</p>
+        <div class="purchase-actions">
+          <ion-button expand="block" class="primary-button" (click)="openProduct(item)">
+            Preview
+          </ion-button>
+          <ion-button expand="block" fill="outline" class="secondary-button" (click)="reDownload(item)" [disabled]="!item.product?.file_url">
+            Re-download
+          </ion-button>
+        </div>
+      </article>
+
+      <div *ngIf="!purchases.length" class="state-card">
+        <ion-icon name="bag-outline"></ion-icon>
+        <p>You have no purchases yet.</p>
+      </div>
+    </div>
+  </section>
+</ion-content>
+

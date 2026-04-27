@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { AuthService } from '../../../../services/api/auth/auth.service';
 
 interface HireItem {
   freelancer: string;
@@ -67,7 +68,10 @@ export class ClientHiresPage {
     },
   ];
 
-  constructor(private readonly router: Router) {}
+  constructor(
+    private readonly router: Router,
+    private readonly authService: AuthService,
+  ) {}
 
   get visibleHires(): HireItem[] {
     return this.activeTab === 'active' ? this.activeHires : this.pastHires;
@@ -103,6 +107,11 @@ export class ClientHiresPage {
 
   openProfile(): void {
     void this.router.navigateByUrl('/client/profile');
+  }
+
+  logout(): void {
+    this.authService.logout();
+    void this.router.navigateByUrl('/login');
   }
 
   trackByHire(_: number, hire: HireItem): string {

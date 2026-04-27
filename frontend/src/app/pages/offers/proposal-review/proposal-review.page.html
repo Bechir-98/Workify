@@ -1,0 +1,55 @@
+<ion-header class="review-header ion-no-border">
+  <ion-toolbar class="review-toolbar">
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()">Back</ion-button>
+    </ion-buttons>
+    <ion-title>Leave a Review</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="goToOffers()">Offers</ion-button>
+      <ion-button fill="clear" (click)="logout()">Log out</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="review-page">
+  <section class="review-shell">
+    <div class="hero-copy">
+      <p class="eyebrow">Post-completion review</p>
+      <h1>Review {{ revieweeLabel }}</h1>
+      <p>Share feedback for proposal <strong>{{ proposal?.title }}</strong> so the marketplace stays accountable.</p>
+    </div>
+
+    <div *ngIf="loading" class="state-card">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading review context...</p>
+    </div>
+
+    <div *ngIf="!loading && error" class="state-card state-card--error">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <p>{{ error }}</p>
+    </div>
+
+    <form *ngIf="!loading && !error" [formGroup]="form" (ngSubmit)="submit()" class="review-form">
+      <label class="field">
+        <span>Rating</span>
+        <ion-range min="1" max="5" step="1" snaps="true" formControlName="rating"></ion-range>
+      </label>
+
+      <label class="field">
+        <span>Title</span>
+        <ion-input formControlName="title" placeholder="Great communication and delivery"></ion-input>
+      </label>
+
+      <label class="field">
+        <span>Comment</span>
+        <ion-textarea formControlName="comment" rows="6" placeholder="Describe what went well and where the process could improve."></ion-textarea>
+      </label>
+
+      <ion-button expand="block" type="submit" class="submit-button" [disabled]="submitting">
+        <ion-spinner *ngIf="submitting" name="crescent" slot="start"></ion-spinner>
+        Submit Review
+      </ion-button>
+    </form>
+  </section>
+</ion-content>
+

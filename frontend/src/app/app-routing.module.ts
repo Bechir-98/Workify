@@ -20,6 +20,7 @@ const routes: Routes = [
   {
     path: 'profile-setup',
     canActivate: [AuthGuard],
+    data: { roles: ['freelancer'] },
     loadChildren: () => import('./pages/profile-setup/profile-setup.module').then( m => m.ProfileSetupPageModule)
   },
 
@@ -27,10 +28,72 @@ const routes: Routes = [
     path: 'inbox',
     loadChildren: () => import('./pages/message/inbox/inbox.module').then( m => m.InboxPageModule)}
     ,
-    {
+  {
     path: 'job-marketplace',
     loadChildren: () =>
       import('./pages/job-marketplace/job-marketplace.module').then(m => m.JobMarketplacePageModule)
+  },
+  {
+    path: 'gig-detail/:id',
+    loadChildren: () =>
+      import('./pages/gigs/gig-detail/gig-detail.module').then(m => m.GigDetailPageModule)
+  },
+  {
+    path: 'create-gig',
+    canActivate: [AuthGuard],
+    data: { roles: ['freelancer'] },
+    loadChildren: () =>
+      import('./pages/gigs/create-gig/create-gig.module').then(m => m.CreateGigPageModule)
+  },
+  {
+    path: 'my-gigs',
+    canActivate: [AuthGuard],
+    data: { roles: ['freelancer'] },
+    loadChildren: () =>
+      import('./pages/gigs/my-gigs/my-gigs.module').then(m => m.MyGigsPageModule)
+  },
+  {
+    path: 'earnings-history',
+    canActivate: [AuthGuard],
+    data: { roles: ['freelancer'] },
+    loadChildren: () =>
+      import('./pages/gigs/earnings-history/earnings-history.module').then(m => m.EarningsHistoryPageModule)
+  },
+  {
+    path: 'store',
+    canActivate: [AuthGuard],
+    loadChildren: () =>
+      import('./pages/store/storefront/storefront.module').then(m => m.StorefrontPageModule)
+  },
+  {
+    path: 'purchases',
+    canActivate: [AuthGuard],
+    loadChildren: () =>
+      import('./pages/store/purchases/purchases.module').then(m => m.PurchasesPageModule)
+  },
+  {
+    path: 'view-offers',
+    canActivate: [AuthGuard],
+    loadChildren: () =>
+      import('./pages/offers/offers.module').then(m => m.OffersPageModule)
+  },
+  {
+    path: 'new-proposal',
+    canActivate: [AuthGuard],
+    loadChildren: () =>
+      import('./pages/offers/proposal-create/proposal-create.module').then(m => m.ProposalCreatePageModule)
+  },
+  {
+    path: 'proposal/:id/review',
+    canActivate: [AuthGuard],
+    loadChildren: () =>
+      import('./pages/offers/proposal-review/proposal-review.module').then(m => m.ProposalReviewPageModule)
+  },
+  {
+    path: 'proposal/:id',
+    canActivate: [AuthGuard],
+    loadChildren: () =>
+      import('./pages/offers/proposal-detail/proposal-detail.module').then(m => m.ProposalDetailPageModule)
   },
 
   {
@@ -40,29 +103,34 @@ const routes: Routes = [
       },
   {
     path: 'home',
-    loadChildren: () => import('./pages/home/home.module').then(m => m.HomePageModule)
+    redirectTo: 'job-marketplace',
+    pathMatch: 'full'
   },
   {
     path: 'profile',
     canActivate: [AuthGuard],
+    data: { roles: ['freelancer'] },
     loadChildren: () =>
       import('./pages/profile/freelancer-profile/freelancer-profile.module').then(m => m.FreelancerProfilePageModule)
   },
   {
     path: 'client/profile',
     canActivate: [AuthGuard],
+    data: { roles: ['client'] },
     loadChildren: () =>
       import('./pages/profile/client-profile/client-edit-profile/client-edit-profile.module').then(m => m.ClientEditProfilePageModule)
   },
   {
     path: 'client/profile/reviews',
     canActivate: [AuthGuard],
+    data: { roles: ['client'] },
     loadChildren: () =>
       import('./pages/profile/client-profile/client-reviews/client-reviews.module').then(m => m.ClientReviewsPageModule)
   },
   {
     path: 'client/hires',
     canActivate: [AuthGuard],
+    data: { roles: ['client'] },
     loadChildren: () =>
       import('./pages/profile/client-profile/client-hires/client-hires.module').then(m => m.ClientHiresPageModule)
   },
@@ -75,24 +143,34 @@ const routes: Routes = [
   {
     path: 'admin',
     canActivate: [AuthGuard],
+    data: { roles: ['admin'] },
     loadChildren: () =>
       import('./pages/admin/dashboard/dashboard.module').then(m => m.AdminDashboardPageModule)
   },
   {
     path: 'admin/products-review',
     canActivate: [AuthGuard],
+    data: { roles: ['admin'] },
     loadChildren: () =>
       import('./pages/admin/products-review/products-review.module').then(m => m.AdminProductsReviewPageModule)
   },
   {
+    path: 'admin/gigs-review',
+    canActivate: [AuthGuard],
+    data: { roles: ['admin'] },
+    loadChildren: () =>
+      import('./pages/admin/gigs-review/gigs-review.module').then(m => m.AdminGigsReviewPageModule)
+  },
+  {
     path: 'admin/freelancer-verifications',
     canActivate: [AuthGuard],
+    data: { roles: ['admin'] },
     loadChildren: () =>
       import('./pages/admin/freelancer-verifications/freelancer-verifications.module').then(m => m.FreelancerVerificationsPageModule)
   },
   {
     path: '',
-    redirectTo: 'home',
+    redirectTo: 'job-marketplace',
     pathMatch: 'full'
   }
 ,

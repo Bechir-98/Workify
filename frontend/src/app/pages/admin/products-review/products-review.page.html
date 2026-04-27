@@ -8,8 +8,9 @@
     </div>
 
     <ion-buttons slot="end">
-      <ion-button fill="clear" class="help-button">Help</ion-button>
-      <ion-button fill="clear" class="help-button" (click)="logout()">Log out</ion-button>
+      <ion-button fill="clear" class="icon-button" aria-label="Log out" (click)="logout()">
+        <ion-icon name="log-out-outline"></ion-icon>
+      </ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
@@ -19,16 +20,27 @@
     <div class="title-row">
       <div>
         <h1>Review Products</h1>
-        <p>4 products awaiting verification</p>
+        <p>{{ pendingCount }} products awaiting verification</p>
       </div>
 
-      <button type="button" class="filter-button" aria-label="Filter products">
+      <button type="button" class="filter-button" aria-label="Refresh products" (click)="loadProducts()">
         <ion-icon name="options-outline"></ion-icon>
       </button>
     </div>
 
-    <div class="products-stack">
-      <article class="product-card" *ngFor="let product of products">
+    <div *ngIf="loading" class="empty-card">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading pending products...</p>
+    </div>
+
+    <div *ngIf="!loading && error" class="empty-card">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <p>{{ error }}</p>
+      <ion-button expand="block" class="approve-button" (click)="loadProducts()">Retry</ion-button>
+    </div>
+
+    <div class="products-stack" *ngIf="!loading && !error">
+      <article class="product-card" *ngFor="let product of products; trackBy: trackByProduct">
         <div class="product-card__media">
           <ion-icon [name]="product.icon"></ion-icon>
           <span class="product-badge" [class.product-badge--amber]="product.badgeTone === 'amber'">
@@ -59,11 +71,12 @@
           </div>
 
           <div class="actions-row">
-            <ion-button expand="block" class="approve-button">
+            <ion-button expand="block" class="approve-button" (click)="approve(product)" [disabled]="processingId === product.id">
               <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+              <ion-spinner *ngIf="processingId === product.id" name="crescent" slot="start"></ion-spinner>
               Approve
             </ion-button>
-            <button type="button" class="reject-button" aria-label="Reject product">
+            <button type="button" class="reject-button" aria-label="Reject product" (click)="reject(product)" [disabled]="processingId === product.id">
               <ion-icon name="trash-outline"></ion-icon>
             </button>
           </div>
@@ -90,9 +103,6 @@
     </button>
     <button type="button" class="footer-nav__item footer-nav__item--active">
       <ion-icon name="bag-handle-outline"></ion-icon>
-    </button>
-    <button type="button" class="footer-nav__item" (click)="logout()">
-      <ion-icon name="log-out-outline"></ion-icon>
     </button>
   </div>
 </footer>

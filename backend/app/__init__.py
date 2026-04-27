@@ -4,13 +4,14 @@ from .extensions import mongo, bcrypt, jwt, socketio
 from .config import Config
 from .routes.auth_routes import auth_bp
 from .routes.messages_routes import messages_bp
-from .utils.gig_helper import gig_bp
 from .routes.gigs_routes import gigs_bp
 from .routes.profile_routes import profile_bp
 from .routes.store_routes import store_bp
 from .routes.users_routes import users_bp
 from .routes.upload_routes import upload_bp
 from .routes.admin_routes import admin_bp
+from .routes.proposals_routes import proposals_bp
+from .routes.reviews_routes import reviews_bp
 from .socket_events import register_socket_events
 
 def create_app():
@@ -31,6 +32,8 @@ def create_app():
     app.register_blueprint(profile_bp, url_prefix='/api/profile')
     app.register_blueprint(upload_bp, url_prefix='/api/upload')
     app.register_blueprint(admin_bp, url_prefix='/api/admin')
+    app.register_blueprint(proposals_bp, url_prefix='/api/proposals')
+    app.register_blueprint(reviews_bp, url_prefix='/api/reviews')
 
     # Serve uploaded files
     import os

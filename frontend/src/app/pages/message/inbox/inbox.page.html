@@ -40,7 +40,7 @@
 
     <div class="conv-list">
       <ng-container *ngFor="let conv of filteredConversations">
-        <button type="button" class="conv-item" (click)="openConversation(conv)">
+        <div class="conv-item" (click)="openConversation(conv)">
 
           <div class="avatar-wrap" *ngIf="conv.avatarUrl || conv.avatarSeed">
             <img *ngIf="conv.avatarUrl; else generatedAvatar" [src]="conv.avatarUrl" [alt]="conv.name" class="avatar-img" />
@@ -53,16 +53,30 @@
           <div class="conv-body">
             <div class="conv-row-top">
               <span class="conv-name">{{ conv.name }}</span>
-              <span class="conv-timestamp" [class.conv-timestamp--unread]="conv.unread">
-            {{ conv.timestamp }}
-          </span>
+              <div class="conv-row-meta">
+                <span class="archived-pill" *ngIf="conv.archived">Archived</span>
+                <span class="conv-timestamp" [class.conv-timestamp--unread]="conv.unread">
+                  {{ conv.timestamp }}
+                </span>
+              </div>
             </div>
             <p class="conv-preview" [class.conv-preview--unread]="conv.unread">
               {{ conv.lastMessage }}
             </p>
           </div>
 
-        </button>
+          <div class="conv-actions">
+            <ion-button
+              fill="clear"
+              size="small"
+              class="archive-btn"
+              (click)="toggleArchive($event, conv)"
+            >
+              <ion-icon [name]="conv.archived ? 'folder-open-outline' : 'folder-outline'"></ion-icon>
+            </ion-button>
+          </div>
+
+        </div>
       </ng-container>
 
       <div class="empty-state" *ngIf="filteredConversations.length === 0">

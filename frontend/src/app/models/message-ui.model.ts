@@ -18,4 +18,5 @@ export interface ConversationUI {
   timestamp: string;
   unread: boolean;
   unreadCount?: number;
+  archived?: boolean;
 }

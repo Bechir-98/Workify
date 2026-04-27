@@ -1,0 +1,57 @@
+<ion-header class="create-header ion-no-border">
+  <ion-toolbar class="create-toolbar">
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()">Back</ion-button>
+    </ion-buttons>
+    <ion-title>New Proposal</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="goToStore()">Store</ion-button>
+      <ion-button fill="clear" (click)="logout()">Log out</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="create-page">
+  <section class="create-shell">
+    <div class="hero-copy">
+      <p class="eyebrow">Compose offer</p>
+      <h1>{{ role === 'freelancer' ? 'Send a proposal to a client' : 'Invite a freelancer to work' }}</h1>
+      <p>Fill in the details below to create a proposal that the other side can review immediately.</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="proposal-form">
+      <label class="field">
+        <span>Title</span>
+        <ion-input formControlName="title" placeholder="Landing page redesign"></ion-input>
+      </label>
+
+      <label class="field">
+        <span>Description</span>
+        <ion-textarea formControlName="description" rows="6" placeholder="Explain the scope, timing, and deliverables."></ion-textarea>
+      </label>
+
+      <label class="field">
+        <span>Budget</span>
+        <ion-input type="number" formControlName="budget" placeholder="1200"></ion-input>
+      </label>
+
+      <label class="field">
+        <span>{{ role === 'freelancer' ? 'Client email' : 'Freelancer email' }}</span>
+        <ion-input formControlName="targetEmail" type="email" placeholder="name@example.com"></ion-input>
+      </label>
+
+      <label class="field">
+        <span>Gig / project id</span>
+        <ion-input formControlName="gigId" placeholder="Optional"></ion-input>
+      </label>
+
+      <div *ngIf="error" class="error-box">{{ error }}</div>
+
+      <ion-button expand="block" type="submit" class="submit-button" [disabled]="submitting">
+        <ion-spinner *ngIf="submitting" slot="start" name="crescent"></ion-spinner>
+        Create Proposal
+      </ion-button>
+    </form>
+  </section>
+</ion-content>
+

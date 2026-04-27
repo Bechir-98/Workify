@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { GigResponse } from '../../../models/gig.model';
 import { API_BASE_URL } from '../../../config/api.config';
+import { AuthService } from '../auth/auth.service';
 
 @Injectable({
   providedIn: 'root',
@@ -10,7 +11,10 @@ import { API_BASE_URL } from '../../../config/api.config';
 export class GigService {
   private apiUrl = `${API_BASE_URL}/gigs`;
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private authService: AuthService
+  ) {}
 
   /**
    * Get all gigs with optional filters and pagination
@@ -50,5 +54,34 @@ export class GigService {
    */
   getCategories(): Observable<{ categories: string[] }> {
     return this.http.get<{ categories: string[] }>(`${this.apiUrl}/categories`);
+  }
+
+  getGigById(gigId: string): Observable<{ gig: any }> {
+    return this.http.get<{ gig: any }>(`${this.apiUrl}/${gigId}`);
+  }
+
+  getMyGigs(page: number = 1, perPage: number = 10): Observable<{ gigs: any[]; count: number }> {
+    return this.http.get<{ gigs: any[]; count: number }>(
+      `${this.apiUrl}/my-gigs?page=${page}&per_page=${perPage}`,
+      { headers: this.authService.getAuthHeaders() }
+    );
+  }
+
+  createGig(payload: Record<string, any>): Observable<any> {
+    return this.http.post<any>(this.apiUrl, payload, {
+      headers: this.authService.getAuthHeaders()
+    });
+  }
+
+  updateGig(gigId: string, payload: Record<string, any>): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/${gigId}`, payload, {
+      headers: this.authService.getAuthHeaders()
+    });
+  }
+
+  deleteGig(gigId: string): Observable<any> {
+    return this.http.delete<any>(`${this.apiUrl}/${gigId}`, {
+      headers: this.authService.getAuthHeaders()
+    });
   }
 }

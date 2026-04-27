@@ -21,6 +21,9 @@
         <button type="button" class="icon-button" (click)="openMoreActions()">
           <ion-icon name="ellipsis-horizontal"></ion-icon>
         </button>
+        <button type="button" class="icon-button icon-button--logout" aria-label="Log out" (click)="logout()">
+          <ion-icon name="log-out-outline"></ion-icon>
+        </button>
       </div>
     </header>
 
@@ -156,16 +159,33 @@
       <section class="content-card">
         <div class="section-heading section-heading--row">
           <span>Recent Reviews</span>
-          <button type="button" class="text-link" (click)="openInbox()">Open Inbox</button>
+          <button type="button" class="text-link" (click)="openInbox()">
+            {{ reviewCountLabel }}
+          </button>
         </div>
 
-        <div class="empty-card empty-card--review">
-          <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
-          <div>
-            <strong>Reviews will appear here after completed work.</strong>
-            <p>For now, keep your profile polished and reply quickly to new messages.</p>
-          </div>
+        <div *ngIf="recentReviews.length; else emptyReviews" class="review-stack">
+          <article *ngFor="let review of recentReviews" class="review-card">
+            <div class="review-card__top">
+              <div>
+                <strong>{{ reviewAuthor(review) }}</strong>
+                <p>{{ reviewDate(review) }}</p>
+              </div>
+              <span>{{ review.rating }}/5</span>
+            </div>
+            <p>{{ review.comment || 'No comment provided.' }}</p>
+          </article>
         </div>
+
+        <ng-template #emptyReviews>
+          <div class="empty-card empty-card--review">
+            <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
+            <div>
+              <strong>Reviews will appear here after completed work.</strong>
+              <p>For now, keep your profile polished and reply quickly to new messages.</p>
+            </div>
+          </div>
+        </ng-template>
       </section>
     </ng-container>
   </div>
@@ -183,10 +203,6 @@
     <ion-button class="action-button action-button--ghost" expand="block" (click)="openCv()">
       <ion-icon [name]="hasCv ? 'document-text-outline' : 'sparkles-outline'" slot="start"></ion-icon>
       {{ hasCv ? 'View CV' : 'Complete Profile Setup' }}
-    </ion-button>
-    <ion-button class="action-button action-button--logout" expand="block" fill="clear" (click)="logout()">
-      <ion-icon name="log-out-outline" slot="start"></ion-icon>
-      Log Out
     </ion-button>
   </div>
 

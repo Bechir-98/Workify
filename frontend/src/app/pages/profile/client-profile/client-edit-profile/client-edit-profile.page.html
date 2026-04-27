@@ -18,7 +18,7 @@
         <button type="button" class="icon-button icon-button--soft" (click)="openReviews()">
           <ion-icon name="star-outline"></ion-icon>
         </button>
-        <button type="button" class="icon-button icon-button--logout" (click)="logout()">
+        <button type="button" class="icon-button icon-button--logout" aria-label="Log out" (click)="logout()">
           <ion-icon name="log-out-outline"></ion-icon>
         </button>
       </div>
@@ -194,9 +194,5 @@
         Save Changes
       </ion-button>
     </div>
-    <ion-button fill="clear" class="footer-logout" (click)="logout()">
-      <ion-icon name="log-out-outline" slot="start"></ion-icon>
-      Log Out
-    </ion-button>
   </ion-toolbar>
 </ion-footer>

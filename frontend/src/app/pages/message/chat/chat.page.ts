@@ -1,10 +1,13 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { IonContent } from '@ionic/angular';
 import { Contact } from '../../../models/message-ui.model';
 import { Message } from '../../../models/message.model';
 import { MessagesService } from '../../../services/api/messages/messages.service';
 import { MessagesSocketService, RealtimeMessage } from '../../../services/realtime/messages-socket.service';
+import { AuthService } from '../../../services/api/auth/auth.service';
+import { environment } from '../../../../environments/environment';
 import { buildAvatarUrl, resolveAssetUrl } from '../../../utils/media-url.util';
 
 @Component({
@@ -17,6 +20,8 @@ export class ChatPage implements OnInit, OnDestroy {
   @ViewChild('messageList') messageList!: IonContent;
 
   newMessage = '';
+  pendingAttachmentUrl: string | null = null;
+  pendingAttachmentName = '';
   loading = true;
   error: string | null = null;
   messages: Message[] = [];
@@ -28,6 +33,7 @@ export class ChatPage implements OnInit, OnDestroy {
 
   private scrollTimeoutId: ReturnType<typeof setTimeout> | null = null;
   private readonly token = localStorage.getItem('token') || '';
+  private readonly uploadUrl = `${environment.apiUrl.replace(/\/api$/, '')}/api/upload/photo`;
   private readonly onRealtimeMessage = (message: RealtimeMessage) => {
     if (message.conversation_id !== this.conversationId) {
       return;
@@ -41,6 +47,7 @@ export class ChatPage implements OnInit, OnDestroy {
       id: message.id,
       sender_id: message.sender_id,
       text: message.text,
+      attachment_url: message.attachment_url || null,
       status: message.status,
       timestamp: message.timestamp,
     };
@@ -74,6 +81,8 @@ export class ChatPage implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private messagesService: MessagesService,
     private messagesSocketService: MessagesSocketService,
+    private authService: AuthService,
+    private http: HttpClient,
   ) {}
 
   ngOnInit() {
@@ -154,7 +163,11 @@ export class ChatPage implements OnInit, OnDestroy {
 
   send() {
     const text = this.newMessage.trim();
-    if (!text || !this.conversationId || !this.recipientId || !this.currentUserId) {
+    if (!this.conversationId || !this.recipientId || !this.currentUserId) {
+      return;
+    }
+
+    if (!text && !this.pendingAttachmentUrl) {
       return;
     }
 
@@ -163,14 +176,18 @@ export class ChatPage implements OnInit, OnDestroy {
       id: clientMessageId,
       sender_id: this.currentUserId,
       text,
+      attachment_url: this.pendingAttachmentUrl,
       status: 'sent',
       timestamp: new Date().toISOString(),
     };
 
     this.messages = [...this.messages, optimisticMessage];
     this.newMessage = '';
+    const attachmentUrl = this.pendingAttachmentUrl;
+    this.pendingAttachmentUrl = null;
+    this.pendingAttachmentName = '';
     this.scheduleScrollToBottom();
-    this.messagesSocketService.sendMessage(this.recipientId, text, clientMessageId);
+    this.messagesSocketService.sendMessage(this.recipientId, text, clientMessageId, attachmentUrl);
   }
 
   onEnter(event: KeyboardEvent) {
@@ -182,6 +199,41 @@ export class ChatPage implements OnInit, OnDestroy {
 
   retry() {
     this.loadMessages();
+  }
+
+  triggerAttachmentPicker(fileInput: HTMLInputElement) {
+    fileInput.click();
+  }
+
+  onAttachmentSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+
+    if (!file) {
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    this.http.post<{ url: string }>(
+      this.uploadUrl,
+      formData,
+      { headers: this.authService.getAuthHeaders() }
+    ).subscribe({
+      next: (response) => {
+        this.pendingAttachmentUrl = response.url;
+        this.pendingAttachmentName = file.name;
+      },
+      error: () => {
+        this.error = 'Failed to upload attachment.';
+      },
+    });
+  }
+
+  removeAttachment() {
+    this.pendingAttachmentUrl = null;
+    this.pendingAttachmentName = '';
   }
 
   get contactName(): string {

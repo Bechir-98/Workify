@@ -1,0 +1,90 @@
+<ion-header class="store-header ion-no-border">
+  <ion-toolbar class="store-toolbar">
+    <div class="brand-lockup" slot="start">
+      <div class="brand-badge">
+        <ion-icon name="layers-outline"></ion-icon>
+      </div>
+      <span class="brand-name">Digital Store</span>
+    </div>
+
+    <ion-buttons slot="end">
+      <ion-button fill="clear" class="help-button" (click)="goToOffers()">Offers</ion-button>
+      <ion-button fill="clear" class="help-button" (click)="goToPurchases()">Purchases</ion-button>
+      <ion-button fill="clear" class="help-button" (click)="logout()">Log out</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="store-page">
+  <section class="store-shell">
+    <div class="hero-row">
+      <div>
+        <p class="eyebrow">Digital products marketplace</p>
+        <h1>Templates, kits, and files ready to sell.</h1>
+        <p class="hero-copy">Browse approved digital products, open previews, and download the assets you need.</p>
+      </div>
+      <button type="button" class="hero-button" (click)="loadProducts()">Refresh</button>
+    </div>
+
+    <div class="action-row">
+      <button type="button" class="hero-button hero-button--secondary" (click)="goToPurchases()">My Purchases</button>
+    </div>
+
+    <ion-searchbar
+      [value]="searchQuery"
+      (ionInput)="onSearchChange($event.detail.value || '')"
+      placeholder="Search products"
+      class="search-bar">
+    </ion-searchbar>
+
+    <div class="category-row">
+      <button
+        type="button"
+        class="chip"
+        *ngFor="let category of categories"
+        [class.chip--active]="selectedCategory === category"
+        (click)="selectCategory(category)">
+        {{ category }}
+      </button>
+    </div>
+
+    <div *ngIf="loading" class="state-card">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading digital products...</p>
+    </div>
+
+    <div *ngIf="!loading && error" class="state-card state-card--error">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <p>{{ error }}</p>
+      <ion-button expand="block" class="primary-button" (click)="loadProducts()">Try again</ion-button>
+    </div>
+
+    <div *ngIf="!loading && !error" class="product-grid">
+      <article *ngFor="let product of filteredProducts; trackBy: trackByProduct" class="product-card">
+        <div class="product-card__top">
+          <span class="product-category">{{ product.category }}</span>
+          <strong>${{ product.price }}</strong>
+        </div>
+        <h2>{{ product.title }}</h2>
+        <p>{{ product.description }}</p>
+        <div class="product-meta">
+          <span>{{ product.rating || 0 }}/5</span>
+          <span>{{ product.downloads || 0 }} downloads</span>
+        </div>
+        <div class="product-actions">
+          <ion-button expand="block" class="primary-button" (click)="openPreview(product)">
+            Preview
+          </ion-button>
+          <ion-button expand="block" fill="outline" class="secondary-button" (click)="buyProduct(product)">
+            Buy
+          </ion-button>
+        </div>
+      </article>
+
+      <div *ngIf="!filteredProducts.length" class="state-card">
+        <ion-icon name="search-outline"></ion-icon>
+        <p>No products match your search.</p>
+      </div>
+    </div>
+  </section>
+</ion-content>

@@ -1,0 +1,42 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>My Gigs</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="createGig()">New Gig</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="page-content">
+  <div class="page-shell">
+    <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+    <ion-text *ngIf="error" color="danger">{{ error }}</ion-text>
+
+    <ion-card class="summary-card">
+      <ion-card-content>
+        <h2>{{ gigs.length }} published gigs</h2>
+        <p>Manage your services, track orders, and open each gig to edit it.</p>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-card *ngFor="let gig of gigs" class="gig-card" (click)="openGig(gig.id)">
+      <ion-card-content>
+        <div class="gig-row">
+          <img [src]="gig.image || 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=400&q=80'" class="thumb" />
+          <div class="gig-info">
+            <div class="top-line">
+              <h3>{{ gig.title }}</h3>
+              <ion-badge [color]="gig.status === 'active' ? 'success' : 'medium'">{{ gig.status }}</ion-badge>
+            </div>
+            <p>{{ gig.description }}</p>
+            <div class="meta">
+              <span>${{ gig.price }}</span>
+              <span>{{ gig.orders }} orders</span>
+              <span>{{ gig.views }} views</span>
+            </div>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

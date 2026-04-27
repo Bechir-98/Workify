@@ -35,15 +35,26 @@
 
   <div class="section-separator"></div>
 
-  <!-- Gigs List -->
   <ion-list class="gigs-list">
-    <ion-card *ngFor="let gig of filteredGigs; trackBy: trackByGigId; let i = index"
-              class="gig-card"
-              [style.animation-delay.ms]="i * 100"
-              (click)="viewGigDetails(gig)">
+    <ion-card
+      *ngFor="let gig of filteredGigs; trackBy: trackByGigId; let i = index"
+      class="gig-card"
+      [style.animation-delay.ms]="i * 100"
+      (click)="viewGigDetails(gig)"
+    >
       <div class="gig-card-image" [style.background-image]="'url(' + gig.image + ')'">
         <ion-badge color="warning" class="rating-badge">{{ gig.rating }} ★</ion-badge>
+        <ion-button
+          *ngIf="isClient()"
+          class="hire-quick-btn"
+          size="small"
+          type="button"
+          (click)="hireGig(gig, $event)"
+        >
+          Hire
+        </ion-button>
       </div>
+
       <ion-card-header>
         <div class="gig-header">
           <div class="gig-info">
@@ -82,40 +93,35 @@
     </ion-card>
   </ion-list>
 
-  <!-- Loading More -->
   <div class="load-more" *ngIf="isLoadingMore">
     <ion-spinner name="crescent"></ion-spinner>
     <span>Loading more gigs...</span>
   </div>
 
-  <!-- No Results -->
   <div class="no-results" *ngIf="filteredGigs.length === 0 && !isLoading">
     <ion-icon name="search-outline" size="large"></ion-icon>
     <h3>No gigs found</h3>
     <p>Try adjusting your search or filters</p>
   </div>
 
-  <!-- Infinite Scroll -->
   <ion-infinite-scroll (ionInfinite)="loadMoreGigs($event)" *ngIf="!isLoadingMore && hasMoreGigs">
-    <ion-infinite-scroll-content loadingText="Loading more gigs...">
-    </ion-infinite-scroll-content>
+    <ion-infinite-scroll-content loadingText="Loading more gigs..."></ion-infinite-scroll-content>
   </ion-infinite-scroll>
 
-  <!-- Refresher -->
   <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
-  <!-- Gig Detail Modal -->
-  <ion-modal 
+  <ion-modal
     [isOpen]="isDetailModalOpen"
     (didDismiss)="closeGigDetails()"
-    class="gig-detail-modal">
+    class="gig-detail-modal"
+  >
     <ng-template>
       <ion-header [translucent]="true" *ngIf="selectedGig">
         <ion-toolbar>
           <ion-buttons slot="start">
-            <ion-button (click)="closeGigDetails()">
+            <ion-button type="button" (click)="closeGigDetails()">
               <ion-icon name="close" size="large"></ion-icon>
             </ion-button>
           </ion-buttons>
@@ -123,13 +129,11 @@
         </ion-toolbar>
       </ion-header>
 
-      <ion-content [fullscreen]="true" *ngIf="selectedGig">
-        <!-- Gig Image -->
+      <ion-content [fullscreen]="true" class="gig-detail-content" *ngIf="selectedGig">
         <div class="detail-image-container" [style.background-image]="'url(' + selectedGig.image + ')'">
           <ion-badge color="warning" class="rating-badge">{{ selectedGig.rating }} ★</ion-badge>
         </div>
 
-        <!-- Gig Info -->
         <div class="detail-content">
           <div class="detail-header">
             <div>
@@ -142,13 +146,11 @@
             </div>
           </div>
 
-          <!-- Description -->
           <div class="detail-section">
             <h2>Description</h2>
             <p class="detail-description">{{ selectedGig.description }}</p>
           </div>
 
-          <!-- Details -->
           <div class="detail-section">
             <h2>Details</h2>
             <div class="detail-info">
@@ -171,7 +173,6 @@
             </div>
           </div>
 
-          <!-- Seller Info -->
           <div class="detail-section">
             <h2>About the Seller</h2>
             <div class="seller-card">
@@ -183,13 +184,22 @@
                 <p>{{ selectedGig.rating }} ★ • {{ selectedGig.orders }} orders</p>
               </div>
             </div>
-            <ion-button expand="block" color="primary" class="contact-btn">
+
+            <ion-button
+              expand="block"
+              color="primary"
+              class="contact-btn"
+              [disabled]="!canContactSelectedGig || contactBusy"
+              (click)="openContact()"
+            >
               <ion-icon name="chatbubble-outline" slot="start"></ion-icon>
-              Contact Seller
+              {{ contactBusy ? 'Opening chat...' : 'Contact / Hire' }}
             </ion-button>
+            <ion-text *ngIf="!isClient()" color="medium" class="contact-note">
+              Client accounts only.
+            </ion-text>
           </div>
 
-          <!-- Tags -->
           <div class="detail-section" *ngIf="selectedGig.tags && selectedGig.tags.length > 0">
             <h2>Tags</h2>
             <div class="tags-container">

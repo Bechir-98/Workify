@@ -1,0 +1,47 @@
+.page-content {
+  --background: #f6f8fc;
+}
+
+.page-shell {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px;
+  display: grid;
+  gap: 16px;
+}
+
+.summary-card,
+.gig-card {
+  border-radius: 18px;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.metrics div {
+  background: #f8fafc;
+  border-radius: 14px;
+  padding: 14px;
+  display: grid;
+}
+
+.metrics span,
+.note {
+  color: #64748b;
+}
+
+.gig-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .metrics {
+    grid-template-columns: 1fr;
+  }
+}

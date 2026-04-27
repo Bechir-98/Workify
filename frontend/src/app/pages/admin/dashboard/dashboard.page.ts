@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../services/api/auth/auth.service';
 import { AdminVerificationService } from '../../../services/api/admin/admin-verification.service';
+import { AdminSummaryService } from '../../../services/api/admin/admin-summary.service';
 
 interface AdminStatCard {
   label: string;
@@ -41,10 +42,17 @@ export class AdminDashboardPage implements OnInit {
       accent: 'blue',
     },
     {
-      label: 'Sales',
-      value: '$4.2k',
-      delta: '+8% this week',
-      icon: 'cart-outline',
+      label: 'Gigs',
+      value: '0',
+      delta: 'Live published services',
+      icon: 'briefcase-outline',
+      accent: 'indigo',
+    },
+    {
+      label: 'Products',
+      value: '0',
+      delta: 'Awaiting moderation',
+      icon: 'cube-outline',
       accent: 'indigo',
     },
   ];
@@ -66,9 +74,10 @@ export class AdminDashboardPage implements OnInit {
     },
     {
       title: 'Gig Approvals',
-      subtitle: '12 active service reviews',
+      subtitle: 'Loading gig moderation queue...',
       icon: 'briefcase-outline',
       accent: 'indigo',
+      route: '/admin/gigs-review',
     },
   ];
 
@@ -84,18 +93,76 @@ export class AdminDashboardPage implements OnInit {
     private readonly router: Router,
     private readonly authService: AuthService,
     private readonly adminVerificationService: AdminVerificationService,
+    private readonly adminSummaryService: AdminSummaryService,
   ) {}
 
   ngOnInit(): void {
+    this.adminSummaryService.getSummary().subscribe({
+      next: (summary) => {
+        this.stats = [
+          {
+            label: 'Users',
+            value: summary.users.total.toString(),
+            delta: `${summary.users.pending} pending`,
+            icon: 'people-outline',
+            accent: 'blue',
+          },
+          {
+            label: 'Gigs',
+            value: summary.gigs.active.toString(),
+            delta: `${summary.gigs.deleted} removed`,
+            icon: 'briefcase-outline',
+            accent: 'indigo',
+          },
+          {
+            label: 'Products',
+            value: summary.products.pending.toString(),
+            delta: 'Awaiting moderation',
+            icon: 'cube-outline',
+            accent: 'indigo',
+          },
+          {
+            label: 'Verifications',
+            value: summary.verifications.pending.toString(),
+            delta: 'Freelancers in review',
+            icon: 'shield-checkmark-outline',
+            accent: 'blue',
+          },
+        ];
+
+        this.queues = this.queues.map((queue) => {
+          if (queue.title === 'Freelancer Verification') {
+            return {
+              ...queue,
+              subtitle: `${summary.verifications.pending} profiles awaiting approval`,
+            };
+          }
+
+          if (queue.title === 'Digital Product Review') {
+            return {
+              ...queue,
+              subtitle: `${summary.products.pending} products pending check`,
+            };
+          }
+
+          if (queue.title === 'Gig Approvals') {
+            return {
+              ...queue,
+              subtitle: `${summary.gigs.active} active gigs in the marketplace`,
+            };
+          }
+
+          return queue;
+        });
+      },
+      error: (error) => {
+        console.error('Failed to load admin summary:', error);
+      },
+    });
+
     this.adminVerificationService.getSummary().subscribe({
       next: (summary) => {
         this.pendingCount = summary.pending || 0;
-        this.queues = this.queues.map((queue) => queue.title === 'Freelancer Verification'
-          ? {
-            ...queue,
-            subtitle: `${this.pendingCount} profiles awaiting approval`,
-          }
-          : queue);
       },
       error: (error) => {
         console.error('Failed to load admin verification summary:', error);

@@ -1,0 +1,237 @@
+:host {
+  --surface: #ffffff;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --line: rgba(148, 163, 184, 0.18);
+  --accent: #2563eb;
+  --accent-2: #0f172a;
+}
+
+ion-content.store-page {
+  --background:
+    radial-gradient(circle at top left, rgba(37, 99, 235, 0.12), transparent 28%),
+    linear-gradient(180deg, #ffffff 0%, #f7f8fc 100%);
+}
+
+.store-shell {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 18px 18px 120px;
+}
+
+.store-toolbar {
+  --background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px);
+  --border-width: 0;
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--accent), #1d4ed8);
+  color: #fff;
+}
+
+.brand-name {
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.help-button {
+  --color: var(--accent);
+}
+
+.hero-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.hero-row h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.hero-copy {
+  margin: 12px 0 0;
+  max-width: 54ch;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.hero-button {
+  height: 46px;
+  padding: 0 16px;
+  border-radius: 16px;
+  border: 0;
+  background: var(--accent-2);
+  color: #fff;
+  font-weight: 800;
+}
+
+.hero-button--secondary {
+  background: #eff6ff;
+  color: var(--accent);
+}
+
+.action-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+
+.search-bar {
+  margin-bottom: 12px;
+}
+
+.category-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.chip {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  font-weight: 700;
+}
+
+.chip--active {
+  background: #eff6ff;
+  color: var(--accent);
+  border-color: rgba(37, 99, 235, 0.2);
+}
+
+.state-card {
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  min-height: 220px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.state-card--error ion-icon {
+  color: #dc2626;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.product-card {
+  padding: 18px;
+  border-radius: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.05);
+}
+
+.product-card__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.product-category {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.product-card h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+.product-card p {
+  margin: 10px 0 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.product-meta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 14px 0 18px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.product-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.primary-button {
+  --background: linear-gradient(135deg, var(--accent), #1d4ed8);
+  --background-hover: linear-gradient(135deg, var(--accent), #1d4ed8);
+  --background-activated: linear-gradient(135deg, #1d4ed8, #1e40af);
+  --color: #fff;
+  --border-radius: 16px;
+  --box-shadow: none;
+}
+
+.secondary-button {
+  --border-color: rgba(37, 99, 235, 0.22);
+  --color: var(--accent);
+  --border-radius: 16px;
+}
+
+@media (max-width: 720px) {
+  .hero-row,
+  .product-grid,
+  .product-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-row {
+    flex-direction: column;
+  }
+}

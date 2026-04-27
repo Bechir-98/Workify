@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { EarningsData, FreelancerGig, HomeGig, Proposal } from '../../models/home.model';
 import { HomeService } from '../../services/api/home/home.service';
+import { AuthService } from '../../services/api/auth/auth.service';
 
 
 @Component({
@@ -11,8 +12,8 @@ import { HomeService } from '../../services/api/home/home.service';
   standalone: false,
 })
 export class HomePage implements OnInit {
-  userRole: 'freelancer' | 'client' = 'freelancer';
-  userName: string = 'Alex';
+  userRole: 'freelancer' | 'client' = 'client';
+  userName: string = 'Guest';
   searchQuery: string = '';
   activeCategory: string = 'All';
 
@@ -35,7 +36,11 @@ export class HomePage implements OnInit {
   loading = true;
   error: string | null = null;
 
-  constructor(private router: Router, private homeService: HomeService) {}
+  constructor(
+    private router: Router,
+    private homeService: HomeService,
+    private authService: AuthService,
+  ) {}
 
   ngOnInit() {
     this.initializeUserRole();
@@ -44,6 +49,11 @@ export class HomePage implements OnInit {
   }
 
   loadCurrentUser() {
+    if (!this.authService.isLoggedIn()) {
+      this.userName = 'Guest';
+      return;
+    }
+
     this.homeService.getCurrentUser().subscribe({
       next: (response) => {
         const person = response.user;
@@ -67,8 +77,7 @@ export class HomePage implements OnInit {
     if (userRole === 'freelancer' || userRole === 'client') {
       this.userRole = userRole;
     } else {
-      // Default fallback
-      this.userRole = 'freelancer';
+      this.userRole = 'client';
     }
   }
 
@@ -112,8 +121,7 @@ export class HomePage implements OnInit {
 
   // Freelancer methods
   onWithdraw() {
-    console.log('Withdraw earnings');
-    // TODO: Implement withdrawal flow
+    this.router.navigate(['/earnings-history']);
   }
 
   onViewEarningsHistory() {
@@ -128,12 +136,16 @@ export class HomePage implements OnInit {
     this.router.navigate(['/view-offers']);
   }
 
+  onOpenStore() {
+    this.router.navigate(['/store']);
+  }
+
   onViewAllGigs() {
     this.router.navigate(['/my-gigs']);
   }
 
   onGigClick_Freelancer(gig: FreelancerGig) {
-    this.router.navigate(['/gig-edit', gig.id]);
+    this.router.navigate(['/gig-detail', gig.id]);
   }
 
   onProposalClick(proposal: Proposal) {

@@ -86,6 +86,11 @@ ion-content.profile-page {
   font-size: 22px;
 }
 
+.icon-button--logout {
+  background: #fff1f2;
+  color: #dc2626;
+}
+
 .state-panel {
   min-height: 50vh;
   display: grid;
@@ -525,6 +530,52 @@ ion-content.profile-page {
   color: var(--blue);
   font-size: 13px;
   font-weight: 700;
+}
+
+.review-stack {
+  display: grid;
+  gap: 12px;
+}
+
+.review-card {
+  padding: 16px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+.review-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.review-card__top strong {
+  display: block;
+  color: var(--ink-900);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.review-card__top p {
+  margin: 5px 0 0;
+  color: var(--ink-500);
+  font-size: 12px;
+}
+
+.review-card__top span {
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.review-card p {
+  margin: 0;
+  color: var(--ink-500);
+  font-size: 14px;
+  line-height: 1.7;
 }
 
 .empty-card {

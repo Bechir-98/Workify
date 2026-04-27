@@ -25,11 +25,18 @@ ion-content.reviews-page {
 
 .page-header {
   display: grid;
-  grid-template-columns: 44px 1fr 44px;
+  grid-template-columns: 44px 1fr auto;
   gap: 12px;
   align-items: center;
   padding-top: calc(16px + env(safe-area-inset-top));
   margin-bottom: 20px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
 }
 
 .icon-button {
@@ -44,6 +51,11 @@ ion-content.reviews-page {
 
 .icon-button ion-icon {
   font-size: 22px;
+}
+
+.icon-button--logout {
+  background: #fff1f2;
+  color: #dc2626;
 }
 
 .header-copy span {

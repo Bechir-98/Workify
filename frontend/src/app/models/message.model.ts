@@ -2,6 +2,7 @@ export interface Message {
   id: string;
   sender_id: string;
   text: string;
+  attachment_url?: string | null;
   status: 'sent' | 'delivered' | 'read';
   timestamp: string;
 }

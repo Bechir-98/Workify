@@ -57,6 +57,23 @@ ion-header.review-header,
   font-weight: 700;
 }
 
+.icon-button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--review-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--review-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--review-shadow);
+}
+
+.icon-button ion-icon {
+  font-size: 22px;
+}
+
 ion-content.review-page {
   --background:
     radial-gradient(circle at top left, rgba(96, 165, 250, 0.15), transparent 32%),

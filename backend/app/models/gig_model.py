@@ -72,6 +72,10 @@ class GigModel:
             "rating": gig_data.get("rating", 0.0),
             "delivery": gig_data.get("delivery", "3 days"),
             "image": gig_data.get("image"),
+            "detailed_description": gig_data.get("detailed_description", ""),
+            "requirements": gig_data.get("requirements", []),
+            "gallery": gig_data.get("gallery", []),
+            "faq": gig_data.get("faq", []),
             "freelancer_id": gig_data["freelancer_id"],
             "freelancer_name": gig_data["freelancer_name"],
             "freelancer_avatar": gig_data.get("freelancer_avatar"),
@@ -199,3 +203,32 @@ class GigModel:
     def get_categories():
         """Get all unique categories."""
         return GigModel._collection().distinct("category", {"status": "active"})
+
+    @staticmethod
+    def count_all():
+        return GigModel._collection().count_documents({})
+
+    @staticmethod
+    def count_by_status(status):
+        return GigModel._collection().count_documents({"status": status})
+
+    @staticmethod
+    def list_for_admin(limit=50, status=None):
+        query = {}
+        if status:
+            query["status"] = status
+
+        return list(
+            GigModel._collection()
+            .find(query)
+            .sort("created_at", -1)
+            .limit(limit)
+        )
+
+    @staticmethod
+    def update_status(gig_id, status):
+        result = GigModel._collection().update_one(
+            {"_id": ObjectId(gig_id)},
+            {"$set": {"status": status, "updated_at": datetime.utcnow()}}
+        )
+        return result.modified_count > 0

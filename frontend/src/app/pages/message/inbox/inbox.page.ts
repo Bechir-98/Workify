@@ -1,7 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { ToastController } from '@ionic/angular';
 import { ConversationUI } from '../../../models/message-ui.model';
 import { MessagesService } from '../../../services/api/messages/messages.service';
+import { MessagesSocketService } from '../../../services/realtime/messages-socket.service';
 import { buildAvatarUrl, resolveAssetUrl } from '../../../utils/media-url.util';
 
 @Component({
@@ -10,12 +12,23 @@ import { buildAvatarUrl, resolveAssetUrl } from '../../../utils/media-url.util';
   styleUrls: ['./inbox.page.scss'],
   standalone: false
 })
-export class InboxPage implements OnInit {
+export class InboxPage implements OnInit, OnDestroy {
   searchQuery = '';
   activeFilter: 'all' | 'unread' | 'archived' = 'all';
   loading = true;
   error: string | null = null;
   protected readonly buildAvatarUrl = buildAvatarUrl;
+  private readonly currentUserId = localStorage.getItem('userId') || '';
+  private readonly token = localStorage.getItem('token') || '';
+  private readonly onConversationUpdated = () => {
+    this.loadConversations(false);
+  };
+  private readonly onNewMessage = () => {
+    this.loadConversations(false);
+  };
+  private readonly onMessageRead = () => {
+    this.loadConversations(false);
+  };
 
   filters: { label: string; value: 'all' | 'unread' | 'archived' }[] = [
     { label: 'All', value: 'all' },
@@ -28,24 +41,39 @@ export class InboxPage implements OnInit {
   constructor(
     private messagesService: MessagesService,
     private router: Router,
+    private messagesSocketService: MessagesSocketService,
+    private toastController: ToastController,
   ) {}
 
   ngOnInit() {
+    if (this.token) {
+      this.messagesSocketService.connect(this.token);
+      this.messagesSocketService.onConversationUpdated(this.onConversationUpdated);
+      this.messagesSocketService.onMessage(this.onNewMessage);
+      this.messagesSocketService.onRead(this.onMessageRead);
+    }
     this.loadConversations();
   }
 
-  loadConversations() {
+  ngOnDestroy() {
+    this.messagesSocketService.offConversationUpdated(this.onConversationUpdated);
+    this.messagesSocketService.offMessage(this.onNewMessage);
+    this.messagesSocketService.offRead(this.onMessageRead);
+  }
+
+  loadConversations(preserveFilter = true) {
     this.loading = true;
     this.error = null;
 
-    const userId = localStorage.getItem('userId');
-    if (!userId) {
+    if (!this.currentUserId) {
       this.error = 'Missing authenticated user. Please log in again.';
       this.loading = false;
       return;
     }
 
-    this.messagesService.getConversations(userId).subscribe({
+    const filter = preserveFilter ? this.activeFilter : this.activeFilter;
+
+    this.messagesService.getConversations(this.currentUserId, filter).subscribe({
       next: (response) => {
         this.conversations = (response.conversations || [])
           .map((conv) => this.mapConversation(conv))
@@ -66,6 +94,7 @@ export class InboxPage implements OnInit {
     last_message?: string;
     last_message_timestamp?: string;
     unread_count: number;
+    archived?: boolean;
   }): ConversationUI | null {
     const recipientId = conv.other_user?.id;
     const name = conv.other_user?.first_name || conv.other_user?.email;
@@ -85,6 +114,7 @@ export class InboxPage implements OnInit {
       timestamp: this.formatTimestamp(conv.last_message_timestamp || null),
       unread: conv.unread_count > 0,
       unreadCount: conv.unread_count,
+      archived: !!conv.archived,
     };
   }
 
@@ -114,6 +144,9 @@ export class InboxPage implements OnInit {
     if (this.activeFilter === 'unread') {
       list = list.filter((c) => c.unread);
     }
+    if (this.activeFilter === 'archived') {
+      list = list.filter((c) => c.archived);
+    }
     if (this.searchQuery.trim()) {
       const q = this.searchQuery.toLowerCase();
       list = list.filter(
@@ -127,10 +160,29 @@ export class InboxPage implements OnInit {
 
   setFilter(value: 'all' | 'unread' | 'archived') {
     this.activeFilter = value;
+    this.loadConversations();
   }
 
   retry() {
     this.loadConversations();
+  }
+
+  toggleArchive(event: Event, conversation: ConversationUI): void {
+    event.stopPropagation();
+
+    const action$ = conversation.archived
+      ? this.messagesService.unarchiveConversation(conversation.id, this.currentUserId)
+      : this.messagesService.archiveConversation(conversation.id, this.currentUserId);
+
+    action$.subscribe({
+      next: async () => {
+        await this.presentToast(conversation.archived ? 'Conversation unarchived' : 'Conversation archived', 'success');
+        this.loadConversations(false);
+      },
+      error: async () => {
+        await this.presentToast('Unable to update conversation state.', 'danger');
+      },
+    });
   }
 
   openConversation(conversation: ConversationUI): void {
@@ -142,5 +194,15 @@ export class InboxPage implements OnInit {
         isOnline: conversation.isOnline,
       },
     });
+  }
+
+  async presentToast(message: string, color: 'success' | 'warning' | 'danger') {
+    const toast = await this.toastController.create({
+      message,
+      duration: 1800,
+      position: 'bottom',
+      color,
+    });
+    await toast.present();
   }
 }

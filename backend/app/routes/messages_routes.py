@@ -15,19 +15,21 @@ def send_message():
     Expected payload:
     {
         "recipient_id": "user_id",
-        "text": "message text"
+        "text": "message text",
+        "attachment_url": "optional file url"
     }
     """
     data = request.get_json()
     
-    if not data or "recipient_id" not in data or "text" not in data:
-        return jsonify({"error": "recipient_id and text are required"}), 400
+    if not data or "recipient_id" not in data:
+        return jsonify({"error": "recipient_id is required"}), 400
 
     sender_id = get_jwt_identity()
     recipient_id = data["recipient_id"]
-    text = data["text"]
+    text = data.get("text", "")
+    attachment_url = data.get("attachment_url")
 
-    result, status = MessageService.send_message(sender_id, recipient_id, text)
+    result, status = MessageService.send_message(sender_id, recipient_id, text, attachment_url)
     return jsonify(result), status
 
 
@@ -42,7 +44,8 @@ def get_conversations(user_id):
     if str(identity) != str(user_id):
         return jsonify({"error": "Unauthorized"}), 403
 
-    result, status = MessageService.get_conversations(user_id)
+    filter_mode = request.args.get("filter", "all")
+    result, status = MessageService.get_conversations(user_id, filter_mode=filter_mode)
     return jsonify(result), status
 
 
@@ -74,4 +77,28 @@ def start_conversation(user_id_1, user_id_2):
         return jsonify({"error": "Unauthorized"}), 403
 
     result, status = MessageService.get_or_create_direct_conversation(user_id_1, user_id_2)
+    return jsonify(result), status
+
+
+# ==================== ARCHIVE CONVERSATION ====================
+@messages_bp.route('/conversations/<conversation_id>/archive/<user_id>', methods=['POST'])
+@jwt_required()
+def archive_conversation(conversation_id, user_id):
+    identity = get_jwt_identity()
+    if str(identity) != str(user_id):
+        return jsonify({"error": "Unauthorized"}), 403
+
+    result, status = MessageService.archive_conversation(conversation_id, user_id)
+    return jsonify(result), status
+
+
+# ==================== UNARCHIVE CONVERSATION ====================
+@messages_bp.route('/conversations/<conversation_id>/unarchive/<user_id>', methods=['POST'])
+@jwt_required()
+def unarchive_conversation(conversation_id, user_id):
+    identity = get_jwt_identity()
+    if str(identity) != str(user_id):
+        return jsonify({"error": "Unauthorized"}), 403
+
+    result, status = MessageService.unarchive_conversation(conversation_id, user_id)
     return jsonify(result), status

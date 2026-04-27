@@ -54,7 +54,7 @@ export class LoginPage {
 
         await this.presentToast('Login successful!', 'success');
 
-        this.router.navigateByUrl(this.authService.getProfileRoute(res.user?.role));
+        this.router.navigateByUrl('/job-marketplace');
       },
       error: async (err: HttpErrorResponse) => {
         this.loading = false;

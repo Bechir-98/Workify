@@ -56,6 +56,7 @@
           </ng-template>
         </div>
         <div class="bubble bubble--theirs">
+          <img *ngIf="msg.attachment_url" [src]="msg.attachment_url" class="message-attachment" />
           <p>{{ msg.text }}</p>
           <span class="bubble-time">{{ msg.timestamp }}</span>
         </div>
@@ -63,6 +64,7 @@
 
       <div class="msg-row msg-row--mine" *ngIf="msg.sender_id === currentUserId">
         <div class="bubble bubble--mine">
+          <img *ngIf="msg.attachment_url" [src]="msg.attachment_url" class="message-attachment" />
           <p>{{ msg.text }}</p>
           <div class="bubble-meta">
             <span class="bubble-time">{{ msg.timestamp }}</span>
@@ -87,9 +89,17 @@
 
     <div class="input-bar">
 
-      <button class="attach-btn">
+      <button class="attach-btn" type="button" (click)="triggerAttachmentPicker(fileInput)">
         <ion-icon name="attach-outline"></ion-icon>
       </button>
+
+      <input
+        #fileInput
+        type="file"
+        accept="image/*"
+        hidden
+        (change)="onAttachmentSelected($event)"
+      />
 
       <div class="input-wrap">
         <textarea
@@ -99,11 +109,18 @@
           (keydown)="onEnter($event)"
           rows="1"
         ></textarea>
+        <div class="attachment-preview" *ngIf="pendingAttachmentUrl">
+          <img [src]="pendingAttachmentUrl" alt="Attachment preview" />
+          <div class="attachment-meta">
+            <span>{{ pendingAttachmentName }}</span>
+            <button type="button" (click)="removeAttachment()">Remove</button>
+          </div>
+        </div>
       </div>
 
       <button
         class="send-btn"
-        [class.send-btn--active]="newMessage.trim()"
+        [class.send-btn--active]="newMessage.trim() || pendingAttachmentUrl"
         (click)="send()"
       >
         <ion-icon name="send"></ion-icon>

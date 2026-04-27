@@ -17,9 +17,12 @@ class MessageService:
             return False
 
     @staticmethod
-    def send_message(sender_id, recipient_id, text):
+    def send_message(sender_id, recipient_id, text, attachment_url=None):
         """Send a message from one user to another."""
-        if not text or not text.strip():
+        normalized_text = (text or "").strip()
+        normalized_attachment = (attachment_url or "").strip() or None
+
+        if not normalized_text and not normalized_attachment:
             return {"error": "Message cannot be empty"}, 400
 
         sender_id = str(sender_id)
@@ -46,7 +49,8 @@ class MessageService:
         message = MessageModel.create_message(
             str(conversation["_id"]),
             sender_id,
-            text.strip()
+            normalized_text,
+            normalized_attachment
         )
 
         # Update conversation with last message
@@ -63,12 +67,13 @@ class MessageService:
             "sender_id": sender_id,
             "recipient_id": recipient_id,
             "text": message["text"],
+            "attachment_url": message.get("attachment_url"),
             "status": message["status"],
             "timestamp": message["created_at"].isoformat()
         }, 201
 
     @staticmethod
-    def get_conversations(user_id):
+    def get_conversations(user_id, filter_mode="all"):
         """Get all conversations for a user with last message and unread count."""
         user_id = str(user_id)
         
@@ -81,7 +86,13 @@ class MessageService:
         if not user:
             return {"error": "User not found"}, 404
 
-        conversations_data = MessageModel.get_user_conversations(user_id)
+        include_archived = filter_mode != "archived"
+        archived_only = filter_mode == "archived"
+        conversations_data = MessageModel.get_user_conversations(
+            user_id,
+            include_archived=include_archived,
+            archived_only=archived_only
+        )
         
         result = []
         for conv in conversations_data:
@@ -115,11 +126,50 @@ class MessageService:
                 "last_message": conv.get("last_message"),
                 "last_message_timestamp": conv.get("last_message_timestamp").isoformat() if conv.get("last_message_timestamp") else None,
                 "unread_count": unread_count,
+                "archived": MessageModel.is_conversation_archived_for_user(conv, user_id),
                 "created_at": conv["created_at"].isoformat(),
                 "updated_at": conv["updated_at"].isoformat(),
             })
 
         return {"conversations": result}, 200
+
+    @staticmethod
+    def archive_conversation(conversation_id, user_id):
+        """Archive a conversation for the current user."""
+        user_id = str(user_id)
+        conversation_id = str(conversation_id)
+
+        if not MessageService._is_valid_object_id(conversation_id) or not MessageService._is_valid_object_id(user_id):
+            return {"error": "Invalid conversation or user id"}, 400
+
+        conversation = MessageModel.get_conversation_by_id(conversation_id)
+        if not conversation:
+            return {"error": "Conversation not found"}, 404
+
+        if user_id not in [str(pid) for pid in conversation["participants"]]:
+            return {"error": "Unauthorized"}, 403
+
+        MessageModel.archive_conversation_for_user(conversation_id, user_id)
+        return {"message": "Conversation archived"}, 200
+
+    @staticmethod
+    def unarchive_conversation(conversation_id, user_id):
+        """Unarchive a conversation for the current user."""
+        user_id = str(user_id)
+        conversation_id = str(conversation_id)
+
+        if not MessageService._is_valid_object_id(conversation_id) or not MessageService._is_valid_object_id(user_id):
+            return {"error": "Invalid conversation or user id"}, 400
+
+        conversation = MessageModel.get_conversation_by_id(conversation_id)
+        if not conversation:
+            return {"error": "Conversation not found"}, 404
+
+        if user_id not in [str(pid) for pid in conversation["participants"]]:
+            return {"error": "Unauthorized"}, 403
+
+        MessageModel.unarchive_conversation_for_user(conversation_id, user_id)
+        return {"message": "Conversation unarchived"}, 200
 
     @staticmethod
     def get_messages(conversation_id, user_id):
@@ -154,6 +204,7 @@ class MessageService:
                 "id": str(msg["_id"]),
                 "sender_id": str(msg["sender_id"]),
                 "text": msg["text"],
+                "attachment_url": msg.get("attachment_url"),
                 "status": msg["status"],
                 "timestamp": msg["created_at"].isoformat(),
             })

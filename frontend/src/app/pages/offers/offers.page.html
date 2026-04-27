@@ -1,0 +1,78 @@
+<ion-header class="offers-header ion-no-border">
+  <ion-toolbar class="offers-toolbar">
+    <div class="brand-lockup" slot="start">
+      <div class="brand-badge">
+        <ion-icon name="briefcase-outline"></ion-icon>
+      </div>
+      <span class="brand-name">Offers</span>
+    </div>
+
+    <ion-buttons slot="end">
+      <ion-button fill="clear" class="help-button" (click)="goToStore()">Store</ion-button>
+      <ion-button fill="clear" class="help-button" (click)="logout()">Log out</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="offers-page">
+  <section class="offers-shell">
+    <div class="hero-row">
+      <div>
+        <p class="eyebrow">Proposals and offers</p>
+        <h1>{{ role === 'freelancer' ? 'Manage incoming proposals' : 'Track proposals you sent' }}</h1>
+        <p class="hero-copy">Open a proposal to review its details, status, and available actions.</p>
+      </div>
+      <button type="button" class="hero-button" (click)="loadProposals()">Refresh</button>
+    </div>
+
+    <div class="action-row">
+      <button type="button" class="hero-button hero-button--secondary" (click)="createProposal()">New Proposal</button>
+    </div>
+
+    <ion-searchbar
+      [value]="searchQuery"
+      (ionInput)="onSearchChange($event.detail.value || '')"
+      placeholder="Search proposals"
+      class="search-bar">
+    </ion-searchbar>
+
+    <div class="filter-row">
+      <button type="button" class="chip" [class.chip--active]="activeFilter === 'all'" (click)="setFilter('all')">All</button>
+      <button type="button" class="chip" [class.chip--active]="activeFilter === 'pending'" (click)="setFilter('pending')">Pending</button>
+      <button type="button" class="chip" [class.chip--active]="activeFilter === 'accepted'" (click)="setFilter('accepted')">Accepted</button>
+      <button type="button" class="chip" [class.chip--active]="activeFilter === 'rejected'" (click)="setFilter('rejected')">Rejected</button>
+      <button type="button" class="chip" [class.chip--active]="activeFilter === 'withdrawn'" (click)="setFilter('withdrawn')">Withdrawn</button>
+    </div>
+
+    <div *ngIf="loading" class="state-card">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading proposals...</p>
+    </div>
+
+    <div *ngIf="!loading && error" class="state-card state-card--error">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <p>{{ error }}</p>
+      <ion-button expand="block" class="primary-button" (click)="loadProposals()">Try again</ion-button>
+    </div>
+
+    <div *ngIf="!loading && !error" class="proposal-grid">
+      <article *ngFor="let proposal of filteredProposals; trackBy: trackByProposal" class="proposal-card" (click)="openProposal(proposal)">
+        <div class="proposal-card__top">
+          <span class="proposal-status" [ngClass]="'proposal-status--' + proposal.status">{{ proposal.status }}</span>
+          <strong>${{ proposal.budget }}</strong>
+        </div>
+        <h2>{{ proposal.title }}</h2>
+        <p>{{ proposal.description || 'No description provided.' }}</p>
+        <div class="proposal-meta">
+          <span>{{ proposal.gig?.title || 'Direct proposal' }}</span>
+          <span>{{ proposal.created_at ? (proposal.created_at | date:'mediumDate') : 'Recently' }}</span>
+        </div>
+      </article>
+
+      <div *ngIf="!filteredProposals.length" class="state-card">
+        <ion-icon name="document-text-outline"></ion-icon>
+        <p>No proposals match this filter.</p>
+      </div>
+    </div>
+  </section>
+</ion-content>

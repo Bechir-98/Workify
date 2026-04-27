@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { ActionSheetController, ToastController } from '@ionic/angular';
 import { User } from '../../../models/user.model';
 import { AuthService } from '../../../services/api/auth/auth.service';
+import { ReviewsService, ReviewItem, ReviewSummary } from '../../../services/api/reviews/reviews.service';
 import { UsersService } from '../../../services/api/users/users.service';
 import { resolveAssetUrl } from '../../../utils/media-url.util';
 
@@ -25,10 +26,13 @@ export class FreelancerProfilePage implements OnInit {
   error: string | null = null;
   user: User | null = null;
   selectedProject: PortfolioItem | null = null;
+  reviewSummary: ReviewSummary | null = null;
+  recentReviews: ReviewItem[] = [];
   protected readonly resolveAssetUrl = resolveAssetUrl;
 
   constructor(
     private readonly usersService: UsersService,
+    private readonly reviewsService: ReviewsService,
     private readonly authService: AuthService,
     private readonly router: Router,
     private readonly location: Location,
@@ -47,6 +51,9 @@ export class FreelancerProfilePage implements OnInit {
     this.usersService.getCurrentUser().subscribe({
       next: (response) => {
         this.user = response.user;
+        if (response.user.id) {
+          this.loadReviews(response.user.id);
+        }
         this.loading = false;
         this.completeRefresh(event);
       },
@@ -55,6 +62,18 @@ export class FreelancerProfilePage implements OnInit {
         this.loading = false;
         this.error = 'Unable to load your freelancer profile right now.';
         this.completeRefresh(event);
+      },
+    });
+  }
+
+  private loadReviews(userId: string): void {
+    this.reviewsService.getReviewsForUser(userId).subscribe({
+      next: (response) => {
+        this.reviewSummary = response.summary;
+        this.recentReviews = (response.reviews || []).slice(0, 3);
+      },
+      error: (error) => {
+        console.error('Failed to load freelancer reviews:', error);
       },
     });
   }
@@ -226,6 +245,23 @@ export class FreelancerProfilePage implements OnInit {
       default:
         return 'verification-banner--pending';
     }
+  }
+
+  get reviewCountLabel(): string {
+    const count = this.reviewSummary?.count || 0;
+    return `${count} review${count === 1 ? '' : 's'}`;
+  }
+
+  get reviewAverageLabel(): string {
+    return (this.reviewSummary?.average_rating || 0).toFixed(1);
+  }
+
+  reviewAuthor(review: ReviewItem): string {
+    return [review.reviewer?.first_name, review.reviewer?.last_name].filter(Boolean).join(' ') || review.reviewer?.email || 'Client';
+  }
+
+  reviewDate(review: ReviewItem): string {
+    return review.created_at ? new Date(review.created_at).toLocaleDateString() : 'Recently';
   }
 
   async goBack(): Promise<void> {

@@ -21,13 +21,14 @@ class MessageModel:
     # ==================== MESSAGES ====================
     
     @staticmethod
-    def create_message(conversation_id, sender_id, text):
+    def create_message(conversation_id, sender_id, text, attachment_url=None):
         """Create a new message in a conversation."""
         message = {
             "_id": ObjectId(),
             "conversation_id": ObjectId(conversation_id),
             "sender_id": ObjectId(sender_id),
             "text": text,
+            "attachment_url": attachment_url,
             "status": "sent",  # sent | delivered | read
             "created_at": datetime.utcnow(),
             "updated_at": datetime.utcnow(),
@@ -90,6 +91,7 @@ class MessageModel:
             "type": conversation_type,
             "last_message": None,
             "last_message_timestamp": None,
+            "archived_by": [],
             "created_at": datetime.utcnow(),
             "updated_at": datetime.utcnow(),
         }
@@ -115,13 +117,19 @@ class MessageModel:
         return conv
 
     @staticmethod
-    def get_user_conversations(user_id, limit=50, skip=0):
-        """Get all conversations for a user."""
+    def get_user_conversations(user_id, limit=50, skip=0, include_archived=True, archived_only=False):
+        """Get conversations for a user with archive filtering."""
         user_id = ObjectId(user_id) if isinstance(user_id, str) else user_id
-        
+
+        query = {"participants": user_id}
+        if archived_only:
+            query["archived_by"] = user_id
+        elif not include_archived:
+            query["archived_by"] = {"$ne": user_id}
+
         conversations = list(
             MessageModel._conversations_collection()
-            .find({"participants": user_id})
+            .find(query)
             .sort("updated_at", -1)
             .skip(skip)
             .limit(limit)
@@ -170,3 +178,32 @@ class MessageModel:
         conv_id = ObjectId(conversation_id)
         MessageModel._messages_collection().delete_many({"conversation_id": conv_id})
         MessageModel._conversations_collection().delete_one({"_id": conv_id})
+
+    @staticmethod
+    def archive_conversation_for_user(conversation_id, user_id):
+        """Archive a conversation for one user."""
+        MessageModel._conversations_collection().update_one(
+            {"_id": ObjectId(conversation_id)},
+            {
+                "$addToSet": {"archived_by": ObjectId(user_id)},
+                "$set": {"updated_at": datetime.utcnow()},
+            }
+        )
+
+    @staticmethod
+    def unarchive_conversation_for_user(conversation_id, user_id):
+        """Remove a conversation from one user's archived list."""
+        MessageModel._conversations_collection().update_one(
+            {"_id": ObjectId(conversation_id)},
+            {
+                "$pull": {"archived_by": ObjectId(user_id)},
+                "$set": {"updated_at": datetime.utcnow()},
+            }
+        )
+
+    @staticmethod
+    def is_conversation_archived_for_user(conversation, user_id):
+        """Check whether a conversation is archived for a user."""
+        archived_by = conversation.get("archived_by", [])
+        user_object_id = ObjectId(user_id) if isinstance(user_id, str) else user_id
+        return any(str(pid) == str(user_object_id) for pid in archived_by)

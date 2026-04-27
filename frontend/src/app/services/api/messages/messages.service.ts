@@ -18,10 +18,10 @@ export class MessagesService {
   /**
    * Get all conversations for a user
    */
-  getConversations(userId: string): Observable<{ conversations: Conversation[] }> {
+  getConversations(userId: string, filter: 'all' | 'unread' | 'archived' = 'all'): Observable<{ conversations: Conversation[] }> {
     const headers = this.authService.getAuthHeaders();
     return this.http.get<{ conversations: Conversation[] }>(
-      `${this.url}/conversations/${userId}`,
+      `${this.url}/conversations/${userId}?filter=${encodeURIComponent(filter)}`,
       { headers }
     );
   }
@@ -45,6 +45,24 @@ export class MessagesService {
     const headers = this.authService.getAuthHeaders();
     return this.http.get(
       `${this.url}/start/${userId1}/${userId2}`,
+      { headers }
+    );
+  }
+
+  archiveConversation(conversationId: string, userId: string): Observable<any> {
+    const headers = this.authService.getAuthHeaders();
+    return this.http.post(
+      `${this.url}/conversations/${conversationId}/archive/${userId}`,
+      {},
+      { headers }
+    );
+  }
+
+  unarchiveConversation(conversationId: string, userId: string): Observable<any> {
+    const headers = this.authService.getAuthHeaders();
+    return this.http.post(
+      `${this.url}/conversations/${conversationId}/unarchive/${userId}`,
+      {},
       { headers }
     );
   }

@@ -205,4 +205,8 @@ export class InboxPage implements OnInit, OnDestroy {
     });
     await toast.present();
   }
+
+  onHelp(): void {
+    window.open('mailto:help@workify.local?subject=' + encodeURIComponent('Workify support'), '_self');
+  }
 }

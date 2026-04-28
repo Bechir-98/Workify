@@ -1,0 +1,90 @@
+<ion-header class="review-header ion-no-border">
+  <ion-toolbar class="review-toolbar">
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()">
+        <ion-icon slot="start" name="chevron-back-outline"></ion-icon>
+        Back
+      </ion-button>
+    </ion-buttons>
+
+    <ion-title>Reports</ion-title>
+
+    <ion-buttons slot="end">
+      <ion-button fill="clear" class="icon-button" aria-label="Log out" (click)="logout()">
+        <ion-icon name="log-out-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="reports-page">
+  <section class="review-shell">
+    <div class="title-row">
+      <div>
+        <h1>Open reports</h1>
+        <p>{{ reports.length }} awaiting review</p>
+      </div>
+
+      <button type="button" class="filter-button" aria-label="Refresh reports" (click)="loadReports()">
+        <ion-icon name="refresh-outline"></ion-icon>
+      </button>
+    </div>
+
+    <div *ngIf="loading" class="empty-card">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading reports...</p>
+    </div>
+
+    <div *ngIf="!loading && error" class="empty-card">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <p>{{ error }}</p>
+      <ion-button expand="block" class="approve-button" (click)="loadReports()">Retry</ion-button>
+    </div>
+
+    <div class="products-stack" *ngIf="!loading && !error">
+      <article class="product-card" *ngFor="let report of reports; trackBy: trackByReport">
+        <div class="product-card__media">
+          <ion-icon name="flag-outline"></ion-icon>
+          <span class="product-badge">{{ report.target_type }}</span>
+        </div>
+
+        <div class="product-card__body">
+          <div class="product-card__head">
+            <h2>{{ report.reason }}</h2>
+            <strong>{{ formatWhen(report) }}</strong>
+          </div>
+
+          <p class="gig-description" *ngIf="report.details; else noDetails">{{ report.details }}</p>
+          <ng-template #noDetails>
+            <p class="gig-description">No extra details provided.</p>
+          </ng-template>
+
+          <div class="meta-grid">
+            <div class="meta-tile">
+              <span>Target</span>
+              <strong>{{ report.target_id }}</strong>
+            </div>
+            <div class="meta-tile">
+              <span>Status</span>
+              <strong>{{ report.status }}</strong>
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <ion-button expand="block" class="approve-button" (click)="resolve(report)" [disabled]="processingId === report.id">
+              <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+              <ion-spinner *ngIf="processingId === report.id" name="crescent" slot="start"></ion-spinner>
+              Resolve
+            </ion-button>
+          </div>
+        </div>
+      </article>
+
+      <div *ngIf="!reports.length" class="empty-card">
+        <ion-icon name="checkmark-done-outline"></ion-icon>
+        <p>No open reports.</p>
+      </div>
+    </div>
+  </section>
+</ion-content>
+

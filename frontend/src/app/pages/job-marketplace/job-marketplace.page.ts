@@ -34,6 +34,12 @@ export class JobMarketplacePage implements OnInit {
   selectedGig: Gig | null = null;
   contactBusy = false;
 
+  // Filter modal state (server-side filters)
+  isFilterModalOpen = false;
+  minPrice?: number;
+  maxPrice?: number;
+  locationFilter = '';
+
   constructor(
     private gigService: GigService,
     private authService: AuthService,
@@ -91,8 +97,24 @@ export class JobMarketplacePage implements OnInit {
   }
 
   openFilters() {
-    // TODO: Implement filter modal
-    console.log('Open filters modal');
+    this.isFilterModalOpen = true;
+  }
+
+  closeFilters(): void {
+    this.isFilterModalOpen = false;
+  }
+
+  applyFilters(): void {
+    this.closeFilters();
+    this.loadInitialGigs();
+  }
+
+  clearFilters(): void {
+    this.minPrice = undefined;
+    this.maxPrice = undefined;
+    this.locationFilter = '';
+    this.closeFilters();
+    this.loadInitialGigs();
   }
 
   viewGigDetails(gig: Gig) {
@@ -237,9 +259,9 @@ export class JobMarketplacePage implements OnInit {
     this.gigService.getGigs(
       this.searchQuery,
       this.selectedCategory,
-      undefined,
-      undefined,
-      undefined,
+      this.minPrice,
+      this.maxPrice,
+      this.locationFilter || undefined,
       page,
       this.pageSize
     ).subscribe({

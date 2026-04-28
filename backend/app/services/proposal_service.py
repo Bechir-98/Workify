@@ -3,6 +3,7 @@ from bson import ObjectId
 from app.models.gig_model import GigModel
 from app.models.proposal_model import ProposalModel
 from app.models.user_model import UserModel
+from app.services.hire_service import HireService
 
 
 def _serialize_user(user):
@@ -124,4 +125,12 @@ class ProposalService:
 
         ProposalModel.update_status(proposal_id, status)
         updated = ProposalModel.find_by_id(proposal_id)
+
+        if updated and status == "accepted":
+            # When a proposal is accepted, create (or reuse) a structured hire contract.
+            try:
+                HireService.create_from_proposal(updated)
+            except Exception:
+                # avoid failing the proposal status update if hire creation fails
+                pass
         return {"message": "Proposal updated", "proposal": _serialize_proposal(updated)}, 200

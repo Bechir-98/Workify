@@ -123,6 +123,14 @@ export class StorefrontPage implements OnInit {
     void this.router.navigateByUrl('/purchases');
   }
 
+  goToSubmitProduct(): void {
+    void this.router.navigateByUrl('/submit-product');
+  }
+
+  goToMyProducts(): void {
+    void this.router.navigateByUrl('/my-products');
+  }
+
   goHome(): void {
     void this.router.navigateByUrl('/home');
   }

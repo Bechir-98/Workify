@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { EarningsData, FreelancerGig, HomeGig, Proposal } from '../../models/home.model';
 import { HomeService } from '../../services/api/home/home.service';
 import { AuthService } from '../../services/api/auth/auth.service';
+import { ToastController } from '@ionic/angular';
 
 
 @Component({
@@ -40,6 +41,7 @@ export class HomePage implements OnInit {
     private router: Router,
     private homeService: HomeService,
     private authService: AuthService,
+    private toastController: ToastController,
   ) {}
 
   ngOnInit() {
@@ -121,7 +123,7 @@ export class HomePage implements OnInit {
 
   // Freelancer methods
   onWithdraw() {
-    this.router.navigate(['/earnings-history']);
+    this.router.navigate(['/withdrawals']);
   }
 
   onViewEarningsHistory() {
@@ -150,5 +152,18 @@ export class HomePage implements OnInit {
 
   onProposalClick(proposal: Proposal) {
     this.router.navigate(['/proposal', proposal.id]);
+  }
+
+  async onHelp(): Promise<void> {
+    await this.presentToast('Support: help@workify.local');
+  }
+
+  private async presentToast(message: string): Promise<void> {
+    const toast = await this.toastController.create({
+      message,
+      duration: 2400,
+      position: 'top',
+    });
+    await toast.present();
   }
 }

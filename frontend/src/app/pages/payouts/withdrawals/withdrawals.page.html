@@ -1,0 +1,57 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Withdrawals</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="logout()">Log out</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div style="max-width:800px;margin:0 auto;padding:16px;">
+    <div *ngIf="loading" style="text-align:center;padding:24px;">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <div *ngIf="!loading && error">
+      <ion-text color="danger">{{ error }}</ion-text>
+      <ion-button expand="block" fill="outline" (click)="refresh()">Retry</ion-button>
+    </div>
+
+    <ng-container *ngIf="!loading && !error">
+      <ion-card>
+        <ion-card-content>
+          <h2>Available balance</h2>
+          <h1>${{ balance }}</h1>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Request withdrawal</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-item lines="full">
+            <ion-label position="stacked">Amount</ion-label>
+            <ion-input type="number" inputmode="decimal" [(ngModel)]="amount"></ion-input>
+          </ion-item>
+          <ion-button expand="block" style="margin-top:12px;" [disabled]="requesting" (click)="request()">
+            <ion-spinner *ngIf="requesting" name="crescent" slot="start"></ion-spinner>
+            Request
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-list>
+        <ion-item *ngFor="let w of withdrawals">
+          <ion-label>
+            <h3>${{ w.amount }}</h3>
+            <p>Status: {{ w.status }} | {{ w.created_at }}</p>
+            <p *ngIf="w.notes">Notes: {{ w.notes }}</p>
+          </ion-label>
+        </ion-item>
+      </ion-list>
+    </ng-container>
+  </div>
+</ion-content>
+

@@ -10,16 +10,26 @@ import { AuthService } from '../../services/api/auth/auth.service';
 })
 export class BottomNavComponent {
 
-  readonly navItems = [
-    { label: 'Home',    icon: 'grid-outline',       route: '/home'     },
-    { label: 'Users',   icon: 'people-outline',      route: '/users'    },
-    { label: 'Inbox',   icon: 'chatbox-outline',     route: '/inbox'    },
+  private readonly baseNavItems = [
+    { label: 'Home', icon: 'grid-outline', route: '/home' },
+    { label: 'Inbox', icon: 'chatbox-outline', route: '/inbox' },
+  ];
+
+  private readonly adminNavItems = [
+    { label: 'Users', icon: 'people-outline', route: '/users' },
   ];
 
   constructor(
     private readonly router: Router,
     private readonly authService: AuthService,
   ) {}
+
+  get navItems() {
+    const role = this.authService.getStoredUserRole();
+    return role === 'admin'
+      ? [...this.baseNavItems, ...this.adminNavItems]
+      : this.baseNavItems;
+  }
 
   get profileRoute(): string {
     return this.authService.getProfileRoute();

@@ -3,12 +3,13 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Conversation, Message } from '../../../models/message.model';
 import { AuthService } from '../auth/auth.service';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class MessagesService {
-  private url = 'http://127.0.0.1:5000/api/messages';
+  private url = `${environment.apiUrl}/messages`;
 
   constructor(
     private http: HttpClient,

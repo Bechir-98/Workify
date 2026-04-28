@@ -21,6 +21,16 @@
       class="market-search"
     ></ion-searchbar>
 
+    <div style="display:flex; gap:8px; align-items:center; margin-top:10px;">
+      <ion-button size="small" fill="outline" type="button" (click)="openFilters()">
+        <ion-icon slot="start" name="options-outline"></ion-icon>
+        Filters
+      </ion-button>
+      <ion-badge color="light" *ngIf="minPrice || maxPrice || locationFilter">
+        Active
+      </ion-badge>
+    </div>
+
     <div class="categories">
       <ion-chip
         *ngFor="let c of categories"
@@ -209,6 +219,49 @@
             </div>
           </div>
         </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <ion-modal
+    [isOpen]="isFilterModalOpen"
+    (didDismiss)="closeFilters()"
+    class="gig-detail-modal"
+  >
+    <ng-template>
+      <ion-header [translucent]="true">
+        <ion-toolbar>
+          <ion-buttons slot="start">
+            <ion-button type="button" (click)="closeFilters()">
+              <ion-icon name="close" size="large"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+          <ion-title>Filters</ion-title>
+          <ion-buttons slot="end">
+            <ion-button fill="clear" type="button" (click)="clearFilters()">Clear</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content [fullscreen]="true" style="padding: 12px;">
+        <ion-item lines="full">
+          <ion-label position="stacked">Min price</ion-label>
+          <ion-input type="number" inputmode="decimal" [(ngModel)]="minPrice"></ion-input>
+        </ion-item>
+
+        <ion-item lines="full">
+          <ion-label position="stacked">Max price</ion-label>
+          <ion-input type="number" inputmode="decimal" [(ngModel)]="maxPrice"></ion-input>
+        </ion-item>
+
+        <ion-item lines="none">
+          <ion-label position="stacked">Location</ion-label>
+          <ion-input [(ngModel)]="locationFilter" placeholder="Remote, Tunis, ..."></ion-input>
+        </ion-item>
+
+        <ion-button expand="block" style="margin-top: 14px;" (click)="applyFilters()">
+          Apply
+        </ion-button>
       </ion-content>
     </ng-template>
   </ion-modal>

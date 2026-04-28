@@ -84,3 +84,12 @@ class ProductModel:
                 }
             },
         )
+
+    @staticmethod
+    def update_product(product_id, updates: dict):
+        updates = dict(updates or {})
+        updates["updated_at"] = datetime.utcnow()
+        ProductModel._collection().update_one(
+            {"_id": ObjectId(product_id)},
+            {"$set": updates},
+        )

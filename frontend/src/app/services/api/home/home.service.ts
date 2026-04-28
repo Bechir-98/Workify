@@ -5,12 +5,13 @@ import { HomeResponse } from '../../../models/home.model';
 import { User } from '../../../models/user.model';
 import { AuthService } from '../auth/auth.service';
 import { UsersService } from '../users/users.service';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class HomeService {
-  private url = 'http://127.0.0.1:5000/api/home';
+  private url = `${environment.apiUrl}/home`;
 
   constructor(
     private http: HttpClient,

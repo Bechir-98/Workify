@@ -1,0 +1,129 @@
+<ion-header class="users-header ion-no-border">
+  <ion-toolbar class="users-toolbar">
+    <ion-title>Directory</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="users-page" [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="loadUsers($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <section class="users-shell">
+    <div class="controls-card">
+      <ion-searchbar
+        [(ngModel)]="searchQuery"
+        placeholder="Search by name, skill, title, or email"
+        animated="true">
+      </ion-searchbar>
+
+      <div class="filter-row">
+        <button
+          type="button"
+          class="filter-chip"
+          [class.filter-chip--active]="roleFilter === 'all'"
+          (click)="roleFilter = 'all'">
+          All
+        </button>
+        <button
+          type="button"
+          class="filter-chip"
+          [class.filter-chip--active]="roleFilter === 'freelancer'"
+          (click)="roleFilter = 'freelancer'">
+          Freelancers
+        </button>
+        <button
+          type="button"
+          class="filter-chip"
+          [class.filter-chip--active]="roleFilter === 'client'"
+          (click)="roleFilter = 'client'">
+          Clients
+        </button>
+      </div>
+    </div>
+
+    <div class="state-card" *ngIf="loading">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading profiles...</p>
+    </div>
+
+    <div class="state-card state-card--error" *ngIf="!loading && error">
+      <p>{{ error }}</p>
+      <ion-button fill="outline" (click)="loadUsers()">Try again</ion-button>
+    </div>
+
+    <div class="results-head" *ngIf="!loading && !error">
+      <p>{{ filteredUsers.length }} profiles</p>
+    </div>
+
+    <div class="users-grid" *ngIf="!loading && !error && filteredUsers.length">
+      <article class="profile-card" *ngFor="let user of filteredUsers; trackBy: trackByUser">
+        <div class="card-top">
+          <div class="avatar-ring">
+            <img
+              *ngIf="user.profile?.avatar; else fallbackAvatar"
+              [src]="resolveAssetUrl(user.profile?.avatar)"
+              [alt]="getDisplayName(user)" />
+            <ng-template #fallbackAvatar>
+              <span>{{ getInitials(user) }}</span>
+            </ng-template>
+          </div>
+
+          <div class="identity">
+            <span class="role-pill">{{ formatRole(user.role) }}</span>
+            <h2>{{ getDisplayName(user) }}</h2>
+            <p>{{ getHeadline(user) }}</p>
+          </div>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-item">
+            <span>Location</span>
+            <strong>{{ getLocation(user) }}</strong>
+          </div>
+          <div class="meta-item">
+            <span>Pricing</span>
+            <strong>{{ getBudgetLabel(user) }}</strong>
+          </div>
+        </div>
+
+        <p class="bio">
+          {{ user.profile?.bio || 'No bio added yet.' }}
+        </p>
+
+        <div class="skills-wrap" *ngIf="(user.profile?.skills || []).length; else emptySkills">
+          <span class="skill-chip" *ngFor="let skill of (user.profile?.skills || []).slice(0, 6)">
+            {{ skill }}
+          </span>
+        </div>
+
+        <ng-template #emptySkills>
+          <p class="empty-copy">No skills listed yet.</p>
+        </ng-template>
+
+        <div class="actions-row">
+          <ion-button
+            expand="block"
+            class="chat-button"
+            [disabled]="!canChatWith(user) || chattingWithUserId === user.id"
+            (click)="startChat(user)">
+            <ion-icon slot="start" name="chatbubble-ellipses-outline"></ion-icon>
+            {{ chattingWithUserId === user.id ? 'Opening...' : (canChatWith(user) ? 'Chat' : 'This is you') }}
+          </ion-button>
+        </div>
+
+        <div class="card-foot">
+          <span>{{ user.email }}</span>
+          <span class="status-dot" [class.status-dot--active]="user.status === 'active'">
+            {{ user.status || 'pending' }}
+          </span>
+        </div>
+      </article>
+    </div>
+
+    <div class="state-card" *ngIf="!loading && !error && !filteredUsers.length">
+      <p>No profiles match your current search.</p>
+    </div>
+  </section>
+</ion-content>
+

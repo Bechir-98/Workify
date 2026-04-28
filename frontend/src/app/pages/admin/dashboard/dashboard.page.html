@@ -15,8 +15,11 @@
         <button type="button" class="icon-button icon-button--danger" aria-label="Log out" (click)="logout()">
           <ion-icon name="log-out-outline"></ion-icon>
         </button>
-        <button type="button" class="icon-button" aria-label="Notifications">
-          <ion-icon name="notifications-outline"></ion-icon>
+        <button type="button" class="icon-button" aria-label="Reports" (click)="goToReports()">
+          <ion-icon name="flag-outline"></ion-icon>
+        </button>
+        <button type="button" class="icon-button" aria-label="Users" (click)="goToUsers()">
+          <ion-icon name="people-outline"></ion-icon>
         </button>
       </div>
     </header>
@@ -113,10 +116,10 @@
             <span class="pulse-dot"></span>
             <strong>Recent Reports</strong>
           </div>
-          <button type="button">View All</button>
+          <button type="button" (click)="goToReports()">View All</button>
         </div>
 
-        <div class="report-item">
+        <div class="report-item" *ngIf="recentReport; else emptyReports">
           <div class="report-item__icon">
             <ion-icon name="flag-outline"></ion-icon>
           </div>
@@ -128,6 +131,21 @@
             <p>{{ recentReport.summary }}</p>
           </div>
         </div>
+
+        <ng-template #emptyReports>
+          <div class="report-item">
+            <div class="report-item__icon">
+              <ion-icon name="checkmark-done-outline"></ion-icon>
+            </div>
+            <div class="report-item__copy">
+              <div class="report-item__meta">
+                <h3>No open reports</h3>
+                <span>All clear</span>
+              </div>
+              <p>When users report a gig, it will show up here.</p>
+            </div>
+          </div>
+        </ng-template>
       </article>
     </section>
   </section>
@@ -142,7 +160,7 @@
     <ion-icon name="shield-checkmark-outline"></ion-icon>
     <span>Queues</span>
   </button>
-  <button type="button" class="admin-footer__item">
+  <button type="button" class="admin-footer__item" (click)="goToReports()">
     <ion-icon name="alert-circle-outline"></ion-icon>
     <span>Reports</span>
   </button>

@@ -31,6 +31,19 @@ def get_current_user():
 @users_bp.route('', methods=['GET'])
 @jwt_required()
 def list_users():
+    user_id = get_jwt_identity()
+    current_user = UserModel.find_by_id(user_id)
+    if not current_user or current_user.get("role") != "admin":
+        return jsonify({"error": "Admin access required"}), 403
+
+    users = UserModel.find_all()
+    return jsonify({'users': [serialize_user(user) for user in users]}), 200
+
+
+@users_bp.route('/directory', methods=['GET'])
+@jwt_required()
+def directory_users():
+    """Authenticated directory of active users (non-admin safe)."""
     users = UserModel.find_all()
     return jsonify({'users': [serialize_user(user) for user in users]}), 200
 

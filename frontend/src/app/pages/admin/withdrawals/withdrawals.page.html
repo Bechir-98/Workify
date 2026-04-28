@@ -1,0 +1,43 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()">
+        <ion-icon slot="start" name="chevron-back-outline"></ion-icon>
+        Back
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Withdrawals</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="logout()">Log out</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div style="max-width:900px;margin:0 auto;padding:16px;">
+    <div *ngIf="loading" style="text-align:center;padding:24px;">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+    <div *ngIf="!loading && error">
+      <ion-text color="danger">{{ error }}</ion-text>
+      <ion-button expand="block" fill="outline" (click)="load()">Retry</ion-button>
+    </div>
+
+    <ion-list *ngIf="!loading && !error">
+      <ion-item *ngFor="let w of withdrawals; trackBy: trackById">
+        <ion-label>
+          <h2>${{ w.amount }}</h2>
+          <p>User: {{ w.user?.email || 'Unknown' }}</p>
+          <p>{{ w.created_at }}</p>
+        </ion-label>
+        <ion-button slot="end" size="small" [disabled]="processingId === w.id" (click)="approve(w)">Approve</ion-button>
+        <ion-button slot="end" size="small" color="danger" fill="outline" [disabled]="processingId === w.id" (click)="reject(w)">Reject</ion-button>
+      </ion-item>
+    </ion-list>
+
+    <div *ngIf="!loading && !error && !withdrawals.length" style="padding:24px;text-align:center;">
+      <ion-text color="medium">No pending withdrawals.</ion-text>
+    </div>
+  </div>
+</ion-content>
+

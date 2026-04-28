@@ -40,3 +40,23 @@ def login():
 
     result, status = AuthService.login(email, password)
     return jsonify(result), status
+
+
+@auth_bp.route('/password-reset/request', methods=['POST'])
+def request_password_reset():
+    data = request.get_json() or {}
+    email = data.get("email")
+    if not email:
+        return jsonify({"error": "Email is required"}), 400
+
+    result, status = AuthService.request_password_reset(email)
+    return jsonify(result), status
+
+
+@auth_bp.route('/password-reset/confirm', methods=['POST'])
+def confirm_password_reset():
+    data = request.get_json() or {}
+    token = data.get("token")
+    new_password = data.get("new_password")
+    result, status = AuthService.confirm_password_reset(token, new_password)
+    return jsonify(result), status

@@ -149,7 +149,8 @@ export class ClientReviewsPage implements OnInit {
   }
 
   submitFeedback(): void {
-    void this.presentToast('Feedback submission flow is not wired yet.');
+    const subject = encodeURIComponent('Workify reviews feedback');
+    window.open(`mailto:help@workify.local?subject=${subject}`, '_self');
   }
 
   logout(): void {

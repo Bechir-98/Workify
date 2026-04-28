@@ -1,0 +1,42 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()">
+        <ion-icon slot="start" name="chevron-back-outline"></ion-icon>
+        Back
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Users</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="logout()">Log out</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div style="max-width:900px;margin:0 auto;padding:16px;">
+    <ion-item lines="full">
+      <ion-label position="stacked">Search</ion-label>
+      <ion-input [(ngModel)]="q" placeholder="email, first name, last name"></ion-input>
+    </ion-item>
+    <ion-button expand="block" style="margin-top:10px;" (click)="load()">Search</ion-button>
+
+    <div *ngIf="loading" style="text-align:center;padding:24px;">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+    <div *ngIf="!loading && error">
+      <ion-text color="danger">{{ error }}</ion-text>
+    </div>
+
+    <ion-list *ngIf="!loading && !error">
+      <ion-item *ngFor="let u of users; trackBy: trackById">
+        <ion-label>
+          <h2>{{ u.email }}</h2>
+          <p>{{ u.role }} | {{ u.status }}</p>
+        </ion-label>
+        <ion-button slot="end" size="small" [disabled]="processingId === u.id" (click)="edit(u)">Edit</ion-button>
+      </ion-item>
+    </ion-list>
+  </div>
+</ion-content>
+

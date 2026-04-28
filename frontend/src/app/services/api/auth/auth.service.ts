@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { User } from '../../../models/user.model';
+import { environment } from '../../../../environments/environment';
 
 export type AccountRole = 'freelancer' | 'client' | 'admin';
 
@@ -9,7 +10,7 @@ export type AccountRole = 'freelancer' | 'client' | 'admin';
   providedIn: 'root',
 })
 export class AuthService {
-  private url = 'http://127.0.0.1:5000/api/auth';
+  private url = `${environment.apiUrl}/auth`;
 
   constructor(private http: HttpClient) {}
 

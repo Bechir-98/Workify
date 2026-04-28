@@ -13,7 +13,8 @@ export class AppComponent {
   constructor(private router: Router) {
     router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
-        const hiddenRoutes = ['/login', '/register', '/profile-setup'];
+        // Admin screens use their own footer/navigation.
+        const hiddenRoutes = ['/login', '/register', '/profile-setup', '/admin'];
         this.showBottomNav = !hiddenRoutes.some((r) => event.urlAfterRedirects.startsWith(r));
       }
     });

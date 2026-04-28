@@ -28,6 +28,12 @@ export class UsersService {
     });
   }
 
+  getDirectoryUsers(): Observable<{ users: User[] }> {
+    return this.http.get<{ users: User[] }>(`${this.url}/directory`, {
+      headers: this.authService.getAuthHeaders(),
+    });
+  }
+
   updateProfile(payload: Partial<User> & { profile?: any; [key: string]: any }): Observable<any> {
     return this.http.put(`${this.url}/profile`, payload, {
       headers: this.authService.getAuthHeaders(),

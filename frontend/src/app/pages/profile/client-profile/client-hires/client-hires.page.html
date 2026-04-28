@@ -7,7 +7,7 @@
           <h1>My Hires</h1>
         </div>
         <div class="header-actions">
-          <button type="button" class="filter-button" aria-label="Filter hires">
+          <button type="button" class="filter-button" aria-label="Refresh hires" (click)="loadHires()">
             <ion-icon name="options-outline"></ion-icon>
           </button>
           <button type="button" class="icon-button icon-button--logout" aria-label="Log out" (click)="logout()">
@@ -31,45 +31,48 @@
       <div class="pill">Filter: All</div>
     </section>
 
+    <section class="hire-list" *ngIf="loading">
+      <div class="hire-card">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+    </section>
+
+    <section class="hire-list" *ngIf="!loading && error">
+      <div class="hire-card">
+        <p>{{ error }}</p>
+        <ion-button fill="outline" (click)="loadHires()">Retry</ion-button>
+      </div>
+    </section>
+
     <section class="hire-list">
       <article *ngFor="let hire of visibleHires; trackBy: trackByHire" class="hire-card" [class.hire-card--past]="activeTab === 'past'">
         <div class="hire-head">
           <div class="freelancer-block">
             <div class="avatar-wrap">
-              <img [src]="hire.avatar" [alt]="hire.freelancer">
-              <div class="status-badge" [class]="'status-badge status-badge--' + hire.statusTone">
-                <ion-icon [name]="hire.statusIcon"></ion-icon>
+              <img [src]="'https://api.dicebear.com/7.x/initials/svg?seed=' + (hire.freelancer?.email || 'Freelancer')" [alt]="hire.freelancer?.email || 'Freelancer'">
+              <div class="status-badge status-badge--green">
+                <ion-icon [name]="activeTab === 'active' ? 'checkmark-outline' : 'checkmark-done-outline'"></ion-icon>
               </div>
             </div>
 
             <div class="freelancer-copy">
               <div class="freelancer-topline">
-                <h2>{{ hire.freelancer }}</h2>
-                <span class="status-pill" [class]="'status-pill status-pill--' + hire.statusTone">{{ hire.status }}</span>
+                <h2>{{ hire.freelancer?.email || 'Freelancer' }}</h2>
+                <span class="status-pill status-pill--green">{{ hire.status }}</span>
               </div>
-              <p>{{ hire.project }}</p>
+              <p>{{ hire.title }}</p>
             </div>
           </div>
         </div>
 
         <div class="meta-row">
           <div>
-            <span>Rate</span>
-            <strong>{{ hire.rate }}</strong>
+            <span>Budget</span>
+            <strong>${{ hire.budget }}</strong>
           </div>
           <div class="meta-right">
-            <span>Spent</span>
-            <strong>{{ hire.spent }}</strong>
-          </div>
-        </div>
-
-        <div class="progress-block">
-          <div class="progress-copy">
-            <span>{{ hire.milestone }}</span>
-            <strong>{{ hire.progress }}%</strong>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" [style.width.%]="hire.progress" [class.progress-fill--amber]="hire.statusTone === 'amber'"></div>
+            <span>Gig</span>
+            <strong>{{ hire.gig?.title || 'Custom' }}</strong>
           </div>
         </div>
 

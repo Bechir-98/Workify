@@ -10,7 +10,7 @@ export interface AdminGigItem {
   description: string;
   category: string;
   price: number;
-  status: 'active' | 'deleted';
+  status: 'pending' | 'active' | 'deleted';
   views: number;
   orders: number;
   created_at?: string | null;
@@ -24,6 +24,7 @@ export interface AdminGigItem {
 
 export interface AdminGigSummary {
   total: number;
+  pending: number;
   active: number;
   deleted: number;
 }
@@ -39,7 +40,7 @@ export class AdminGigsService {
     private readonly authService: AuthService,
   ) {}
 
-  getGigs(status?: 'active' | 'deleted'): Observable<{ gigs: AdminGigItem[]; summary: AdminGigSummary }> {
+  getGigs(status?: 'pending' | 'active' | 'deleted'): Observable<{ gigs: AdminGigItem[]; summary: AdminGigSummary }> {
     const params = status ? `?status=${encodeURIComponent(status)}` : '';
     return this.http.get<{ gigs: AdminGigItem[]; summary: AdminGigSummary }>(`${this.url}${params}`, {
       headers: this.authService.getAuthHeaders(),

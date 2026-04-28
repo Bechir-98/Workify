@@ -16,6 +16,16 @@ const routes: Routes = [
     canActivate: [NoAuthGuard],
     loadChildren: () => import('./pages/auth/register/register.module').then( m => m.RegisterPageModule)
   },
+  {
+    path: 'password-reset',
+    canActivate: [NoAuthGuard],
+    loadChildren: () => import('./pages/auth/password-reset/password-reset.module').then(m => m.PasswordResetPageModule)
+  },
+  {
+    path: 'password-reset/confirm',
+    canActivate: [NoAuthGuard],
+    loadChildren: () => import('./pages/auth/password-reset-confirm/password-reset-confirm.module').then(m => m.PasswordResetConfirmPageModule)
+  },
 
   {
     path: 'profile-setup',
@@ -72,6 +82,37 @@ const routes: Routes = [
       import('./pages/store/purchases/purchases.module').then(m => m.PurchasesPageModule)
   },
   {
+    path: 'submit-product',
+    canActivate: [AuthGuard],
+    loadChildren: () =>
+      import('./pages/store/submit-product/submit-product.module').then(m => m.SubmitProductPageModule)
+  },
+  {
+    path: 'my-products',
+    canActivate: [AuthGuard],
+    loadChildren: () =>
+      import('./pages/store/my-products/my-products.module').then(m => m.MyProductsPageModule)
+  },
+  {
+    path: 'hires',
+    canActivate: [AuthGuard],
+    loadChildren: () =>
+      import('./pages/hires/hires.module').then(m => m.HiresPageModule)
+  },
+  {
+    path: 'hire/:id',
+    canActivate: [AuthGuard],
+    loadChildren: () =>
+      import('./pages/hires/hire-detail/hire-detail.module').then(m => m.HireDetailPageModule)
+  },
+  {
+    path: 'withdrawals',
+    canActivate: [AuthGuard],
+    data: { roles: ['freelancer'] },
+    loadChildren: () =>
+      import('./pages/payouts/withdrawals/withdrawals.module').then(m => m.WithdrawalsPageModule)
+  },
+  {
     path: 'view-offers',
     canActivate: [AuthGuard],
     loadChildren: () =>
@@ -103,8 +144,9 @@ const routes: Routes = [
       },
   {
     path: 'home',
-    redirectTo: 'job-marketplace',
-    pathMatch: 'full'
+    canActivate: [AuthGuard],
+    loadChildren: () =>
+      import('./pages/home/home.module').then(m => m.HomePageModule)
   },
   {
     path: 'profile',
@@ -137,8 +179,15 @@ const routes: Routes = [
   {
     path: 'users',
     canActivate: [AuthGuard],
+    data: { roles: ['admin'] },
     loadChildren: () =>
       import('./pages/users/users.module').then(m => m.UsersPageModule)
+  },
+  {
+    path: 'directory',
+    canActivate: [AuthGuard],
+    loadChildren: () =>
+      import('./pages/directory/directory.module').then(m => m.DirectoryPageModule)
   },
   {
     path: 'admin',
@@ -167,6 +216,27 @@ const routes: Routes = [
     data: { roles: ['admin'] },
     loadChildren: () =>
       import('./pages/admin/freelancer-verifications/freelancer-verifications.module').then(m => m.FreelancerVerificationsPageModule)
+  },
+  {
+    path: 'admin/reports',
+    canActivate: [AuthGuard],
+    data: { roles: ['admin'] },
+    loadChildren: () =>
+      import('./pages/admin/reports/reports.module').then(m => m.AdminReportsPageModule)
+  },
+  {
+    path: 'admin/withdrawals',
+    canActivate: [AuthGuard],
+    data: { roles: ['admin'] },
+    loadChildren: () =>
+      import('./pages/admin/withdrawals/withdrawals.module').then(m => m.AdminWithdrawalsPageModule)
+  },
+  {
+    path: 'admin/users-manage',
+    canActivate: [AuthGuard],
+    data: { roles: ['admin'] },
+    loadChildren: () =>
+      import('./pages/admin/users-manage/users-manage.module').then(m => m.AdminUsersManagePageModule)
   },
   {
     path: '',

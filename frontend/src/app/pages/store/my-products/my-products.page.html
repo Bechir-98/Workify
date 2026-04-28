@@ -1,0 +1,76 @@
+<ion-header class="purchases-header ion-no-border">
+  <ion-toolbar class="purchases-toolbar">
+    <div class="brand-lockup" slot="start">
+      <div class="brand-badge">
+        <ion-icon name="cube-outline"></ion-icon>
+      </div>
+      <span class="brand-name">My Products</span>
+    </div>
+
+    <ion-buttons slot="end">
+      <ion-button fill="clear" class="help-button" (click)="goToStore()">Store</ion-button>
+      <ion-button fill="clear" class="help-button" (click)="logout()">Log out</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="purchases-page">
+  <section class="purchases-shell">
+    <div class="hero-row">
+      <div>
+        <p class="eyebrow">Seller</p>
+        <h1>Your submissions</h1>
+        <p class="hero-copy">Track approvals, read rejection notes, and resubmit improved products.</p>
+      </div>
+      <button type="button" class="hero-button" (click)="loadProducts()">Refresh</button>
+    </div>
+
+    <div class="action-row">
+      <button type="button" class="hero-button hero-button--secondary" (click)="submitProduct()">Submit Product</button>
+    </div>
+
+    <div *ngIf="loading" class="state-card">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading your products...</p>
+    </div>
+
+    <div *ngIf="!loading && error" class="state-card state-card--error">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <p>{{ error }}</p>
+      <ion-button expand="block" class="primary-button" (click)="loadProducts()">Try again</ion-button>
+    </div>
+
+    <div *ngIf="!loading && !error" class="purchase-list">
+      <article *ngFor="let product of products; trackBy: trackByProduct" class="purchase-card">
+        <div class="purchase-card__top">
+          <span class="purchase-status">{{ product.status }}</span>
+          <strong>${{ product.price }}</strong>
+        </div>
+        <h2>{{ product.title }}</h2>
+        <p class="purchase-copy">{{ product.description || 'No description.' }}</p>
+        <p class="purchase-copy" *ngIf="product.review_notes">Notes: {{ product.review_notes }}</p>
+        <div class="purchase-actions">
+          <ion-button expand="block" fill="outline" class="secondary-button" [disabled]="!product.preview_url" (click)="openPreview(product)">
+            Preview
+          </ion-button>
+          <ion-button expand="block" fill="outline" class="secondary-button" [disabled]="!product.file_url" (click)="openFile(product)">
+            File
+          </ion-button>
+          <ion-button
+            expand="block"
+            class="primary-button"
+            *ngIf="product.status === 'rejected' || product.status === 'pending'"
+            (click)="editProduct(product)">
+            Edit / Resubmit
+          </ion-button>
+        </div>
+      </article>
+
+      <div *ngIf="!products.length" class="state-card">
+        <ion-icon name="cube-outline"></ion-icon>
+        <p>You have no submissions yet.</p>
+        <ion-button expand="block" class="primary-button" (click)="submitProduct()">Submit your first product</ion-button>
+      </div>
+    </div>
+  </section>
+</ion-content>

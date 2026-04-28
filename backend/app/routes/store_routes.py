@@ -67,19 +67,27 @@ def get_dashboard():
 
     active_gigs = []
     if user and user.get("role") == "freelancer":
+        freelancer_gigs = GigModel.find_by_freelancer(user_id, limit=50)
+        visible_gigs = [gig for gig in freelancer_gigs if gig.get("status") != "deleted"]
         active_gigs = [
             {
                 "id": str(gig["_id"]),
                 "title": gig.get("title"),
                 "image": gig.get("image") or "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=100&h=100",
-                "status": "Approved" if gig.get("status") == "active" else "Inactive",
+                "status": "Approved" if gig.get("status") == "active" else "Pending Review",
                 "orders": gig.get("orders", 0),
                 "price": gig.get("price", 0),
             }
-            for gig in GigModel.find_by_freelancer(user_id, limit=6)
+            for gig in visible_gigs[:6]
         ]
 
-    earnings_balance = sum((gig.get("price", 0) * gig.get("orders", 0)) for gig in GigModel.find_by_freelancer(user_id, limit=50)) if user else 0
+    earnings_balance = 0
+    if user and user.get("role") == "freelancer":
+        earnings_balance = sum(
+            (gig.get("price", 0) * gig.get("orders", 0))
+            for gig in visible_gigs
+            if gig.get("status") == "active"
+        )
     earnings_name = user.get("first_name") if user and user.get("first_name") else "Freelancer"
 
     data = {
@@ -122,6 +130,24 @@ def list_products():
 @jwt_required()
 def create_product():
     result, code = ProductService.create_product(get_jwt_identity(), request.get_json() or {})
+    return jsonify(result), code
+
+
+@store_bp.route('/products/mine', methods=['GET'])
+@jwt_required()
+def my_products():
+    """List products submitted by the authenticated user (any status)."""
+    user_id = get_jwt_identity()
+    result, code = ProductService.get_seller_products(user_id, limit=request.args.get("limit", 50, type=int))
+    return jsonify(result), code
+
+
+@store_bp.route('/products/<product_id>', methods=['PUT'])
+@jwt_required()
+def update_product(product_id):
+    """Allow a seller to update/resubmit a pending/rejected product."""
+    user_id = get_jwt_identity()
+    result, code = ProductService.update_product_for_seller(user_id, product_id, request.get_json() or {})
     return jsonify(result), code
 
 

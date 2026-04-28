@@ -1,0 +1,42 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Hires</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="logout()">Log out</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div style="max-width:900px;margin:0 auto;padding:16px;">
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <ion-button size="small" [fill]="activeTab === 'active' ? 'solid' : 'outline'" (click)="setTab('active')">Active</ion-button>
+      <ion-button size="small" [fill]="activeTab === 'past' ? 'solid' : 'outline'" (click)="setTab('past')">Past</ion-button>
+      <ion-button size="small" fill="outline" (click)="load()">Refresh</ion-button>
+    </div>
+
+    <div *ngIf="loading" style="padding:24px;text-align:center;">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <div *ngIf="!loading && error" style="padding:12px;">
+      <ion-text color="danger">{{ error }}</ion-text>
+      <ion-button expand="block" fill="outline" (click)="load()">Retry</ion-button>
+    </div>
+
+    <ion-list *ngIf="!loading && !error">
+      <ion-item button *ngFor="let hire of visibleHires; trackBy: trackByHire" (click)="openHire(hire)">
+        <ion-label>
+          <h2>{{ hire.title }}</h2>
+          <p>Status: {{ hire.status }} | Progress: {{ hire.summary.progress }}% | Paid: ${{ hire.summary.paid }} / ${{ hire.summary.total }}</p>
+        </ion-label>
+        <ion-badge slot="end" color="light">${{ hire.budget }}</ion-badge>
+      </ion-item>
+    </ion-list>
+
+    <div *ngIf="!loading && !error && !visibleHires.length" style="padding:24px;text-align:center;">
+      <ion-text color="medium">No hires in this view.</ion-text>
+    </div>
+  </div>
+</ion-content>
+

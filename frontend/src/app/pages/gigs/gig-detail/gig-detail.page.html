@@ -13,9 +13,9 @@
     <ion-text *ngIf="error" color="danger">{{ error }}</ion-text>
 
     <ng-container *ngIf="gig && !loading">
-      <ion-card class="detail-card">
-        <img [src]="gig.image || 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80'" class="hero-image" />
-        <ion-card-content>
+        <ion-card class="detail-card">
+          <img [src]="gig.image || 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80'" class="hero-image" />
+          <ion-card-content>
           <div class="meta-row">
             <ion-badge color="primary">{{ gig.category }}</ion-badge>
             <ion-badge color="success">{{ gig.status }}</ion-badge>
@@ -45,6 +45,13 @@
           <div class="extra-block" *ngIf="gig.detailed_description">
             <h2>Detailed description</h2>
             <p>{{ gig.detailed_description }}</p>
+          </div>
+
+          <div class="actions" *ngIf="canReport">
+            <ion-button expand="block" fill="outline" color="danger" (click)="reportGig()">
+              <ion-icon slot="start" name="flag-outline"></ion-icon>
+              Report gig
+            </ion-button>
           </div>
         </ion-card-content>
       </ion-card>

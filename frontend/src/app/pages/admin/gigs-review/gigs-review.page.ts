@@ -46,7 +46,7 @@ export class AdminGigsReviewPage implements OnInit {
     this.loading = true;
     this.error = null;
 
-    this.adminGigsService.getGigs().subscribe({
+    this.adminGigsService.getGigs('pending').subscribe({
       next: (response) => {
         this.gigs = (response.gigs || []).map((gig) => this.mapGig(gig));
         this.pendingCount = this.gigs.length;
@@ -105,7 +105,7 @@ export class AdminGigsReviewPage implements OnInit {
         this.gigs = this.gigs.filter((item) => item.id !== gig.id);
         this.pendingCount = this.gigs.length;
         this.processingId = null;
-        await this.presentToast(`Gig ${status === 'active' ? 'restored' : 'removed'}.`);
+        await this.presentToast(`Gig ${status === 'active' ? 'approved' : 'removed'}.`);
       },
       error: async (error) => {
         console.error(`Failed to update gig:`, error);

@@ -1,0 +1,66 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()">
+        <ion-icon slot="start" name="chevron-back-outline"></ion-icon>
+        Back
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Hire</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="load()">Refresh</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div style="max-width:900px;margin:0 auto;padding:16px;">
+    <div *ngIf="loading" style="text-align:center;padding:24px;">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+
+    <div *ngIf="!loading && error">
+      <ion-text color="danger">{{ error }}</ion-text>
+    </div>
+
+    <ng-container *ngIf="!loading && hire">
+      <ion-card>
+        <ion-card-content>
+          <h2>{{ hire.title }}</h2>
+          <p>Status: {{ hire.status }} | Progress: {{ hire.summary.progress }}%</p>
+          <p>Paid: ${{ hire.summary.paid }} / ${{ hire.summary.total }} | Budget: ${{ hire.budget }}</p>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card *ngIf="canCreateMilestone()">
+        <ion-card-header>
+          <ion-card-title>Add milestone</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-item lines="full">
+            <ion-label position="stacked">Title</ion-label>
+            <ion-input [(ngModel)]="newMilestoneTitle"></ion-input>
+          </ion-item>
+          <ion-item lines="none">
+            <ion-label position="stacked">Amount</ion-label>
+            <ion-input type="number" inputmode="decimal" [(ngModel)]="newMilestoneAmount"></ion-input>
+          </ion-item>
+          <ion-button expand="block" style="margin-top:10px;" (click)="addMilestone()">Create</ion-button>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-list>
+        <ion-item *ngFor="let m of hire.milestones">
+          <ion-label>
+            <h3>{{ m.title }}</h3>
+            <p>Status: {{ m.status }} | Amount: ${{ m.amount }}</p>
+          </ion-label>
+          <ion-button slot="end" size="small" *ngIf="actionLabel(m)" (click)="act(m)">
+            {{ actionLabel(m) }}
+          </ion-button>
+        </ion-item>
+      </ion-list>
+    </ng-container>
+  </div>
+</ion-content>
+

@@ -1,7 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ToastController } from '@ionic/angular';
+import { AlertController, ToastController } from '@ionic/angular';
 import { GigService } from '../../../services/api/gig/gig.service';
+import { AuthService } from '../../../services/api/auth/auth.service';
+import { ReportsService } from '../../../services/api/reports/reports.service';
 
 @Component({
   selector: 'app-gig-detail',
@@ -23,7 +25,10 @@ export class GigDetailPage implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private gigService: GigService,
-    private toastController: ToastController
+    private toastController: ToastController,
+    private alertController: AlertController,
+    private authService: AuthService,
+    private reportsService: ReportsService,
   ) {}
 
   ngOnInit() {
@@ -109,6 +114,64 @@ export class GigDetailPage implements OnInit {
 
   goBack() {
     this.router.navigate(['/job-marketplace']);
+  }
+
+  get canReport(): boolean {
+    return this.authService.isLoggedIn() && !!this.gig?.id && !this.isOwner;
+  }
+
+  async reportGig(): Promise<void> {
+    if (!this.gig?.id) {
+      return;
+    }
+
+    const alert = await this.alertController.create({
+      header: 'Report gig',
+      message: 'Tell us what is wrong with this gig. Admin will review it.',
+      inputs: [
+        {
+          name: 'reason',
+          type: 'text',
+          placeholder: 'Reason (required)',
+        },
+        {
+          name: 'details',
+          type: 'textarea',
+          placeholder: 'Details (optional)',
+        },
+      ],
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        {
+          text: 'Submit',
+          handler: (data) => {
+            const reason = (data?.reason || '').trim();
+            const details = (data?.details || '').trim();
+            if (!reason) {
+              void this.presentToast('Reason is required.', 'warning');
+              return false;
+            }
+
+            this.reportsService.createGigReport({
+              gigId: this.gig.id,
+              reason,
+              details,
+            }).subscribe({
+              next: async () => {
+                await this.presentToast('Report submitted.', 'success');
+              },
+              error: async (err) => {
+                await this.presentToast(err?.error?.error || 'Unable to submit report.', 'danger');
+              },
+            });
+
+            return true;
+          },
+        },
+      ],
+    });
+
+    await alert.present();
   }
 
   async presentToast(message: string, color: 'success' | 'warning' | 'danger') {

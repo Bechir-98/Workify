@@ -21,6 +21,7 @@ export interface StoreProduct {
   downloads: number;
   rating: number;
   review_count: number;
+  review_notes?: string | null;
   preview_url?: string | null;
   file_url?: string | null;
   seller?: StoreProductSeller | null;
@@ -39,6 +40,38 @@ export class StoreService {
 
   getProducts(): Observable<{ products: StoreProduct[] }> {
     return this.http.get<{ products: StoreProduct[] }>(`${this.url}/products`);
+  }
+
+  createProduct(payload: {
+    title: string;
+    description?: string;
+    price: number;
+    category?: string;
+    file_url?: string | null;
+    preview_url?: string | null;
+  }): Observable<any> {
+    return this.http.post(`${this.url}/products`, payload, {
+      headers: this.authService.getAuthHeaders(),
+    });
+  }
+
+  getMyProducts(limit: number = 50): Observable<{ products: StoreProduct[] }> {
+    return this.http.get<{ products: StoreProduct[] }>(`${this.url}/products/mine?limit=${limit}`, {
+      headers: this.authService.getAuthHeaders(),
+    });
+  }
+
+  updateProduct(productId: string, payload: {
+    title: string;
+    description?: string;
+    price: number;
+    category?: string;
+    file_url?: string | null;
+    preview_url?: string | null;
+  }): Observable<any> {
+    return this.http.put(`${this.url}/products/${productId}`, payload, {
+      headers: this.authService.getAuthHeaders(),
+    });
   }
 
   buyProduct(productId: string): Observable<any> {

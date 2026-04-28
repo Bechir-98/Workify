@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../../services/api/auth/auth.service';
 import { AdminVerificationService } from '../../../services/api/admin/admin-verification.service';
 import { AdminSummaryService } from '../../../services/api/admin/admin-summary.service';
+import { AdminReportsService } from '../../../services/api/admin/admin-reports.service';
 
 interface AdminStatCard {
   label: string;
@@ -79,13 +80,16 @@ export class AdminDashboardPage implements OnInit {
       accent: 'indigo',
       route: '/admin/gigs-review',
     },
+    {
+      title: 'Withdrawal Requests',
+      subtitle: 'Review payout requests from freelancers',
+      icon: 'wallet-outline',
+      accent: 'amber',
+      route: '/admin/withdrawals',
+    },
   ];
 
-  readonly recentReport: RecentReport = {
-    title: 'Inappropriate Gig Content',
-    timeAgo: '10m ago',
-    summary: 'Reported by Sarah J. for violating Section 4.2',
-  };
+  recentReport: RecentReport | null = null;
 
   pendingCount = 0;
 
@@ -94,6 +98,7 @@ export class AdminDashboardPage implements OnInit {
     private readonly authService: AuthService,
     private readonly adminVerificationService: AdminVerificationService,
     private readonly adminSummaryService: AdminSummaryService,
+    private readonly adminReportsService: AdminReportsService,
   ) {}
 
   ngOnInit(): void {
@@ -109,8 +114,8 @@ export class AdminDashboardPage implements OnInit {
           },
           {
             label: 'Gigs',
-            value: summary.gigs.active.toString(),
-            delta: `${summary.gigs.deleted} removed`,
+            value: summary.gigs.pending.toString(),
+            delta: `${summary.gigs.active} active`,
             icon: 'briefcase-outline',
             accent: 'indigo',
           },
@@ -148,7 +153,7 @@ export class AdminDashboardPage implements OnInit {
           if (queue.title === 'Gig Approvals') {
             return {
               ...queue,
-              subtitle: `${summary.gigs.active} active gigs in the marketplace`,
+              subtitle: `${summary.gigs.pending} gigs pending review`,
             };
           }
 
@@ -168,6 +173,26 @@ export class AdminDashboardPage implements OnInit {
         console.error('Failed to load admin verification summary:', error);
       },
     });
+
+    this.adminReportsService.list('open', 1).subscribe({
+      next: (response) => {
+        const report = (response.reports || [])[0];
+        if (!report) {
+          this.recentReport = null;
+          return;
+        }
+
+        const created = report.created_at ? new Date(report.created_at) : null;
+        this.recentReport = {
+          title: report.reason || 'Report',
+          timeAgo: created ? created.toLocaleString() : 'Unknown time',
+          summary: report.details || `${report.target_type} ${report.target_id}`,
+        };
+      },
+      error: (error) => {
+        console.error('Failed to load admin reports:', error);
+      },
+    });
   }
 
   openQueue(queue: VerificationQueue): void {
@@ -182,8 +207,17 @@ export class AdminDashboardPage implements OnInit {
     this.router.navigateByUrl('/admin/products-review');
   }
 
+  goToReports(): void {
+    this.router.navigateByUrl('/admin/reports');
+  }
+
+  goToUsers(): void {
+    this.router.navigateByUrl('/admin/users-manage');
+  }
+
   goHome(): void {
-    this.router.navigateByUrl('/home');
+    // Stay in the admin workspace (this footer item is the "Stats" tab).
+    this.router.navigateByUrl('/admin');
   }
 
   logout(): void {

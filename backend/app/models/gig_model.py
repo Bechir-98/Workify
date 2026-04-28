@@ -80,7 +80,9 @@ class GigModel:
             "freelancer_name": gig_data["freelancer_name"],
             "freelancer_avatar": gig_data.get("freelancer_avatar"),
             "tags": gig_data.get("tags", []),
-            "status": "active",  # active, paused, completed
+            # New gigs must be reviewed by an admin before showing up publicly.
+            # Lifecycle: pending -> active | deleted
+            "status": "pending",
             "created_at": datetime.utcnow(),
             "updated_at": datetime.utcnow(),
             "views": 0,

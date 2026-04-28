@@ -74,7 +74,7 @@
             <ion-button expand="block" class="approve-button" (click)="approve(gig)" [disabled]="processingId === gig.id">
               <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
               <ion-spinner *ngIf="processingId === gig.id" name="crescent" slot="start"></ion-spinner>
-              Restore
+              Approve
             </ion-button>
             <button type="button" class="reject-button" aria-label="Delete gig" (click)="reject(gig)" [disabled]="processingId === gig.id">
               <ion-icon name="trash-outline"></ion-icon>

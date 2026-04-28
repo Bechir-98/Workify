@@ -54,7 +54,8 @@ export class LoginPage {
 
         await this.presentToast('Login successful!', 'success');
 
-        this.router.navigateByUrl('/job-marketplace');
+        const role = localStorage.getItem('userRole');
+        this.router.navigateByUrl(role === 'admin' ? '/admin' : '/home');
       },
       error: async (err: HttpErrorResponse) => {
         this.loading = false;
@@ -80,5 +81,9 @@ export class LoginPage {
   // 📄 Navigate to sign-up
   signup() {
     this.router.navigate(['/register']);
+  }
+
+  forgotPassword() {
+    this.router.navigate(['/password-reset']);
   }
 }

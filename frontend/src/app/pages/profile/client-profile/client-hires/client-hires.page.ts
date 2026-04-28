@@ -1,19 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../../services/api/auth/auth.service';
-
-interface HireItem {
-  freelancer: string;
-  project: string;
-  avatar: string;
-  status: 'Active' | 'On Hold' | 'Completed';
-  statusTone: 'green' | 'amber' | 'slate';
-  statusIcon: string;
-  rate: string;
-  spent: string;
-  milestone: string;
-  progress: number;
-}
+import { ProposalItem, ProposalsService } from '../../../../services/api/proposals/proposals.service';
 
 type HireTab = 'active' | 'past';
 
@@ -25,56 +13,42 @@ type HireTab = 'active' | 'past';
 })
 export class ClientHiresPage {
   activeTab: HireTab = 'active';
-
-  readonly activeHires: HireItem[] = [
-    {
-      freelancer: 'Alex Johnson',
-      project: 'SaaS Dashboard Development',
-      avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=150&h=150&auto=format&fit=crop',
-      status: 'Active',
-      statusTone: 'green',
-      statusIcon: 'checkmark-outline',
-      rate: '$75/hr',
-      spent: '$1,240.00',
-      milestone: 'Milestone 3 of 4',
-      progress: 75,
-    },
-    {
-      freelancer: 'Maria Garcia',
-      project: 'Brand Identity & Guidelines',
-      avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=150&h=150&auto=format&fit=crop',
-      status: 'On Hold',
-      statusTone: 'amber',
-      statusIcon: 'pause-outline',
-      rate: '$50/hr',
-      spent: '$450.00',
-      milestone: 'Milestone 1 of 3',
-      progress: 30,
-    },
-  ];
-
-  readonly pastHires: HireItem[] = [
-    {
-      freelancer: 'Nina Patel',
-      project: 'Landing Page Copy Refresh',
-      avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=150&h=150&auto=format&fit=crop',
-      status: 'Completed',
-      statusTone: 'slate',
-      statusIcon: 'checkmark-done-outline',
-      rate: '$42/hr',
-      spent: '$630.00',
-      milestone: 'Delivered in full',
-      progress: 100,
-    },
-  ];
+  loading = true;
+  error: string | null = null;
+  proposals: ProposalItem[] = [];
 
   constructor(
     private readonly router: Router,
     private readonly authService: AuthService,
+    private readonly proposalsService: ProposalsService,
   ) {}
 
-  get visibleHires(): HireItem[] {
-    return this.activeTab === 'active' ? this.activeHires : this.pastHires;
+  ngOnInit(): void {
+    // The structured hires experience lives at /hires (used by both client & freelancer).
+    void this.router.navigateByUrl('/hires');
+  }
+
+  loadHires(): void {
+    this.loading = true;
+    this.error = null;
+
+    this.proposalsService.getMyProposals('client').subscribe({
+      next: (response) => {
+        this.proposals = response.proposals || [];
+        this.loading = false;
+      },
+      error: (error) => {
+        console.error('Failed to load client hires:', error);
+        this.error = 'Unable to load hires right now.';
+        this.loading = false;
+      },
+    });
+  }
+
+  get visibleHires(): ProposalItem[] {
+    const accepted = this.proposals.filter((p) => p.status === 'accepted');
+    const past = this.proposals.filter((p) => p.status === 'rejected' || p.status === 'withdrawn');
+    return this.activeTab === 'active' ? accepted : past;
   }
 
   setTab(tab: HireTab): void {
@@ -82,7 +56,7 @@ export class ClientHiresPage {
   }
 
   viewProfile(): void {
-    void this.router.navigateByUrl('/users');
+    void this.router.navigateByUrl('/directory');
   }
 
   messageFreelancer(): void {
@@ -98,7 +72,7 @@ export class ClientHiresPage {
   }
 
   openOffers(): void {
-    void this.router.navigateByUrl('/job-marketplace');
+    void this.router.navigateByUrl('/view-offers');
   }
 
   openMessages(): void {
@@ -114,7 +88,7 @@ export class ClientHiresPage {
     void this.router.navigateByUrl('/login');
   }
 
-  trackByHire(_: number, hire: HireItem): string {
-    return `${hire.freelancer}-${hire.project}`;
+  trackByHire(_: number, hire: ProposalItem): string {
+    return hire.id;
   }
 }

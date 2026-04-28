@@ -1,10 +1,13 @@
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import get_jwt_identity, jwt_required
+from bson import ObjectId
 
 from app.models.gig_model import GigModel
 from app.models.product_model import ProductModel
+from app.models.report_model import ReportModel
 from app.models.user_model import UserModel
 from app.services.product_service import ProductService
+from app.services.payout_service import PayoutService
 from app.services.verification_service import VerificationService
 
 admin_bp = Blueprint("admin_bp", __name__)
@@ -16,6 +19,19 @@ def get_current_admin():
     if not admin_user or admin_user.get("role") != "admin":
         return None
     return admin_user
+
+
+def _serialize_admin_user(user_doc):
+    return {
+        "id": str(user_doc["_id"]),
+        "email": user_doc.get("email"),
+        "first_name": user_doc.get("first_name"),
+        "last_name": user_doc.get("last_name"),
+        "role": user_doc.get("role"),
+        "status": user_doc.get("status"),
+        "created_at": user_doc.get("created_at").isoformat() if user_doc.get("created_at") else None,
+        "updated_at": user_doc.get("updated_at").isoformat() if user_doc.get("updated_at") else None,
+    }
 
 
 def _serialize_admin_gig(gig):
@@ -38,6 +54,19 @@ def _serialize_admin_gig(gig):
     }
 
 
+def _serialize_report(report_doc):
+    return {
+        "id": str(report_doc["_id"]),
+        "status": report_doc.get("status", "open"),
+        "target_type": report_doc.get("target_type"),
+        "target_id": report_doc.get("target_id"),
+        "reason": report_doc.get("reason", ""),
+        "details": report_doc.get("details", ""),
+        "created_at": report_doc.get("created_at").isoformat() if report_doc.get("created_at") else None,
+        "resolved_at": report_doc.get("resolved_at").isoformat() if report_doc.get("resolved_at") else None,
+    }
+
+
 @admin_bp.route("/summary", methods=["GET"])
 @jwt_required()
 def get_admin_summary():
@@ -55,6 +84,7 @@ def get_admin_summary():
         },
         "gigs": {
             "total": GigModel.count_all(),
+            "pending": GigModel.count_by_status("pending"),
             "active": GigModel.count_by_status("active"),
             "deleted": GigModel.count_by_status("deleted"),
         },
@@ -67,7 +97,11 @@ def get_admin_summary():
             "pending": verification_summary["pending"],
             "approved": verification_summary["approved"],
             "rejected": verification_summary["rejected"],
-        }
+        },
+        "reports": {
+            "open": ReportModel._collection().count_documents({"status": "open"}),
+            "resolved": ReportModel._collection().count_documents({"status": "resolved"}),
+        },
     }
     return jsonify(result), 200
 
@@ -163,7 +197,8 @@ def get_gigs_review():
     if not admin_user:
         return jsonify({"error": "Admin access required"}), 403
 
-    status = request.args.get("status")
+    # Default to moderation queue (pending) unless a status filter is provided.
+    status = request.args.get("status", "pending")
     limit = request.args.get("limit", default=50, type=int)
     gigs = GigModel.list_for_admin(limit=limit, status=status if status else None)
     return jsonify({
@@ -171,6 +206,7 @@ def get_gigs_review():
         "summary": {
             "total": GigModel.count_all(),
             "active": GigModel.count_by_status("active"),
+            "pending": GigModel.count_by_status("pending"),
             "deleted": GigModel.count_by_status("deleted"),
         }
     }), 200
@@ -198,3 +234,119 @@ def review_gig(gig_id):
         "message": "Gig updated",
         "gig": _serialize_admin_gig(gig) if gig else None,
     }), 200
+
+
+@admin_bp.route("/reports", methods=["GET"])
+@jwt_required()
+def list_reports():
+    admin_user = get_current_admin()
+    if not admin_user:
+        return jsonify({"error": "Admin access required"}), 403
+
+    status = request.args.get("status", "open")
+    limit = request.args.get("limit", default=50, type=int)
+    reports = ReportModel.list_reports(status=status, limit=limit)
+    return jsonify({"reports": [_serialize_report(report) for report in reports]}), 200
+
+
+@admin_bp.route("/reports/<report_id>/resolve", methods=["PATCH"])
+@jwt_required()
+def resolve_report(report_id):
+    admin_user = get_current_admin()
+    if not admin_user:
+        return jsonify({"error": "Admin access required"}), 403
+
+    report = ReportModel.find_by_id(report_id)
+    if not report:
+        return jsonify({"error": "Report not found"}), 404
+
+    ReportModel.resolve(report_id, str(admin_user["_id"]))
+    updated = ReportModel.find_by_id(report_id)
+    return jsonify({"message": "Report resolved", "report": _serialize_report(updated) if updated else None}), 200
+
+
+@admin_bp.route("/withdrawals", methods=["GET"])
+@jwt_required()
+def list_withdrawals():
+    admin_user = get_current_admin()
+    if not admin_user:
+        return jsonify({"error": "Admin access required"}), 403
+
+    status = request.args.get("status", "requested")
+    limit = request.args.get("limit", default=50, type=int)
+    result, code = PayoutService.admin_list_withdrawals(status=status, limit=limit)
+    return jsonify(result), code
+
+
+@admin_bp.route("/withdrawals/<withdrawal_id>", methods=["PATCH"])
+@jwt_required()
+def review_withdrawal(withdrawal_id):
+    admin_user = get_current_admin()
+    if not admin_user:
+        return jsonify({"error": "Admin access required"}), 403
+
+    data = request.get_json() or {}
+    status = data.get("status")
+    notes = data.get("notes")
+    result, code = PayoutService.admin_review_withdrawal(str(admin_user["_id"]), withdrawal_id, status, notes)
+    return jsonify(result), code
+
+
+@admin_bp.route("/users", methods=["GET"])
+@jwt_required()
+def admin_list_users():
+    admin_user = get_current_admin()
+    if not admin_user:
+        return jsonify({"error": "Admin access required"}), 403
+
+    q = (request.args.get("q") or "").strip().lower()
+    limit = request.args.get("limit", default=50, type=int)
+
+    query = {"is_active": True}
+    if q:
+        query["$or"] = [
+            {"email": {"$regex": q, "$options": "i"}},
+            {"first_name": {"$regex": q, "$options": "i"}},
+            {"last_name": {"$regex": q, "$options": "i"}},
+        ]
+
+    users = list(
+        UserModel._collection()
+        .find(query, {"password": 0})
+        .sort("updated_at", -1)
+        .limit(limit)
+    )
+
+    return jsonify({"users": [_serialize_admin_user(u) for u in users]}), 200
+
+
+@admin_bp.route("/users/<user_id>", methods=["PATCH"])
+@jwt_required()
+def admin_update_user(user_id):
+    admin_user = get_current_admin()
+    if not admin_user:
+        return jsonify({"error": "Admin access required"}), 403
+
+    if not ObjectId.is_valid(str(user_id)):
+        return jsonify({"error": "Invalid user id"}), 400
+
+    data = request.get_json() or {}
+    role = data.get("role")
+    status = data.get("status")
+
+    updates = {}
+    if role is not None:
+        if role not in {"freelancer", "client", "admin"}:
+            return jsonify({"error": "Invalid role"}), 400
+        updates["role"] = role
+    if status is not None:
+        if status not in {"pending", "active", "blocked"}:
+            return jsonify({"error": "Invalid status"}), 400
+        updates["status"] = status
+
+    if not updates:
+        return jsonify({"error": "No valid fields provided"}), 400
+
+    UserModel.update_user(user_id, updates)
+    updated = UserModel.find_by_id(user_id)
+    return jsonify({"message": "User updated", "user": _serialize_admin_user(updated) if updated else None}), 200

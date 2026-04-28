@@ -1,0 +1,59 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Submit Product</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="cancel()">Cancel</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="submit-product-page">
+  <div class="page-shell">
+    <ion-card>
+      <ion-card-content>
+        <ion-item lines="full">
+          <ion-label position="stacked">Title</ion-label>
+          <ion-input [(ngModel)]="product.title" placeholder="e.g. UI kit for mobile apps"></ion-input>
+        </ion-item>
+
+        <ion-item lines="full">
+          <ion-label position="stacked">Category</ion-label>
+          <ion-input [(ngModel)]="product.category" placeholder="General"></ion-input>
+        </ion-item>
+
+        <ion-item lines="full">
+          <ion-label position="stacked">Price (USD)</ion-label>
+          <ion-input type="number" inputmode="decimal" [(ngModel)]="product.price"></ion-input>
+        </ion-item>
+
+        <ion-item lines="full">
+          <ion-label position="stacked">Description</ion-label>
+          <ion-textarea
+            [(ngModel)]="product.description"
+            autoGrow="true"
+            placeholder="What is included? License terms? Any requirements?">
+          </ion-textarea>
+        </ion-item>
+
+        <ion-item lines="full">
+          <ion-label position="stacked">Preview URL (optional)</ion-label>
+          <ion-input [(ngModel)]="product.preview_url" placeholder="https://..."></ion-input>
+        </ion-item>
+
+        <ion-item lines="none">
+          <ion-label position="stacked">File URL (optional)</ion-label>
+          <ion-input [(ngModel)]="product.file_url" placeholder="https://..."></ion-input>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-button
+      expand="block"
+      [disabled]="isSubmitting"
+      (click)="submit()">
+      <ion-spinner *ngIf="isSubmitting" name="crescent" slot="start"></ion-spinner>
+      Submit For Review
+    </ion-button>
+  </div>
+</ion-content>
+

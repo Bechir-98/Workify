@@ -13,6 +13,7 @@ export interface AdminSummaryResponse {
   };
   gigs: {
     total: number;
+    pending: number;
     active: number;
     deleted: number;
   };

@@ -73,6 +73,40 @@ class ProductService:
         return {"products": [_serialize_product(product) for product in products]}, 200
 
     @staticmethod
+    def update_product_for_seller(user_id, product_id, data):
+        if not ObjectId.is_valid(str(product_id)):
+            return {"error": "Invalid product id"}, 400
+
+        product = ProductModel.find_by_id(product_id)
+        if not product:
+            return {"error": "Product not found"}, 404
+
+        if str(product.get("seller_id")) != str(user_id):
+            return {"error": "Unauthorized"}, 403
+
+        if product.get("status") not in {"pending", "rejected"}:
+            return {"error": "Only pending/rejected products can be updated"}, 400
+
+        title = (data.get("title") or "").strip()
+        if not title or not data.get("price"):
+            return {"error": "title and price are required"}, 400
+
+        updates = {
+            "title": title,
+            "description": data.get("description", ""),
+            "price": data.get("price"),
+            "category": data.get("category", "General"),
+            "file_url": data.get("file_url"),
+            "preview_url": data.get("preview_url"),
+            # resubmission always goes back into moderation
+            "status": "pending",
+            "review_notes": None,
+        }
+        ProductModel.update_product(product_id, updates)
+        updated = ProductModel.find_by_id(product_id)
+        return {"message": "Product updated", "product": _serialize_product(updated)}, 200
+
+    @staticmethod
     def review_product(product_id, status, notes=None):
         if status not in {"approved", "rejected"}:
             return {"error": "Invalid status"}, 400
@@ -87,4 +121,3 @@ class ProductService:
         ProductModel.update_status(product_id, status, notes)
         updated = ProductModel.find_by_id(product_id)
         return {"message": "Product reviewed", "product": _serialize_product(updated)}, 200
-

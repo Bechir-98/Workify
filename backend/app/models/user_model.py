@@ -77,6 +77,13 @@ class UserModel:
         )
 
     @staticmethod
+    def set_password(user_id, password_hash: str):
+        UserModel._collection().update_one(
+            {"_id": ObjectId(user_id)},
+            {"$set": {"password": password_hash, "updated_at": datetime.utcnow()}},
+        )
+
+    @staticmethod
     def update_profile(user_id, profile_data):
         """Update nested profile data and top-level fields."""
         update_fields = {}

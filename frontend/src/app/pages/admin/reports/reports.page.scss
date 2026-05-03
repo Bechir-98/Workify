@@ -1,8 +1,7 @@
-@import '../products-review/products-review.page.scss';
+@use '../products-review/products-review.page.scss' as *;
 
 .reports-page {
   .product-card__media ion-icon {
     color: var(--ion-color-danger);
   }
 }
-

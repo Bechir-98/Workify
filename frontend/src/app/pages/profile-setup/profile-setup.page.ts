@@ -78,6 +78,8 @@ export class ProfileSetupPage implements OnInit, OnDestroy {
   uploadingPhotoProgress = 0;
   uploadingCVProgress = 0;
   loadingMessage = 'Loading your profile...';
+  profileStatus = 'draft';
+  profileReviewNotes: string | null = null;
   private uploadProgressSub?: Subscription;
   private activeUploadType: 'photo' | 'cv' | null = null;
   readonly compareCountry = (first: CountryOption | string | null, second: CountryOption | string | null): boolean => {
@@ -170,6 +172,8 @@ export class ProfileSetupPage implements OnInit, OnDestroy {
           .filter(Boolean)
           .join(' ');
         const profile = user.profile || {};
+        this.profileStatus = user.profile_status || 'draft';
+        this.profileReviewNotes = user.profile_review_notes || null;
         this.selectedCategory = profile.category || '';
 
         this.profileForm.patchValue({
@@ -620,8 +624,10 @@ export class ProfileSetupPage implements OnInit, OnDestroy {
     this.usersService.updateProfile(payload).subscribe({
       next: () => {
         this.savingProfile = false;
+        this.profileStatus = 'pending';
+        this.profileReviewNotes = null;
         this.currentStep = 7;
-        this.presentToast('Profile updated successfully.', 'success');
+        this.presentToast('Profile submitted for admin review.', 'success');
       },
       error: (err) => {
         this.savingProfile = false;

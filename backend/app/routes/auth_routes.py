@@ -21,8 +21,9 @@ def register():
     # Optional fields
     first_name = data.get("first_name")
     last_name = data.get("last_name")
+    admin_code = data.get("admin_code")
 
-    result, status = AuthService.register(email, password, role, first_name, last_name)
+    result, status = AuthService.register(email, password, role, first_name, last_name, admin_code)
     return jsonify(result), status
 
 

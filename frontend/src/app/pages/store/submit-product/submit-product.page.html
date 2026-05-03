@@ -27,6 +27,16 @@
         </ion-item>
 
         <ion-item lines="full">
+          <ion-label position="stacked">Version</ion-label>
+          <ion-input [(ngModel)]="product.version" placeholder="1.0.0"></ion-input>
+        </ion-item>
+
+        <ion-item lines="full">
+          <ion-label position="stacked">License</ion-label>
+          <ion-input [(ngModel)]="product.license" placeholder="Standard, MIT, GPL, Commercial..."></ion-input>
+        </ion-item>
+
+        <ion-item lines="full">
           <ion-label position="stacked">Description</ion-label>
           <ion-textarea
             [(ngModel)]="product.description"
@@ -56,4 +66,3 @@
     </ion-button>
   </div>
 </ion-content>
-

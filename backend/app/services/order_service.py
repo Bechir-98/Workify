@@ -25,6 +25,8 @@ def _serialize_order(order):
         "product": {
             "id": str(product["_id"]),
             "title": product.get("title"),
+            "version": product.get("version", "1.0.0"),
+            "license": product.get("license", "Standard"),
             "preview_url": product.get("preview_url"),
             "file_url": product.get("file_url"),
         } if product else None,
@@ -86,4 +88,3 @@ class OrderService:
     def get_my_orders(user_id):
         orders = OrderModel.list_for_buyer(user_id)
         return {"orders": [_serialize_order(order) for order in orders]}, 200
-

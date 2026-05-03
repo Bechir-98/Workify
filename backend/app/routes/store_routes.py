@@ -45,6 +45,8 @@ def get_dashboard():
             "title": product.get("title"),
             "price": product.get("price", 0),
             "category": product.get("category", "General"),
+            "version": product.get("version", "1.0.0"),
+            "license": product.get("license", "Standard"),
             "status": product.get("status", "pending"),
             "author": seller_name or (seller.get("email") if seller else "Seller"),
         }
@@ -114,6 +116,8 @@ def list_products():
                 "description": product.get("description", ""),
                 "price": product.get("price", 0),
                 "category": product.get("category", "General"),
+                "version": product.get("version", "1.0.0"),
+                "license": product.get("license", "Standard"),
                 "status": product.get("status", "pending"),
                 "downloads": product.get("downloads", 0),
                 "rating": product.get("rating", 0),

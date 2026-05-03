@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
 import { ToastController } from '@ionic/angular';
 import { AuthService } from '../../../services/api/auth/auth.service';
@@ -16,12 +17,14 @@ export class ProposalCreatePage implements OnInit {
   submitting = false;
   error: string | null = null;
   role = this.authService.getStoredUserRole();
+  offerId: string | null = null;
+  offerTitle: string | null = null;
 
   form = this.fb.group({
     title: ['', [Validators.required, Validators.minLength(5)]],
     description: ['', [Validators.required, Validators.minLength(20)]],
     budget: [0, [Validators.required, Validators.min(1)]],
-    targetEmail: ['', [Validators.required, Validators.email]],
+    targetEmail: ['', [Validators.email]],
     gigId: [''],
   });
 
@@ -29,11 +32,28 @@ export class ProposalCreatePage implements OnInit {
     private readonly fb: FormBuilder,
     private readonly proposalsService: ProposalsService,
     private readonly authService: AuthService,
+    private readonly route: ActivatedRoute,
     private readonly router: Router,
     private readonly toastController: ToastController,
   ) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.offerId = this.route.snapshot.queryParamMap.get('offerId');
+    this.offerTitle = this.route.snapshot.queryParamMap.get('title');
+    const budget = Number(this.route.snapshot.queryParamMap.get('budget') || 0);
+
+    if (this.offerId) {
+      this.form.patchValue({
+        title: this.offerTitle ? `Proposal for ${this.offerTitle}` : '',
+        budget: Number.isFinite(budget) ? budget : 0,
+      });
+      this.form.get('targetEmail')?.clearValidators();
+      this.form.get('targetEmail')?.updateValueAndValidity();
+    } else {
+      this.form.get('targetEmail')?.setValidators([Validators.required, Validators.email]);
+      this.form.get('targetEmail')?.updateValueAndValidity();
+    }
+  }
 
   goBack(): void {
     void this.router.navigateByUrl('/view-offers');
@@ -53,7 +73,15 @@ export class ProposalCreatePage implements OnInit {
     this.submitting = true;
     this.error = null;
 
-    const payload = this.role === 'freelancer'
+    const payload = this.offerId
+      ? {
+        title: values.title || '',
+        description: values.description || '',
+        budget: Number(values.budget || 0),
+        offer_id: this.offerId,
+        gig_id: values.gigId || undefined,
+      }
+      : this.role === 'freelancer'
       ? {
         title: values.title || '',
         description: values.description || '',

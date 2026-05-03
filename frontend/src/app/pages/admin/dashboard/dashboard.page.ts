@@ -87,6 +87,13 @@ export class AdminDashboardPage implements OnInit {
       accent: 'amber',
       route: '/admin/withdrawals',
     },
+    {
+      title: 'Categories & Tags',
+      subtitle: 'Manage shared marketplace taxonomy',
+      icon: 'pricetags-outline',
+      accent: 'indigo',
+      route: '/admin/reference-data',
+    },
   ];
 
   recentReport: RecentReport | null = null;

@@ -58,7 +58,7 @@
           <div class="request-copy">
             <div class="request-copy__top">
               <h2>{{ request.freelancer.full_name }}</h2>
-              <span class="status-pill">Pending</span>
+              <span class="status-pill">{{ request.freelancer.profile_status || 'pending' }}</span>
             </div>
             <p>{{ request.freelancer.title || 'Title not added yet' }}</p>
             <div class="request-meta">

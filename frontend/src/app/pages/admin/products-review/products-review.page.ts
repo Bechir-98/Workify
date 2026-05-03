@@ -19,6 +19,10 @@ interface ReviewProduct {
   metaOneValue: string;
   metaTwoLabel: string;
   metaTwoValue: string;
+  metaThreeLabel: string;
+  metaThreeValue: string;
+  metaFourLabel: string;
+  metaFourValue: string;
   icon: string;
 }
 
@@ -160,6 +164,10 @@ export class AdminProductsReviewPage implements OnInit {
       metaOneValue: product.status || 'pending',
       metaTwoLabel: 'Seller',
       metaTwoValue: sellerName,
+      metaThreeLabel: 'Version',
+      metaThreeValue: product.version || '1.0.0',
+      metaFourLabel: 'License',
+      metaFourValue: product.license || 'Standard',
       icon: product.category?.toLowerCase() === 'design' ? 'color-wand-outline' : 'cube-outline',
     };
   }

@@ -48,6 +48,7 @@
         </div>
         <h2>{{ product.title }}</h2>
         <p class="purchase-copy">{{ product.description || 'No description.' }}</p>
+        <p class="purchase-copy">Version: {{ product.version || '1.0.0' }} | License: {{ product.license || 'Standard' }}</p>
         <p class="purchase-copy" *ngIf="product.review_notes">Notes: {{ product.review_notes }}</p>
         <div class="purchase-actions">
           <ion-button expand="block" fill="outline" class="secondary-button" [disabled]="!product.preview_url" (click)="openPreview(product)">

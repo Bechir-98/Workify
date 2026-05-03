@@ -20,4 +20,5 @@ class Config:
     SECRET_KEY = os.getenv("SECRET_KEY") or "super-secret-key"
     JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY") or SECRET_KEY
     JWT_ACCESS_TOKEN_EXPIRES = False  # for dev: no expiry, but set to timedelta in prod
+    ADMIN_REGISTRATION_CODE = os.getenv("ADMIN_REGISTRATION_CODE")
 

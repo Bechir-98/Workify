@@ -17,6 +17,8 @@ export interface AdminProductItem {
   description: string;
   price: number;
   category: string;
+  version?: string;
+  license?: string;
   status: 'pending' | 'approved' | 'rejected';
   preview_url?: string | null;
   file_url?: string | null;
@@ -62,4 +64,3 @@ export class AdminProductsService {
     });
   }
 }
-

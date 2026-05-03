@@ -2,15 +2,23 @@ import bcrypt
 import secrets
 import hashlib
 from datetime import datetime, timedelta
+from flask import current_app
 from flask_jwt_extended import create_access_token
 from app.models.user_model import UserModel
-from app.services.verification_service import VerificationService
 
 
 class AuthService:
 
     @staticmethod
-    def register(email, password, role='client', first_name=None, last_name=None):
+    def register(email, password, role='client', first_name=None, last_name=None, admin_code=None):
+        if role not in {"freelancer", "client", "admin"}:
+            return {"error": "Invalid role"}, 400
+
+        if role == "admin":
+            expected_code = current_app.config.get("ADMIN_REGISTRATION_CODE")
+            if not expected_code or admin_code != expected_code:
+                return {"error": "Admin registration requires a valid invite code"}, 403
+
         # Check if user exists
         if UserModel.find_by_email(email):
             return {"error": "Email already exists"}, 400
@@ -27,7 +35,6 @@ class AuthService:
                 first_name=first_name,
                 last_name=last_name
             )
-            VerificationService.create_request_for_user(user)
         except Exception:
             if user and user.get("_id"):
                 UserModel.delete_user(str(user["_id"]))

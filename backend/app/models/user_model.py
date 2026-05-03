@@ -23,6 +23,8 @@ class UserModel:
             "password": password_hash,
             "role": role,
             "status": "pending" if role == 'freelancer' else "active",  # pending | active | blocked
+            "profile_status": "draft" if role == 'freelancer' else None,  # draft | pending | approved | rejected
+            "profile_review_notes": None,
             "first_name": first_name,
             "last_name": last_name,
             "profile": {
@@ -63,7 +65,12 @@ class UserModel:
         """Return pending freelancer accounts that should appear in admin verification."""
         return list(
             UserModel._collection().find(
-                {"is_active": True, "role": "freelancer", "status": "pending"},
+                {
+                    "is_active": True,
+                    "role": "freelancer",
+                    "status": "pending",
+                    "profile_status": "pending",
+                },
                 {"password": 0}
             ).sort("created_at", -1)
         )
@@ -129,6 +136,11 @@ class UserModel:
             update_fields['profile.public_email'] = profile_data['public_email']
         if profile_data.get('phone') is not None:
             update_fields['profile.phone'] = profile_data['phone']
+
+        user = UserModel.find_by_id(user_id)
+        if user and user.get("role") == "freelancer":
+            update_fields["profile_status"] = "pending"
+            update_fields["profile_review_notes"] = None
 
         if update_fields:
             update_fields['updated_at'] = datetime.utcnow()

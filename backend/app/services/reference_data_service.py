@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from app.extensions import mongo
 from app.services.reference_data_seed import (
     PROFILE_CATEGORIES,
@@ -45,7 +47,35 @@ class ReferenceDataService:
 
     @staticmethod
     def get_categories():
-        return list(ReferenceDataService._collection("profile_categories").find({}, {"_id": 0}))
+        return list(ReferenceDataService._collection("profile_categories").find({"active": {"$ne": False}}, {"_id": 0}))
+
+    @staticmethod
+    def upsert_category(category_id: str, label: str):
+        category_id = (category_id or "").strip().lower().replace(" ", "-")
+        label = (label or "").strip()
+        if not category_id or not label:
+            return {"error": "id and label are required"}, 400
+
+        doc = {
+            "id": category_id,
+            "label": label,
+            "active": True,
+            "updated_at": datetime.utcnow(),
+        }
+        ReferenceDataService._collection("profile_categories").update_one(
+            {"id": category_id},
+            {"$set": doc, "$setOnInsert": {"created_at": datetime.utcnow()}},
+            upsert=True,
+        )
+        return {"message": "Category saved", "category": doc}, 200
+
+    @staticmethod
+    def disable_category(category_id: str):
+        ReferenceDataService._collection("profile_categories").update_one(
+            {"id": category_id},
+            {"$set": {"active": False, "updated_at": datetime.utcnow()}},
+        )
+        return {"message": "Category disabled"}, 200
 
     @staticmethod
     def get_degrees():
@@ -57,8 +87,43 @@ class ReferenceDataService:
 
     @staticmethod
     def get_skills(limit=5000):
-        docs = list(ReferenceDataService._collection("profile_skills").find({}, {"_id": 0}).limit(limit))
+        docs = list(ReferenceDataService._collection("profile_skills").find({"active": {"$ne": False}}, {"_id": 0}).limit(limit))
         return [doc.get("name") for doc in docs if doc.get("name")]
+
+    @staticmethod
+    def get_skill_docs(limit=5000):
+        return list(ReferenceDataService._collection("profile_skills").find({}, {"_id": 0}).limit(limit))
+
+    @staticmethod
+    def upsert_skill(name: str, categories=None):
+        name = (name or "").strip()
+        if not name:
+            return {"error": "name is required"}, 400
+
+        categories = categories or []
+        if isinstance(categories, str):
+            categories = [item.strip() for item in categories.split(",") if item.strip()]
+
+        doc = {
+            "name": name,
+            "categories": categories,
+            "active": True,
+            "updated_at": datetime.utcnow(),
+        }
+        ReferenceDataService._collection("profile_skills").update_one(
+            {"name": {"$regex": f"^{name}$", "$options": "i"}},
+            {"$set": doc, "$setOnInsert": {"created_at": datetime.utcnow()}},
+            upsert=True,
+        )
+        return {"message": "Tag saved", "tag": doc}, 200
+
+    @staticmethod
+    def disable_skill(name: str):
+        ReferenceDataService._collection("profile_skills").update_one(
+            {"name": {"$regex": f"^{name}$", "$options": "i"}},
+            {"$set": {"active": False, "updated_at": datetime.utcnow()}},
+        )
+        return {"message": "Tag disabled"}, 200
 
     @staticmethod
     def search_skills(query: str = "", category: str = "", limit: int = 50):
@@ -71,6 +136,7 @@ class ReferenceDataService:
         if cat:
             mongo_query["categories"] = cat
 
+        mongo_query["active"] = {"$ne": False}
         docs = list(skills_col.find(mongo_query, {"_id": 0}).limit(2000))
         names = [doc.get("name", "") for doc in docs]
 
@@ -80,4 +146,3 @@ class ReferenceDataService:
         # stable-ish sort for predictable UX
         names = sorted(set(names), key=lambda x: x.lower())
         return names[:limit]
-

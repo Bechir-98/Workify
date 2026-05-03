@@ -239,6 +239,13 @@ const routes: Routes = [
       import('./pages/admin/users-manage/users-manage.module').then(m => m.AdminUsersManagePageModule)
   },
   {
+    path: 'admin/reference-data',
+    canActivate: [AuthGuard],
+    data: { roles: ['admin'] },
+    loadChildren: () =>
+      import('./pages/admin/reference-data/reference-data.module').then(m => m.ReferenceDataPageModule)
+  },
+  {
     path: '',
     redirectTo: 'job-marketplace',
     pathMatch: 'full'

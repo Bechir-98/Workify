@@ -1,6 +1,7 @@
 from bson import ObjectId
 
 from app.models.gig_model import GigModel
+from app.models.offer_model import OfferModel
 from app.models.proposal_model import ProposalModel
 from app.models.user_model import UserModel
 from app.services.hire_service import HireService
@@ -22,10 +23,12 @@ def _serialize_proposal(proposal):
     client = UserModel.find_by_id(str(proposal["client_id"]))
     freelancer = UserModel.find_by_id(str(proposal["freelancer_id"]))
     gig = GigModel.find_by_id(str(proposal["gig_id"])) if proposal.get("gig_id") else None
+    offer = OfferModel.find_by_id(str(proposal["offer_id"])) if proposal.get("offer_id") else None
 
     return {
         "id": str(proposal["_id"]),
         "gig_id": str(proposal["gig_id"]) if proposal.get("gig_id") else None,
+        "offer_id": str(proposal["offer_id"]) if proposal.get("offer_id") else None,
         "title": proposal.get("title"),
         "description": proposal.get("description", ""),
         "budget": proposal.get("budget", 0),
@@ -38,6 +41,11 @@ def _serialize_proposal(proposal):
             "id": str(gig["_id"]),
             "title": gig.get("title"),
         } if gig else None,
+        "offer": {
+            "id": str(offer["_id"]),
+            "title": offer.get("title"),
+            "budget": offer.get("budget", 0),
+        } if offer else None,
     }
 
 
@@ -52,6 +60,9 @@ class ProposalService:
         if current_user.get("role") == "freelancer":
             freelancer_id = str(user_id)
             client_id = data.get("client_id")
+            offer = OfferModel.find_by_id(data.get("offer_id")) if data.get("offer_id") else None
+            if offer:
+                client_id = str(offer["client_id"])
             if not client_id and data.get("client_email"):
                 client = UserModel.find_by_email(data.get("client_email"))
                 client_id = str(client["_id"]) if client else None
@@ -83,6 +94,7 @@ class ProposalService:
             "freelancer_id": str(freelancer_id),
             "client_id": str(client_id),
             "gig_id": data.get("gig_id"),
+            "offer_id": data.get("offer_id"),
             "title": title,
             "description": data.get("description", ""),
             "budget": data.get("budget", 0),

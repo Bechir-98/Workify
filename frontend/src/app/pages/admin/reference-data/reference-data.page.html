@@ -1,0 +1,73 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button fill="clear" (click)="goBack()">Back</ion-button>
+    </ion-buttons>
+    <ion-title>Categories & Tags</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="load()">Refresh</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="reference-page">
+  <section class="reference-shell">
+    <div class="hero-row">
+      <div>
+        <p class="eyebrow">Reference Data</p>
+        <h1>Manage categories and tags</h1>
+        <p>These values are reused by profile setup, gigs, offers, and digital products.</p>
+      </div>
+    </div>
+
+    <div *ngIf="loading" class="state-card">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Loading...</p>
+    </div>
+
+    <div *ngIf="!loading" class="grid">
+      <section class="panel">
+        <h2>Categories</h2>
+        <ion-item>
+          <ion-label position="stacked">Category ID</ion-label>
+          <ion-input [(ngModel)]="categoryForm.id" placeholder="mobile-development"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">Label</ion-label>
+          <ion-input [(ngModel)]="categoryForm.label" placeholder="Mobile Development"></ion-input>
+        </ion-item>
+        <ion-button expand="block" (click)="saveCategory()">Save Category</ion-button>
+
+        <article *ngFor="let category of categories; trackBy: trackByCategory" class="row">
+          <div>
+            <strong>{{ category.label || category.id }}</strong>
+            <span>{{ category.id }}</span>
+          </div>
+          <ion-button fill="clear" color="danger" (click)="disableCategory(category)">Disable</ion-button>
+        </article>
+      </section>
+
+      <section class="panel">
+        <h2>Tags</h2>
+        <ion-item>
+          <ion-label position="stacked">Tag Name</ion-label>
+          <ion-input [(ngModel)]="tagForm.name" placeholder="Ionic"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">Categories</ion-label>
+          <ion-input [(ngModel)]="tagForm.categories" placeholder="mobile-development, backend"></ion-input>
+        </ion-item>
+        <ion-button expand="block" (click)="saveTag()">Save Tag</ion-button>
+
+        <article *ngFor="let tag of tags; trackBy: trackByTag" class="row">
+          <div>
+            <strong>{{ tag.name }}</strong>
+            <span>{{ (tag.categories || []).join(', ') || 'No category' }}</span>
+          </div>
+          <ion-button fill="clear" color="danger" (click)="disableTag(tag)">Disable</ion-button>
+        </article>
+      </section>
+    </div>
+  </section>
+</ion-content>
+

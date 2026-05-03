@@ -11,7 +11,7 @@ type HireTab = 'active' | 'past';
   styleUrls: ['./client-hires.page.scss'],
   standalone: false,
 })
-export class ClientHiresPage {
+export class ClientHiresPage implements OnInit {
   activeTab: HireTab = 'active';
   loading = true;
   error: string | null = null;

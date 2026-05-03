@@ -18,6 +18,8 @@ class VerificationService:
     def create_request_for_user(user):
         if not user or user.get("role") != "freelancer":
             return None
+        if user.get("profile_status") != "pending":
+            return None
 
         user_id = str(user["_id"])
         existing_request = VerificationRequestModel.find_pending_by_freelancer_id(user_id)
@@ -63,6 +65,8 @@ class VerificationService:
                     "last_name": freelancer.get("last_name"),
                     "full_name": full_name or freelancer.get("email", "Freelancer"),
                     "status": freelancer.get("status"),
+                    "profile_status": freelancer.get("profile_status", "draft"),
+                    "profile_review_notes": freelancer.get("profile_review_notes"),
                     "title": profile.get("title"),
                     "bio": profile.get("bio"),
                     "skills": profile.get("skills", []),
@@ -110,7 +114,9 @@ class VerificationService:
         })
 
         UserModel.update_user(freelancer_id, {
-            "status": "active" if status == "approved" else "blocked",
+            "status": "active" if status == "approved" else "pending",
+            "profile_status": "approved" if status == "approved" else "rejected",
+            "profile_review_notes": notes if status == "rejected" else None,
         })
 
         updated_request = VerificationRequestModel.find_by_id(request_id)
@@ -126,6 +132,8 @@ class VerificationService:
             "freelancer": {
                 "id": str(updated_freelancer["_id"]),
                 "status": updated_freelancer.get("status"),
+                "profile_status": updated_freelancer.get("profile_status"),
+                "profile_review_notes": updated_freelancer.get("profile_review_notes"),
                 "email": updated_freelancer.get("email"),
             },
         }, 200

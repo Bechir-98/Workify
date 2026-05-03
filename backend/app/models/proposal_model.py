@@ -19,6 +19,7 @@ class ProposalModel:
             "freelancer_id": ObjectId(proposal_data["freelancer_id"]),
             "client_id": ObjectId(proposal_data["client_id"]),
             "gig_id": ObjectId(proposal_data["gig_id"]) if proposal_data.get("gig_id") else None,
+            "offer_id": ObjectId(proposal_data["offer_id"]) if proposal_data.get("offer_id") else None,
             "title": proposal_data["title"],
             "description": proposal_data.get("description", ""),
             "budget": float(proposal_data.get("budget", 0)),
@@ -74,9 +75,24 @@ class ProposalModel:
         )
 
     @staticmethod
+    def list_for_offer(offer_id, limit=50):
+        return list(
+            ProposalModel._collection()
+            .find({"offer_id": ObjectId(offer_id)})
+            .sort("created_at", -1)
+            .limit(limit)
+        )
+
+    @staticmethod
+    def count_for_offer(offer_id):
+        try:
+            return ProposalModel._collection().count_documents({"offer_id": ObjectId(offer_id)})
+        except Exception:
+            return 0
+
+    @staticmethod
     def update_status(proposal_id, status):
         ProposalModel._collection().update_one(
             {"_id": ObjectId(proposal_id)},
             {"$set": {"status": status, "updated_at": datetime.utcnow()}},
         )
-

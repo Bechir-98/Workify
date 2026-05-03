@@ -8,6 +8,7 @@ from app.models.report_model import ReportModel
 from app.models.user_model import UserModel
 from app.services.product_service import ProductService
 from app.services.payout_service import PayoutService
+from app.services.reference_data_service import ReferenceDataService
 from app.services.verification_service import VerificationService
 
 admin_bp = Blueprint("admin_bp", __name__)
@@ -350,3 +351,52 @@ def admin_update_user(user_id):
     UserModel.update_user(user_id, updates)
     updated = UserModel.find_by_id(user_id)
     return jsonify({"message": "User updated", "user": _serialize_admin_user(updated) if updated else None}), 200
+
+
+@admin_bp.route("/reference-data", methods=["GET"])
+@jwt_required()
+def get_reference_data():
+    if not get_current_admin():
+        return jsonify({"error": "Admin access required"}), 403
+    return jsonify({
+        "categories": ReferenceDataService.get_categories(),
+        "tags": ReferenceDataService.get_skill_docs(),
+    }), 200
+
+
+@admin_bp.route("/reference-data/categories", methods=["POST"])
+@jwt_required()
+def save_category():
+    if not get_current_admin():
+        return jsonify({"error": "Admin access required"}), 403
+    data = request.get_json() or {}
+    result, code = ReferenceDataService.upsert_category(data.get("id"), data.get("label"))
+    return jsonify(result), code
+
+
+@admin_bp.route("/reference-data/categories/<category_id>", methods=["DELETE"])
+@jwt_required()
+def disable_category(category_id):
+    if not get_current_admin():
+        return jsonify({"error": "Admin access required"}), 403
+    result, code = ReferenceDataService.disable_category(category_id)
+    return jsonify(result), code
+
+
+@admin_bp.route("/reference-data/tags", methods=["POST"])
+@jwt_required()
+def save_tag():
+    if not get_current_admin():
+        return jsonify({"error": "Admin access required"}), 403
+    data = request.get_json() or {}
+    result, code = ReferenceDataService.upsert_skill(data.get("name"), data.get("categories", []))
+    return jsonify(result), code
+
+
+@admin_bp.route("/reference-data/tags/<tag_name>", methods=["DELETE"])
+@jwt_required()
+def disable_tag(tag_name):
+    if not get_current_admin():
+        return jsonify({"error": "Admin access required"}), 403
+    result, code = ReferenceDataService.disable_skill(tag_name)
+    return jsonify(result), code

@@ -17,6 +17,8 @@ export interface StoreProduct {
   description: string;
   price: number;
   category: string;
+  version: string;
+  license: string;
   status: string;
   downloads: number;
   rating: number;
@@ -47,6 +49,8 @@ export class StoreService {
     description?: string;
     price: number;
     category?: string;
+    version?: string;
+    license?: string;
     file_url?: string | null;
     preview_url?: string | null;
   }): Observable<any> {
@@ -66,6 +70,8 @@ export class StoreService {
     description?: string;
     price: number;
     category?: string;
+    version?: string;
+    license?: string;
     file_url?: string | null;
     preview_url?: string | null;
   }): Observable<any> {

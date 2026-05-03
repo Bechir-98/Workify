@@ -19,24 +19,61 @@
     <div class="hero-row">
       <div>
         <p class="eyebrow">Proposals and offers</p>
-        <h1>{{ role === 'freelancer' ? 'Manage incoming proposals' : 'Track proposals you sent' }}</h1>
-        <p class="hero-copy">Open a proposal to review its details, status, and available actions.</p>
+        <h1>{{ role === 'freelancer' ? 'Find client projects' : 'Publish projects and review proposals' }}</h1>
+        <p class="hero-copy">Clients publish offers with budget and deadlines. Freelancers respond with proposals tied to a specific offer.</p>
       </div>
-      <button type="button" class="hero-button" (click)="loadProposals()">Refresh</button>
+      <button type="button" class="hero-button" (click)="loadAll()">Refresh</button>
     </div>
 
     <div class="action-row">
-      <button type="button" class="hero-button hero-button--secondary" (click)="createProposal()">New Proposal</button>
+      <button type="button" class="hero-button hero-button--secondary" [class.hero-button--active]="activeView === 'offers'" (click)="setView('offers')">Offers</button>
+      <button type="button" class="hero-button hero-button--secondary" [class.hero-button--active]="activeView === 'proposals'" (click)="setView('proposals')">Proposals</button>
+      <button *ngIf="role === 'client'" type="button" class="hero-button" (click)="toggleOfferForm()">New Offer</button>
+      <button *ngIf="role !== 'client'" type="button" class="hero-button" (click)="createProposal()">Direct Proposal</button>
     </div>
+
+    <form *ngIf="role === 'client' && creatingOffer" class="offer-form" (ngSubmit)="submitOffer()">
+      <label>
+        <span>Title</span>
+        <ion-input name="title" [(ngModel)]="offerForm.title" placeholder="Mobile app redesign"></ion-input>
+      </label>
+      <label>
+        <span>Description</span>
+        <ion-textarea name="description" [(ngModel)]="offerForm.description" rows="4" placeholder="Describe scope, deliverables, and expectations."></ion-textarea>
+      </label>
+      <div class="form-grid">
+        <label>
+          <span>Budget</span>
+          <ion-input name="budget" type="number" [(ngModel)]="offerForm.budget"></ion-input>
+        </label>
+        <label>
+          <span>Deadline</span>
+          <ion-input name="deadline" type="date" [(ngModel)]="offerForm.deadline"></ion-input>
+        </label>
+        <label>
+          <span>Delivery days</span>
+          <ion-input name="delivery_days" type="number" [(ngModel)]="offerForm.delivery_days"></ion-input>
+        </label>
+        <label>
+          <span>Category</span>
+          <ion-input name="category" [(ngModel)]="offerForm.category"></ion-input>
+        </label>
+      </div>
+      <label>
+        <span>Tags</span>
+        <ion-input name="tags" [(ngModel)]="offerForm.tags" placeholder="Ionic, Flask, MongoDB"></ion-input>
+      </label>
+      <ion-button expand="block" type="submit" class="primary-button">Publish Offer</ion-button>
+    </form>
 
     <ion-searchbar
       [value]="searchQuery"
       (ionInput)="onSearchChange($event.detail.value || '')"
-      placeholder="Search proposals"
+      placeholder="Search offers or proposals"
       class="search-bar">
     </ion-searchbar>
 
-    <div class="filter-row">
+    <div class="filter-row" *ngIf="activeView === 'proposals'">
       <button type="button" class="chip" [class.chip--active]="activeFilter === 'all'" (click)="setFilter('all')">All</button>
       <button type="button" class="chip" [class.chip--active]="activeFilter === 'pending'" (click)="setFilter('pending')">Pending</button>
       <button type="button" class="chip" [class.chip--active]="activeFilter === 'accepted'" (click)="setFilter('accepted')">Accepted</button>
@@ -44,7 +81,7 @@
       <button type="button" class="chip" [class.chip--active]="activeFilter === 'withdrawn'" (click)="setFilter('withdrawn')">Withdrawn</button>
     </div>
 
-    <div *ngIf="loading" class="state-card">
+    <div *ngIf="loading && activeView === 'proposals'" class="state-card">
       <ion-spinner name="crescent"></ion-spinner>
       <p>Loading proposals...</p>
     </div>
@@ -52,11 +89,51 @@
     <div *ngIf="!loading && error" class="state-card state-card--error">
       <ion-icon name="alert-circle-outline"></ion-icon>
       <p>{{ error }}</p>
-      <ion-button expand="block" class="primary-button" (click)="loadProposals()">Try again</ion-button>
+      <ion-button expand="block" class="primary-button" (click)="loadAll()">Try again</ion-button>
     </div>
 
-    <div *ngIf="!loading && !error" class="proposal-grid">
-      <article *ngFor="let proposal of filteredProposals; trackBy: trackByProposal" class="proposal-card" (click)="openProposal(proposal)">
+    <div *ngIf="activeView === 'offers' && !error" class="proposal-grid">
+      <article *ngFor="let offer of filteredOffers; trackBy: trackByOffer" class="proposal-card">
+        <div class="proposal-card__top">
+          <span class="proposal-status proposal-status--pending">{{ offer.status }}</span>
+          <strong>${{ offer.budget }}</strong>
+        </div>
+        <h2>{{ offer.title }}</h2>
+        <p>{{ offer.description || 'No description provided.' }}</p>
+        <div class="proposal-meta">
+          <span>{{ offer.category }}</span>
+          <span>{{ offer.delivery_days || 0 }} days</span>
+          <span>{{ offer.deadline ? (offer.deadline | date:'mediumDate') : 'No deadline' }}</span>
+          <span>{{ offer.proposal_count || 0 }} proposals</span>
+        </div>
+        <div class="tag-row" *ngIf="offer.tags?.length">
+          <span *ngFor="let tag of offer.tags">{{ tag }}</span>
+        </div>
+        <div class="card-actions">
+          <ion-button *ngIf="role === 'freelancer'" expand="block" class="primary-button" (click)="respondToOffer(offer)">
+            Send Proposal
+          </ion-button>
+          <ion-button *ngIf="role === 'client'" expand="block" fill="outline" class="secondary-button" (click)="closeOffer(offer)">
+            Close Offer
+          </ion-button>
+        </div>
+      </article>
+
+      <div *ngIf="!filteredOffers.length" class="state-card">
+        <ion-icon name="briefcase-outline"></ion-icon>
+        <p>No offers match this search.</p>
+      </div>
+    </div>
+
+    <div *ngIf="activeView === 'proposals' && !loading && !error" class="proposal-grid">
+      <article
+        *ngFor="let proposal of filteredProposals; trackBy: trackByProposal"
+        class="proposal-card"
+        role="button"
+        tabindex="0"
+        (click)="openProposal(proposal)"
+        (keydown.enter)="openProposal(proposal)"
+        (keydown.space)="openProposal(proposal)">
         <div class="proposal-card__top">
           <span class="proposal-status" [ngClass]="'proposal-status--' + proposal.status">{{ proposal.status }}</span>
           <strong>${{ proposal.budget }}</strong>
@@ -64,7 +141,7 @@
         <h2>{{ proposal.title }}</h2>
         <p>{{ proposal.description || 'No description provided.' }}</p>
         <div class="proposal-meta">
-          <span>{{ proposal.gig?.title || 'Direct proposal' }}</span>
+          <span>{{ proposal.offer?.title || proposal.gig?.title || 'Direct proposal' }}</span>
           <span>{{ proposal.created_at ? (proposal.created_at | date:'mediumDate') : 'Recently' }}</span>
         </div>
       </article>

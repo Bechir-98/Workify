@@ -412,8 +412,13 @@
       </div>
 
       <div class="summary-hero">
-        <h1>Profile ready to review</h1>
-        <p>Your freelancer profile is saved and ready. You can keep refining it anytime, but the core setup is now in place.</p>
+        <h1>Profile submitted for review</h1>
+        <p>Your freelancer profile is saved with status <strong>{{ profileStatus }}</strong>. You can keep refining it anytime before admin approval.</p>
+      </div>
+
+      <div class="summary-banner" *ngIf="profileReviewNotes">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <p>Admin notes: <strong>{{ profileReviewNotes }}</strong></p>
       </div>
 
       <div class="summary-snapshot">

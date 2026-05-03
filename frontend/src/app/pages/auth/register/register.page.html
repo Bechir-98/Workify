@@ -21,8 +21,12 @@
     <div class="role-cards">
       <div
         class="role-card"
+        role="button"
+        tabindex="0"
         [class.selected]="selectedRole === 'freelancer'"
         (click)="selectRole('freelancer')"
+        (keydown.enter)="selectRole('freelancer')"
+        (keydown.space)="selectRole('freelancer')"
       >
         <div class="role-icon">
           <ion-icon name="briefcase-outline"></ion-icon>
@@ -35,8 +39,12 @@
 
       <div
         class="role-card"
+        role="button"
+        tabindex="0"
         [class.selected]="selectedRole === 'client'"
         (click)="selectRole('client')"
+        (keydown.enter)="selectRole('client')"
+        (keydown.space)="selectRole('client')"
       >
         <div class="role-icon">
           <ion-icon name="person-outline"></ion-icon>
@@ -47,6 +55,23 @@
         </div>
       </div>
 
+      <div
+        class="role-card"
+        role="button"
+        tabindex="0"
+        [class.selected]="selectedRole === 'admin'"
+        (click)="selectRole('admin')"
+        (keydown.enter)="selectRole('admin')"
+        (keydown.space)="selectRole('admin')"
+      >
+        <div class="role-icon">
+          <ion-icon name="shield-checkmark-outline"></ion-icon>
+        </div>
+        <div class="role-info">
+          <span class="role-title">Admin</span>
+          <span class="role-desc">Requires invite code</span>
+        </div>
+      </div>
 
     </div>
 
@@ -77,8 +102,25 @@
         <ion-icon
           [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"
           class="eye-icon"
+          role="button"
+          tabindex="0"
+          aria-label="Toggle password visibility"
           (click)="togglePassword()"
+          (keydown.enter)="togglePassword()"
+          (keydown.space)="togglePassword()"
         ></ion-icon>
+      </div>
+
+      <div class="input-wrapper" *ngIf="selectedRole === 'admin'">
+        <ion-icon name="key-outline" class="input-icon"></ion-icon>
+        <input
+          type="text"
+          placeholder="Admin Invite Code"
+          class="custom-input"
+          name="adminInviteCode"
+          [(ngModel)]="adminInviteCode"
+          [required]="selectedRole === 'admin'"
+        />
       </div>
 
       <button

@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { ToastController } from '@ionic/angular';
 import { AuthService } from '../../services/api/auth/auth.service';
+import { OfferItem, OffersService } from '../../services/api/offers/offers.service';
 import { ProposalItem, ProposalsService } from '../../services/api/proposals/proposals.service';
 
 @Component({
@@ -15,16 +17,35 @@ export class OffersPage implements OnInit {
   searchQuery = '';
   activeFilter: 'all' | 'pending' | 'accepted' | 'rejected' | 'withdrawn' = 'all';
   proposals: ProposalItem[] = [];
+  offers: OfferItem[] = [];
   role = this.authService.getStoredUserRole();
+  activeView: 'offers' | 'proposals' = this.role === 'client' ? 'proposals' : 'offers';
+  creatingOffer = false;
+  offerForm = {
+    title: '',
+    description: '',
+    budget: 500,
+    deadline: '',
+    delivery_days: 14,
+    category: 'General',
+    tags: '',
+  };
 
   constructor(
     private readonly proposalsService: ProposalsService,
+    private readonly offersService: OffersService,
     private readonly authService: AuthService,
     private readonly router: Router,
+    private readonly toastController: ToastController,
   ) {}
 
   ngOnInit(): void {
+    this.loadAll();
+  }
+
+  loadAll(): void {
     this.loadProposals();
+    this.loadOffers();
   }
 
   loadProposals(): void {
@@ -40,6 +61,23 @@ export class OffersPage implements OnInit {
         console.error('Failed to load proposals:', error);
         this.error = 'Unable to load proposals right now.';
         this.loading = false;
+      },
+    });
+  }
+
+  loadOffers(): void {
+    const request$ = this.role === 'client' ? this.offersService.getMyOffers() : this.offersService.getOffers();
+
+    request$.subscribe({
+      next: (response) => {
+        this.offers = response.offers || [];
+      },
+      error: (error) => {
+        console.error('Failed to load offers:', error);
+        if (this.activeView === 'offers') {
+          this.error = 'Unable to load offers right now.';
+          this.loading = false;
+        }
       },
     });
   }
@@ -71,6 +109,84 @@ export class OffersPage implements OnInit {
     void this.router.navigateByUrl('/new-proposal');
   }
 
+  respondToOffer(offer: OfferItem): void {
+    void this.router.navigate(['/new-proposal'], {
+      queryParams: {
+        offerId: offer.id,
+        title: offer.title,
+        budget: offer.budget,
+      },
+    });
+  }
+
+  setView(view: 'offers' | 'proposals'): void {
+    this.activeView = view;
+  }
+
+  toggleOfferForm(): void {
+    this.creatingOffer = !this.creatingOffer;
+  }
+
+  submitOffer(): void {
+    const title = this.offerForm.title.trim();
+    const description = this.offerForm.description.trim();
+    const budget = Number(this.offerForm.budget || 0);
+    if (!title || !description || budget <= 0) {
+      void this.presentToast('Title, description, and budget are required.', 'danger');
+      return;
+    }
+
+    this.offersService.createOffer({
+      title,
+      description,
+      budget,
+      deadline: this.offerForm.deadline || null,
+      delivery_days: Number(this.offerForm.delivery_days || 0),
+      category: this.offerForm.category.trim() || 'General',
+      tags: this.offerForm.tags.split(',').map((tag) => tag.trim()).filter(Boolean),
+    }).subscribe({
+      next: async () => {
+        this.creatingOffer = false;
+        this.offerForm = {
+          title: '',
+          description: '',
+          budget: 500,
+          deadline: '',
+          delivery_days: 14,
+          category: 'General',
+          tags: '',
+        };
+        this.loadOffers();
+        await this.presentToast('Offer published.');
+      },
+      error: async (error) => {
+        console.error('Failed to create offer:', error);
+        await this.presentToast(error?.error?.error || 'Unable to publish offer.', 'danger');
+      },
+    });
+  }
+
+  closeOffer(offer: OfferItem): void {
+    this.offersService.closeOffer(offer.id).subscribe({
+      next: async () => {
+        this.offers = this.offers.filter((item) => item.id !== offer.id);
+        await this.presentToast('Offer closed.');
+      },
+      error: async () => {
+        await this.presentToast('Unable to close offer.', 'danger');
+      },
+    });
+  }
+
+  get filteredOffers(): OfferItem[] {
+    const query = this.searchQuery.trim().toLowerCase();
+    return this.offers.filter((offer) => {
+      return !query || [offer.title, offer.description, offer.category, ...(offer.tags || [])]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(query));
+    });
+  }
+
   goToStore(): void {
     void this.router.navigateByUrl('/store');
   }
@@ -86,5 +202,19 @@ export class OffersPage implements OnInit {
 
   trackByProposal(_: number, proposal: ProposalItem): string {
     return proposal.id;
+  }
+
+  trackByOffer(_: number, offer: OfferItem): string {
+    return offer.id;
+  }
+
+  private async presentToast(message: string, color: 'success' | 'danger' = 'success'): Promise<void> {
+    const toast = await this.toastController.create({
+      message,
+      duration: 2400,
+      position: 'top',
+      color,
+    });
+    await toast.present();
   }
 }

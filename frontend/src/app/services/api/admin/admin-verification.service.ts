@@ -17,6 +17,8 @@ export interface AdminVerificationRequest {
     last_name?: string;
     full_name: string;
     status: string;
+    profile_status?: string;
+    profile_review_notes?: string | null;
     title?: string;
     bio?: string;
     skills?: string[];

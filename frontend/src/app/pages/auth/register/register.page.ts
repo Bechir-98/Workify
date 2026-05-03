@@ -14,6 +14,7 @@ import { User } from '../../../models/user.model';
 export class RegisterPage {
   user: User = { email: '', password: '', role: 'freelancer' };
   selectedRole: User['role'] = 'freelancer';
+  adminInviteCode = '';
   showPassword = false;
   loading = false;
 
@@ -43,6 +44,7 @@ export class RegisterPage {
     const payload: User = {
       ...this.user,
       role: this.selectedRole,
+      admin_code: this.selectedRole === 'admin' ? this.adminInviteCode : undefined,
     };
 
     this.authService.register(payload).subscribe({

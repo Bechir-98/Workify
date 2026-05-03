@@ -12,6 +12,8 @@ interface PurchaseItem {
   product?: {
     id: string;
     title: string;
+    version?: string | null;
+    license?: string | null;
     preview_url?: string | null;
     file_url?: string | null;
   } | null;
@@ -85,4 +87,3 @@ export class PurchasesPage implements OnInit {
     return item.id;
   }
 }
-

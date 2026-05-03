@@ -70,6 +70,8 @@
         <h2>{{ product.title }}</h2>
         <p>{{ product.description }}</p>
         <div class="product-meta">
+          <span>v{{ product.version || '1.0.0' }}</span>
+          <span>{{ product.license || 'Standard' }}</span>
           <span>{{ product.rating || 0 }}/5</span>
           <span>{{ product.downloads || 0 }} downloads</span>
         </div>

@@ -15,7 +15,7 @@
   <section class="create-shell">
     <div class="hero-copy">
       <p class="eyebrow">Compose offer</p>
-      <h1>{{ role === 'freelancer' ? 'Send a proposal to a client' : 'Invite a freelancer to work' }}</h1>
+      <h1>{{ offerId ? 'Respond to a client offer' : (role === 'freelancer' ? 'Send a proposal to a client' : 'Invite a freelancer to work') }}</h1>
       <p>Fill in the details below to create a proposal that the other side can review immediately.</p>
     </div>
 
@@ -35,7 +35,7 @@
         <ion-input type="number" formControlName="budget" placeholder="1200"></ion-input>
       </label>
 
-      <label class="field">
+      <label class="field" *ngIf="!offerId">
         <span>{{ role === 'freelancer' ? 'Client email' : 'Freelancer email' }}</span>
         <ion-input formControlName="targetEmail" type="email" placeholder="name@example.com"></ion-input>
       </label>
@@ -54,4 +54,3 @@
     </form>
   </section>
 </ion-content>
-

@@ -14,6 +14,7 @@ from .routes.reports_routes import reports_bp
 from .routes.hires_routes import hires_bp
 from .routes.payouts_routes import payouts_bp
 from .routes.proposals_routes import proposals_bp
+from .routes.offers_routes import offers_bp
 from .routes.reviews_routes import reviews_bp
 from .socket_events import register_socket_events
 from .services.reference_data_service import ReferenceDataService
@@ -39,6 +40,7 @@ def create_app():
     app.register_blueprint(reports_bp, url_prefix='/api/reports')
     app.register_blueprint(hires_bp, url_prefix='/api/hires')
     app.register_blueprint(payouts_bp, url_prefix='/api/payouts')
+    app.register_blueprint(offers_bp, url_prefix='/api/offers')
     app.register_blueprint(proposals_bp, url_prefix='/api/proposals')
     app.register_blueprint(reviews_bp, url_prefix='/api/reviews')
 

@@ -1,7 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { IonicModule } from '@ionic/angular';
 import { of } from 'rxjs';
 import { ChatPage } from './chat.page';
+import { AuthService } from '../../../services/api/auth/auth.service';
 import { MessagesService } from '../../../services/api/messages/messages.service';
 import { MessagesSocketService } from '../../../services/realtime/messages-socket.service';
 
@@ -9,9 +13,10 @@ describe('ChatPage', () => {
   let component: ChatPage;
   let fixture: ComponentFixture<ChatPage>;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       declarations: [ChatPage],
+      imports: [FormsModule, HttpClientTestingModule, IonicModule.forRoot()],
       providers: [
         {
           provide: ActivatedRoute,
@@ -33,6 +38,14 @@ describe('ChatPage', () => {
           },
         },
         {
+          provide: AuthService,
+          useValue: {
+            getAuthHeaders: () => ({}),
+            getStoredUserRole: () => 'freelancer',
+            logout: () => undefined,
+          },
+        },
+        {
           provide: MessagesSocketService,
           useValue: {
             connect: () => undefined,
@@ -49,7 +62,7 @@ describe('ChatPage', () => {
           },
         },
       ],
-    });
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ChatPage);
     component = fixture.componentInstance;

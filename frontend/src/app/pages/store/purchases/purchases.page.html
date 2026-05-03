@@ -43,6 +43,7 @@
           <strong>${{ item.amount }}</strong>
         </div>
         <h2>{{ item.product?.title || 'Product' }}</h2>
+        <p class="purchase-copy">Version: {{ item.product?.version || '1.0.0' }} | Product license: {{ item.product?.license || 'Standard' }}</p>
         <p class="purchase-copy">License: {{ item.license_key || 'N/A' }}</p>
         <div class="purchase-actions">
           <ion-button expand="block" class="primary-button" (click)="openProduct(item)">
@@ -61,4 +62,3 @@
     </div>
   </section>
 </ion-content>
-

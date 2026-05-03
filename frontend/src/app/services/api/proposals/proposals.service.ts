@@ -17,9 +17,16 @@ export interface ProposalGig {
   title: string;
 }
 
+export interface ProposalOffer {
+  id: string;
+  title: string;
+  budget: number;
+}
+
 export interface ProposalItem {
   id: string;
   gig_id?: string | null;
+  offer_id?: string | null;
   title: string;
   description?: string;
   budget: number;
@@ -29,6 +36,7 @@ export interface ProposalItem {
   client?: ProposalUser | null;
   freelancer?: ProposalUser | null;
   gig?: ProposalGig | null;
+  offer?: ProposalOffer | null;
 }
 
 @Injectable({
@@ -64,6 +72,7 @@ export class ProposalsService {
     freelancer_id?: string;
     freelancer_email?: string;
     gig_id?: string;
+    offer_id?: string;
   }): Observable<{ proposal: ProposalItem }> {
     return this.http.post<{ proposal: ProposalItem }>(
       this.url,

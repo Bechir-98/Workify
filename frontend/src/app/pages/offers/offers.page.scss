@@ -96,10 +96,44 @@ ion-content.offers-page {
   color: var(--accent);
 }
 
+.hero-button--active {
+  outline: 2px solid rgba(37, 99, 235, 0.28);
+}
+
 .action-row {
   display: flex;
+  gap: 10px;
   justify-content: flex-end;
   margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.offer-form {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border-radius: 24px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.05);
+}
+
+.offer-form label {
+  display: grid;
+  gap: 6px;
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.offer-form label span {
+  font-size: 13px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .search-bar {
@@ -216,6 +250,39 @@ ion-content.offers-page {
   font-weight: 700;
 }
 
+.tag-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.tag-row span {
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #f8fafc;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.card-actions {
+  margin-top: 16px;
+}
+
+.primary-button {
+  --background: #0f172a;
+  --background-hover: #111827;
+  --color: #fff;
+  font-weight: 800;
+}
+
+.secondary-button {
+  --border-color: rgba(37, 99, 235, 0.25);
+  --color: var(--accent);
+  font-weight: 800;
+}
+
 @media (max-width: 720px) {
   .hero-row,
   .proposal-grid {
@@ -224,5 +291,9 @@ ion-content.offers-page {
 
   .hero-row {
     flex-direction: column;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
   }
 }

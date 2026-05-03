@@ -19,6 +19,8 @@ export class SubmitProductPage {
     description: '',
     price: 19,
     category: 'General',
+    version: '1.0.0',
+    license: 'Standard',
     preview_url: '',
     file_url: '',
   };
@@ -50,6 +52,8 @@ export class SubmitProductPage {
           description: product.description || '',
           price: Number(product.price || 0) || 19,
           category: product.category || 'General',
+          version: product.version || '1.0.0',
+          license: product.license || 'Standard',
           preview_url: product.preview_url || '',
           file_url: product.file_url || '',
         };
@@ -80,6 +84,8 @@ export class SubmitProductPage {
       description: this.product.description?.trim() || '',
       price,
       category: this.product.category?.trim() || 'General',
+      version: this.product.version?.trim() || '1.0.0',
+      license: this.product.license?.trim() || 'Standard',
       preview_url: this.product.preview_url?.trim() || null,
       file_url: this.product.file_url?.trim() || null,
     };

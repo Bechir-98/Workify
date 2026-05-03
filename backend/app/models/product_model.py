@@ -21,6 +21,8 @@ class ProductModel:
             "description": product_data.get("description", ""),
             "price": float(product_data.get("price", 0)),
             "category": product_data.get("category", "General"),
+            "version": product_data.get("version", "1.0.0"),
+            "license": product_data.get("license", "Standard"),
             "file_url": product_data.get("file_url"),
             "preview_url": product_data.get("preview_url"),
             "status": product_data.get("status", "pending"),

@@ -5,7 +5,10 @@ export interface User {
   first_name?: string;
   last_name?: string;
   role?: string;
+  admin_code?: string;
   status?: string;
+  profile_status?: string;
+  profile_review_notes?: string;
   profile?: {
     bio?: string;
     skills?: string[];

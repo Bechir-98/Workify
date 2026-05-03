@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app.models.user_model import UserModel
+from app.services.verification_service import VerificationService
 
 users_bp = Blueprint('users_bp', __name__)
 
@@ -13,6 +14,8 @@ def serialize_user(user):
         'last_name': user.get('last_name'),
         'role': user.get('role'),
         'status': user.get('status'),
+        'profile_status': user.get('profile_status'),
+        'profile_review_notes': user.get('profile_review_notes'),
         'profile': user.get('profile', {}),
     }
 
@@ -70,4 +73,5 @@ def update_profile():
     UserModel.update_profile(user_id, profile_updates)
 
     updated_user = UserModel.find_by_id(user_id)
+    VerificationService.create_request_for_user(updated_user)
     return jsonify({'message': 'Profile updated', 'user': serialize_user(updated_user)}), 200

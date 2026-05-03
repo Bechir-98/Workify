@@ -113,7 +113,7 @@ export class GigDetailPage implements OnInit {
   }
 
   goBack() {
-    this.router.navigate(['/job-marketplace']);
+    this.router.navigate(['/home']);
   }
 
   get canReport(): boolean {

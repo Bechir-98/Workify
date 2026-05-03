@@ -396,209 +396,329 @@ ion-buttons[slot="end"] {
   }
 }
 
-// ==================== CLIENT GIGS BROWSE ====================
 .gigs-browse-container {
   padding: var(--page-padding);
 
-  .search-section {
-    margin-bottom: 1.5rem;
+  .market-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
 
-    .browse-title {
-      font-size: 1.5rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+    h1 {
+      margin: 0;
       color: #0f172a;
-      margin: 0 0 1rem 0;
+      font-size: 1.6rem;
+      font-weight: 800;
     }
   }
 
-  ion-searchbar {
-    --background: white;
-    --border-radius: 1.5rem;
+  .market-eyebrow {
+    margin: 0 0 0.25rem;
+    color: #2563eb;
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  .search-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 1.25rem;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
     --box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    --placeholder-color: #cbd5e1;
-    margin: 0 0 1.5rem 0;
+  }
+
+  .market-search {
+    --background: #f8fafc;
+    --border-radius: 999px;
+    --box-shadow: none;
     padding: 0;
-
-    ion-input {
-      font-weight: 500;
-    }
+    margin-bottom: 0.75rem;
   }
 
-  // Category Filter
-  .category-filter {
-    margin-bottom: 1.5rem;
+  .categories {
+    display: flex;
+    gap: 0.5rem;
     overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
 
-    ion-segment {
-      --background: transparent;
-      background: transparent;
-      display: flex;
-      gap: 0.75rem;
-      margin-bottom: 1rem;
-
-      &::after {
-        display: none;
-      }
-    }
-
-    .segment-button {
-      --background: white;
-      --background-checked: #2563eb;
-      --background-hover: #f1f5f9;
-      --background-hover-opacity: 1;
-      --color: #64748b;
-      --color-checked: white;
-      --border-radius: 9999px;
-      --padding-top: 0.5rem;
-      --padding-bottom: 0.5rem;
-      --padding-start: 1.25rem;
-      --padding-end: 1.25rem;
-      border: 1px solid #e2e8f0;
-      font-size: 0.875rem;
-      font-weight: 700;
-      transition: all 0.2s ease;
-
-      &.segment-button-checked {
-        border: none;
-      }
-
-      &:hover:not(.segment-button-checked) {
-        border-color: #cbd5e1;
-      }
+    &::-webkit-scrollbar {
+      display: none;
     }
   }
 
-  // Gigs Grid
-  .gigs-grid {
+  .market-list {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1rem;
+  }
 
-    .gig-browse-card {
-      margin: 0;
-      border-radius: 1.5rem;
-      overflow: hidden;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  .market-gig-card {
+    margin: 0;
+    border-radius: 1rem;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 2px 12px rgba(29, 78, 216, 0.12);
 
-      .gig-image {
-        width: 100%;
-        height: 11rem;
-        object-fit: cover;
-        display: block;
-      }
+    .market-gig-image {
+      height: 8.5rem;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
 
-      .gig-rating {
-        position: absolute;
-        top: 0.75rem;
-        right: 0.75rem;
+    .rating-badge {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      border-radius: 999px;
+      color: #1f2937;
+      font-weight: 800;
+    }
+
+    .hire-quick-btn {
+      position: absolute;
+      left: 0.75rem;
+      bottom: 0.75rem;
+      --background: rgba(15, 23, 42, 0.88);
+      --color: #ffffff;
+      --border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    ion-card-header {
+      padding: 1rem 1rem 0.5rem;
+    }
+
+    ion-card-title {
+      color: #0f172a;
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    ion-card-subtitle {
+      margin-top: 0.25rem;
+      color: #64748b;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .market-gig-head,
+    .market-gig-meta,
+    .seller-row {
+      display: flex;
+      align-items: center;
+    }
+
+    .market-gig-head {
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .delivery-pill {
+      flex-shrink: 0;
+      color: #2563eb;
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      border-radius: 999px;
+      padding: 0.35rem 0.6rem;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+
+    .market-gig-meta {
+      justify-content: space-between;
+      gap: 0.75rem;
+      color: #0f172a;
+      font-size: 0.85rem;
+      font-weight: 800;
+
+      div {
         display: flex;
         align-items: center;
-        gap: 0.25rem;
-        background: rgba(255, 255, 255, 0.95);
-        padding: 0.25rem 0.5rem;
-        border-radius: 0.5rem;
-        backdrop-filter: blur(8px);
-        font-size: 0.75rem;
-        font-weight: 700;
-
-        ion-icon {
-          font-size: 0.875rem;
-          color: #f59e0b;
-        }
-      }
-
-      .gig-content {
-        padding: 1rem;
-        position: relative;
-
-        .freelancer-info {
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-          margin-bottom: 0.75rem;
-
-          .freelancer-avatar {
-            width: 1.5rem;
-            height: 1.5rem;
-            border-radius: 50%;
-            background: #e2e8f0;
-          }
-
-          .freelancer-name {
-            font-size: 0.75rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: #64748b;
-          }
-        }
-
-        .gig-browse-title {
-          font-size: 1.125rem;
-          font-weight: 700;
-          line-height: 1.4;
-          margin: 0 0 1rem 0;
-          color: #0f172a;
-          transition: color 0.2s ease;
-        }
-
-        .gig-footer {
-          display: flex;
-          justify-content: space-between;
-          align-items: flex-end;
-          padding-top: 0.75rem;
-          border-top: 1px solid #e2e8f0;
-
-          .delivery-info {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.75rem;
-            color: #94a3b8;
-
-            ion-icon {
-              font-size: 1rem;
-            }
-
-            .delivery-text {
-              font-weight: 500;
-            }
-          }
-
-          .price-info {
-            text-align: right;
-
-            .price-label {
-              font-size: 0.625rem;
-              font-weight: 700;
-              text-transform: uppercase;
-              color: #94a3b8;
-              margin: 0;
-            }
-
-            .price-amount {
-              font-size: 1.25rem;
-              font-weight: 800;
-              color: #2563eb;
-              margin: 0;
-            }
-          }
-        }
-      }
-
-      &:hover {
-        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
-        transform: translateY(-4px);
-
-        .gig-browse-title {
-          color: #2563eb;
-        }
+        gap: 0.35rem;
       }
     }
+
+    .seller-row {
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+      color: #475569;
+      font-size: 0.85rem;
+      font-weight: 700;
+
+      ion-avatar {
+        width: 2rem;
+        height: 2rem;
+      }
+    }
+  }
+
+  .no-results {
+    text-align: center;
+    color: #64748b;
+    padding: 2rem 1rem;
+
+    ion-icon {
+      font-size: 2rem;
+      color: #94a3b8;
+    }
+
+    h3 {
+      margin: 0.75rem 0 0.25rem;
+      color: #0f172a;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+}
+
+.gig-detail-modal {
+  .gig-detail-content {
+    --background: #ffffff;
+  }
+
+  .detail-image {
+    height: 14rem;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+  }
+
+  .rating-badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 999px;
+    color: #1f2937;
+    font-weight: 800;
+  }
+
+  .detail-body {
+    padding: 1.25rem 1rem 2rem;
+  }
+
+  .detail-title-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+
+    h1 {
+      margin: 0;
+      color: #0f172a;
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    p {
+      margin: 0.35rem 0 0;
+      color: #64748b;
+      font-weight: 700;
+    }
+
+    strong {
+      color: #2563eb;
+      font-size: 1.25rem;
+      white-space: nowrap;
+    }
+  }
+
+  section {
+    margin-bottom: 1.25rem;
+
+    h2 {
+      margin: 0 0 0.5rem;
+      color: #0f172a;
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    p {
+      margin: 0;
+      color: #475569;
+      line-height: 1.55;
+    }
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+
+    div {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.75rem;
+      padding: 0.75rem;
+      color: #475569;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    ion-icon {
+      color: #2563eb;
+      font-size: 1.1rem;
+    }
+  }
+
+  .seller-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.85rem;
+    padding: 0.85rem;
+
+    ion-avatar {
+      width: 3rem;
+      height: 3rem;
+    }
+
+    strong {
+      color: #0f172a;
+    }
+
+    p {
+      margin-top: 0.2rem;
+      font-size: 0.8rem;
+    }
+  }
+
+  .contact-button {
+    --background: #2563eb;
+    --background-activated: #1d4ed8;
+    --background-hover: #1d4ed8;
+    --color: #ffffff;
+    --border-radius: 0.75rem;
+    font-weight: 800;
+  }
+
+  .contact-note {
+    display: block;
+    margin-top: 0.75rem;
+    text-align: center;
+    font-size: 0.8rem;
   }
 }
 

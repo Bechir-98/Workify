@@ -4,6 +4,8 @@ import { EarningsData, FreelancerGig, HomeGig, Proposal } from '../../models/hom
 import { HomeService } from '../../services/api/home/home.service';
 import { AuthService } from '../../services/api/auth/auth.service';
 import { ToastController } from '@ionic/angular';
+import { GigService } from '../../services/api/gig/gig.service';
+import { MessagesService } from '../../services/api/messages/messages.service';
 
 
 @Component({
@@ -36,12 +38,17 @@ export class HomePage implements OnInit {
 
   loading = true;
   error: string | null = null;
+  selectedGig: HomeGig | null = null;
+  isDetailModalOpen = false;
+  contactBusy = false;
 
   constructor(
     private router: Router,
     private homeService: HomeService,
     private authService: AuthService,
     private toastController: ToastController,
+    private gigService: GigService,
+    private messagesService: MessagesService,
   ) {}
 
   ngOnInit() {
@@ -89,7 +96,7 @@ export class HomePage implements OnInit {
 
     this.homeService.getDashboardData().subscribe({
       next: (response) => {
-        this.gigs = response.gigs || [];
+        this.gigs = (response.gigs || []).map((gig) => this.normalizeGig(gig));
         this.earnings = response.earnings || { balance: 0, userName: '' };
         this.activeGigs = response.activeGigs || [];
         this.recentProposals = response.recentProposals || [];
@@ -114,11 +121,112 @@ export class HomePage implements OnInit {
 
   onSearchChange(query: string) {
     this.searchQuery = query;
-    // Could filter gigs based on search
   }
 
   onGigClick(gig: HomeGig) {
-    this.router.navigate(['/gig-detail', gig.id]);
+    this.selectedGig = gig;
+    this.isDetailModalOpen = true;
+
+    this.gigService.getGigById(gig.id).subscribe({
+      next: (response) => {
+        this.selectedGig = this.normalizeGig(response.gig || gig);
+      },
+      error: () => {
+        void this.presentToast('Showing limited gig details. Contact is unavailable until the gig loads.');
+      },
+    });
+  }
+
+  get filteredClientGigs(): HomeGig[] {
+    const query = this.searchQuery.trim().toLowerCase();
+    return this.gigs.filter((gig) => {
+      const matchesCategory = this.activeCategory === 'All' || gig.category === this.activeCategory;
+      const matchesQuery = !query || [
+        gig.title,
+        gig.description || '',
+        gig.category,
+        gig.freelancerName || gig.freelancer?.name || '',
+        gig.location || '',
+      ].some((value) => value.toLowerCase().includes(query));
+
+      return matchesCategory && matchesQuery;
+    });
+  }
+
+  closeGigDetails(): void {
+    this.isDetailModalOpen = false;
+    this.selectedGig = null;
+    this.contactBusy = false;
+  }
+
+  async openContact(): Promise<void> {
+    const gig = this.selectedGig;
+    const freelancerId = gig?.freelancer?.id;
+    if (!gig || !freelancerId || this.contactBusy) {
+      return;
+    }
+
+    if (!this.authService.isLoggedIn()) {
+      this.closeGigDetails();
+      await this.router.navigate(['/login'], { queryParams: { returnUrl: '/home' } });
+      return;
+    }
+
+    this.contactBusy = true;
+    const currentUserId = localStorage.getItem('userId') || '';
+    this.messagesService.startConversation(currentUserId, freelancerId).subscribe({
+      next: (response) => {
+        const otherUser = response.other_user || {};
+        this.closeGigDetails();
+        void this.router.navigate(['/chat', response.conversation_id], {
+          queryParams: {
+            recipientId: otherUser.id || freelancerId,
+            name: `${otherUser.first_name || ''} ${otherUser.last_name || ''}`.trim() || otherUser.email || gig.freelancerName || 'Freelancer',
+            avatar: otherUser.avatar || gig.freelancer?.avatar || '',
+            isOnline: otherUser.is_online ?? false,
+          },
+        });
+      },
+      error: async () => {
+        this.contactBusy = false;
+        await this.presentToast('Unable to start a conversation right now.');
+      },
+    });
+  }
+
+  get canContactSelectedGig(): boolean {
+    return this.userRole === 'client' && !!this.selectedGig?.freelancer?.id && this.authService.isLoggedIn();
+  }
+
+  private normalizeGig(gig: any): HomeGig {
+    const freelancer = gig.freelancer || {};
+    const delivery = gig.delivery || (gig.deliveryDays ? `${gig.deliveryDays} days` : '3 days');
+    const deliveryDays = Number(String(delivery).split(' ')[0]) || Number(gig.deliveryDays || 3);
+
+    return {
+      ...gig,
+      id: gig.id || gig._id || '',
+      title: gig.title || '',
+      description: gig.description || '',
+      freelancerName: freelancer.name || gig.freelancerName || gig.freelancer_name || 'Freelancer',
+      freelancerSeed: gig.freelancerSeed || freelancer.name || gig.freelancerName || 'Freelancer',
+      freelancer: {
+        id: freelancer.id || gig.freelancer_id || '',
+        name: freelancer.name || gig.freelancerName || gig.freelancer_name || 'Freelancer',
+        avatar: freelancer.avatar || gig.freelancer_avatar || '',
+      },
+      image: gig.image || 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80',
+      rating: Number(gig.rating ?? 0),
+      delivery,
+      deliveryDays,
+      price: Number(gig.price ?? 0),
+      category: gig.category || 'General',
+      location: gig.location || 'Remote',
+      tags: Array.isArray(gig.tags) ? gig.tags : [],
+      views: Number(gig.views ?? 0),
+      orders: Number(gig.orders ?? 0),
+      created_at: gig.created_at || '',
+    };
   }
 
   // Freelancer methods

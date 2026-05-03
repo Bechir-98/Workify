@@ -130,68 +130,166 @@
     </div>
   </div>
 
-  <!-- CLIENT GIGS BROWSE VIEW -->
   <div *ngIf="userRole === 'client'" class="gigs-browse-container">
-    <!-- Header & Search -->
-    <div class="search-section">
-      <h1 class="browse-title">Explore Gigs</h1>
-      <ion-searchbar 
+    <div class="market-header">
+      <div>
+        <p class="market-eyebrow">Gigs marketplace</p>
+        <h1>Explore services</h1>
+      </div>
+      <ion-button fill="outline" size="small" (click)="onOpenStore()">
+        <ion-icon name="bag-handle-outline" slot="start"></ion-icon>
+        Store
+      </ion-button>
+    </div>
+
+    <div class="search-panel">
+      <ion-searchbar
         [value]="searchQuery"
-        (ionChange)="onSearchChange($event.detail.value || '')"
-        placeholder="Search services..."
-        class="search-bar">
+        (ionInput)="onSearchChange($event.detail.value || '')"
+        placeholder="Search services, sellers, categories"
+        class="market-search">
       </ion-searchbar>
-    </div>
 
-    <!-- Category Filter -->
-    <div class="category-filter">
-      <ion-segment 
-        [value]="activeCategory"
-        (ionChange)="onCategorySelect($event);"
-        class="segment-tabs">
-        <ion-segment-button 
+      <div class="categories">
+        <ion-chip
           *ngFor="let category of categories"
-          [value]="category"
-          class="segment-button">
-          {{ category }}
-        </ion-segment-button>
-      </ion-segment>
+          [color]="activeCategory === category ? 'primary' : 'light'"
+          (click)="activeCategory = category">
+          <ion-label>{{ category }}</ion-label>
+        </ion-chip>
+      </div>
     </div>
 
-    <!-- Gigs Grid -->
-    <div class="gigs-grid">
-      <ion-card 
-        *ngFor="let gig of gigs" 
-        class="gig-browse-card"
+    <div class="market-list">
+      <ion-card
+        *ngFor="let gig of filteredClientGigs"
+        class="market-gig-card"
         (click)="onGigClick(gig)">
-        <img [src]="gig.image" class="gig-image" />
-        
-        <div class="gig-rating">
-          <ion-icon name="star"></ion-icon>
-          <span>{{ gig.rating }}</span>
+        <div class="market-gig-image" [style.background-image]="'url(' + gig.image + ')'">
+          <ion-badge color="warning" class="rating-badge">
+            <ion-icon name="star"></ion-icon>
+            {{ gig.rating }}
+          </ion-badge>
+          <ion-button class="hire-quick-btn" size="small" type="button" (click)="onGigClick(gig); $event.stopPropagation()">
+            Hire
+          </ion-button>
         </div>
 
-        <ion-card-content class="gig-content">
-          <div class="freelancer-info">
-            <img [src]="'https://api.dicebear.com/7.x/avataaars/svg?seed=' + gig.freelancerSeed"
-              class="freelancer-avatar" />
-            <span class="freelancer-name">{{ gig.freelancerName }}</span>
+        <ion-card-header>
+          <div class="market-gig-head">
+            <div>
+              <ion-card-title>{{ gig.title }}</ion-card-title>
+              <ion-card-subtitle>{{ gig.category }}</ion-card-subtitle>
+            </div>
+            <span class="delivery-pill">{{ gig.delivery || (gig.deliveryDays + ' days') }}</span>
+          </div>
+        </ion-card-header>
+
+        <ion-card-content>
+          <div class="market-gig-meta">
+            <div>
+              <ion-icon name="cash-outline"></ion-icon>
+              <span>${{ gig.price }}</span>
+            </div>
+            <div>
+              <ion-icon name="location-outline"></ion-icon>
+              <span>{{ gig.location || 'Remote' }}</span>
+            </div>
           </div>
 
-          <h3 class="gig-browse-title">{{ gig.title }}</h3>
-
-          <div class="gig-footer">
-            <div class="delivery-info">
-              <ion-icon name="time-outline"></ion-icon>
-              <span class="delivery-text">{{ gig.deliveryDays }} days delivery</span>
-            </div>
-            <div class="price-info">
-              <p class="price-label">Starting at</p>
-              <p class="price-amount">${{ gig.price }}</p>
-            </div>
+          <div class="seller-row">
+            <ion-avatar>
+              <img [src]="gig.freelancer?.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + gig.freelancerSeed" [alt]="gig.freelancerName" />
+            </ion-avatar>
+            <span>{{ gig.freelancerName }}</span>
           </div>
         </ion-card-content>
       </ion-card>
+
+      <div class="no-results" *ngIf="!filteredClientGigs.length && !loading">
+        <ion-icon name="search-outline"></ion-icon>
+        <h3>No gigs found</h3>
+        <p>Try another search or category.</p>
+      </div>
     </div>
   </div>
+
+  <ion-modal [isOpen]="isDetailModalOpen" (didDismiss)="closeGigDetails()" class="gig-detail-modal">
+    <ng-template>
+      <ion-header class="ion-no-border" *ngIf="selectedGig">
+        <ion-toolbar>
+          <ion-buttons slot="start">
+            <ion-button fill="clear" type="button" (click)="closeGigDetails()">
+              <ion-icon name="close" slot="icon-only"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+          <ion-title>{{ selectedGig.title }}</ion-title>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content [fullscreen]="true" class="gig-detail-content" *ngIf="selectedGig">
+        <div class="detail-image" [style.background-image]="'url(' + selectedGig.image + ')'">
+          <ion-badge color="warning" class="rating-badge">
+            <ion-icon name="star"></ion-icon>
+            {{ selectedGig.rating }}
+          </ion-badge>
+        </div>
+
+        <div class="detail-body">
+          <div class="detail-title-row">
+            <div>
+              <h1>{{ selectedGig.title }}</h1>
+              <p>{{ selectedGig.category }}</p>
+            </div>
+            <strong>${{ selectedGig.price }}</strong>
+          </div>
+
+          <section>
+            <h2>Description</h2>
+            <p>{{ selectedGig.description || 'No description provided.' }}</p>
+          </section>
+
+          <div class="detail-grid">
+            <div>
+              <ion-icon name="location-outline"></ion-icon>
+              <span>{{ selectedGig.location || 'Remote' }}</span>
+            </div>
+            <div>
+              <ion-icon name="time-outline"></ion-icon>
+              <span>{{ selectedGig.delivery || (selectedGig.deliveryDays + ' days') }}</span>
+            </div>
+            <div>
+              <ion-icon name="eye-outline"></ion-icon>
+              <span>{{ selectedGig.views || 0 }} views</span>
+            </div>
+            <div>
+              <ion-icon name="briefcase-outline"></ion-icon>
+              <span>{{ selectedGig.orders || 0 }} orders</span>
+            </div>
+          </div>
+
+          <section>
+            <h2>About the seller</h2>
+            <div class="seller-card">
+              <ion-avatar>
+                <img [src]="selectedGig.freelancer?.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + selectedGig.freelancerSeed" [alt]="selectedGig.freelancerName" />
+              </ion-avatar>
+              <div>
+                <strong>{{ selectedGig.freelancerName }}</strong>
+                <p>{{ selectedGig.rating }} rating</p>
+              </div>
+            </div>
+          </section>
+
+          <ion-button expand="block" class="contact-button" [disabled]="!canContactSelectedGig || contactBusy" (click)="openContact()">
+            <ion-icon name="chatbubble-outline" slot="start"></ion-icon>
+            {{ contactBusy ? 'Opening chat...' : 'Contact / Hire' }}
+          </ion-button>
+          <ion-text *ngIf="!selectedGig.freelancer?.id" color="medium" class="contact-note">
+            Seller contact is still loading.
+          </ion-text>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
 </ion-content>

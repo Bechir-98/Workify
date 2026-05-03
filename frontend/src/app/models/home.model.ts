@@ -1,13 +1,25 @@
 export interface HomeGig {
   id: string;
   title: string;
+  description?: string;
   freelancerName: string;
   freelancerSeed: string;
+  freelancer?: {
+    id?: string;
+    name?: string;
+    avatar?: string;
+  };
   image: string;
   rating: number;
   deliveryDays: number;
+  delivery?: string;
   price: number;
   category: string;
+  location?: string;
+  tags?: string[];
+  views?: number;
+  orders?: number;
+  created_at?: string;
 }
 
 export interface FreelancerGig {

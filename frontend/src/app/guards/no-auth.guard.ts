@@ -10,7 +10,7 @@ export class NoAuthGuard implements CanActivate {
 
   canActivate(): boolean | UrlTree {
     if (this.authService.isLoggedIn()) {
-      return this.router.parseUrl('/job-marketplace');
+      return this.router.parseUrl('/home');
     }
     return true;
   }

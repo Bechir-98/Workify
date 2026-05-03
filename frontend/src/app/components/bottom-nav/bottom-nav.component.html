@@ -2,7 +2,7 @@
   <button
     *ngFor="let item of navItems"
     class="nav-item"
-    [class.nav-item--active]="isActive(item.route)"
+    [class.nav-item--active]="isActive(item)"
     (click)="navigate(item.route)"
   >
     <ion-icon [name]="item.icon"></ion-icon>
@@ -10,7 +10,7 @@
   </button>
   <button
     class="nav-item"
-    [class.nav-item--active]="isActive(profileRoute)"
+    [class.nav-item--active]="isActive({ label: 'Profile', icon: 'person-outline', route: profileRoute })"
     (click)="navigate(profileRoute)"
   >
     <ion-icon name="person-outline"></ion-icon>

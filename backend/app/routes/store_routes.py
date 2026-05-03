@@ -30,11 +30,23 @@ def get_dashboard():
             "title": gig.get("title"),
             "freelancerName": gig.get("freelancer_name", ""),
             "freelancerSeed": gig.get("freelancer_name", "").split(" ")[0] if gig.get("freelancer_name") else "Freelancer",
+            "freelancer": {
+                "id": str(gig.get("freelancer_id", "")),
+                "name": gig.get("freelancer_name", ""),
+                "avatar": gig.get("freelancer_avatar"),
+            },
+            "description": gig.get("description", ""),
             "image": gig.get("image") or "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&q=80&w=800",
             "rating": float(gig.get("rating", 0)),
+            "delivery": gig.get("delivery", "3 days"),
             "deliveryDays": int(str(gig.get("delivery", "3 days")).split(" ")[0]) if str(gig.get("delivery", "3 days")).split(" ")[0].isdigit() else 3,
             "price": gig.get("price", 0),
             "category": gig.get("category", "General"),
+            "location": gig.get("location", "Remote"),
+            "tags": gig.get("tags", []),
+            "views": gig.get("views", 0),
+            "orders": gig.get("orders", 0),
+            "created_at": gig.get("created_at").isoformat() if gig.get("created_at") else None,
         }
 
     def _serialize_product(product):

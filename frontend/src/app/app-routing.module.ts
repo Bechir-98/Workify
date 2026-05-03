@@ -40,8 +40,8 @@ const routes: Routes = [
     ,
   {
     path: 'job-marketplace',
-    loadChildren: () =>
-      import('./pages/job-marketplace/job-marketplace.module').then(m => m.JobMarketplacePageModule)
+    redirectTo: 'home',
+    pathMatch: 'full'
   },
   {
     path: 'gig-detail/:id',
@@ -247,7 +247,7 @@ const routes: Routes = [
   },
   {
     path: '',
-    redirectTo: 'job-marketplace',
+    redirectTo: 'home',
     pathMatch: 'full'
   }
 ,

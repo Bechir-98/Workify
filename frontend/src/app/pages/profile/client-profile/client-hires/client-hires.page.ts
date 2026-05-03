@@ -64,7 +64,7 @@ export class ClientHiresPage implements OnInit {
   }
 
   hireMore(): void {
-    void this.router.navigateByUrl('/job-marketplace');
+    void this.router.navigateByUrl('/home');
   }
 
   openDashboard(): void {

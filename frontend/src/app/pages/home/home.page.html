@@ -3,7 +3,7 @@
     <ion-title>
       <div class="logo-section">
         <ion-icon name="layers-outline" class="logo-icon"></ion-icon>
-        <span class="logo-text">FreelanceHub</span>
+        <span class="logo-text">Workify</span>
       </div>
     </ion-title>
     <ion-buttons slot="end">
@@ -133,24 +133,34 @@
   <div *ngIf="userRole === 'client'" class="gigs-browse-container">
     <div class="market-header">
       <div>
-        <p class="market-eyebrow">Gigs marketplace</p>
-        <h1>Explore services</h1>
+        <p class="market-eyebrow">Client workspace</p>
+        <h1>{{ clientHomeView === 'gigs' ? 'Explore services' : clientHomeView === 'offers' ? 'Manage offers' : 'Review proposals' }}</h1>
       </div>
-      <ion-button fill="outline" size="small" (click)="onOpenStore()">
+      <ion-button *ngIf="clientHomeView === 'gigs'" fill="outline" size="small" (click)="onOpenStore()">
         <ion-icon name="bag-handle-outline" slot="start"></ion-icon>
         Store
       </ion-button>
+      <ion-button *ngIf="clientHomeView === 'offers'" fill="outline" size="small" (click)="toggleOfferForm()">
+        <ion-icon name="add-outline" slot="start"></ion-icon>
+        Offer
+      </ion-button>
     </div>
+
+    <ion-segment class="client-home-tabs" [value]="clientHomeView" (ionChange)="setClientHomeView($event.detail.value || 'gigs')">
+      <ion-segment-button value="gigs">Gigs</ion-segment-button>
+      <ion-segment-button value="offers">My Offers</ion-segment-button>
+      <ion-segment-button value="proposals">Proposals</ion-segment-button>
+    </ion-segment>
 
     <div class="search-panel">
       <ion-searchbar
         [value]="searchQuery"
         (ionInput)="onSearchChange($event.detail.value || '')"
-        placeholder="Search services, sellers, categories"
+        [placeholder]="clientHomeView === 'gigs' ? 'Search services, sellers, categories' : 'Search offers and proposals'"
         class="market-search">
       </ion-searchbar>
 
-      <div class="categories">
+      <div class="categories" *ngIf="clientHomeView === 'gigs'">
         <ion-chip
           *ngFor="let category of categories"
           [color]="activeCategory === category ? 'primary' : 'light'"
@@ -160,7 +170,7 @@
       </div>
     </div>
 
-    <div class="market-list">
+    <div class="market-list" *ngIf="clientHomeView === 'gigs'">
       <ion-card
         *ngFor="let gig of filteredClientGigs"
         class="market-gig-card"
@@ -212,9 +222,102 @@
         <p>Try another search or category.</p>
       </div>
     </div>
+
+    <div class="client-offers-panel" *ngIf="clientHomeView === 'offers'">
+      <form *ngIf="creatingOffer" class="offer-form" (ngSubmit)="submitOffer()">
+        <label>
+          <span>Title</span>
+          <ion-input name="title" [(ngModel)]="offerForm.title" placeholder="Mobile app redesign"></ion-input>
+        </label>
+        <label>
+          <span>Description</span>
+          <ion-textarea name="description" rows="4" [(ngModel)]="offerForm.description" placeholder="Scope, deliverables, expectations"></ion-textarea>
+        </label>
+        <div class="offer-form-grid">
+          <label>
+            <span>Budget</span>
+            <ion-input name="budget" type="number" [(ngModel)]="offerForm.budget"></ion-input>
+          </label>
+          <label>
+            <span>Delivery days</span>
+            <ion-input name="delivery_days" type="number" [(ngModel)]="offerForm.delivery_days"></ion-input>
+          </label>
+          <label>
+            <span>Deadline</span>
+            <ion-input name="deadline" type="date" [(ngModel)]="offerForm.deadline"></ion-input>
+          </label>
+          <label>
+            <span>Category</span>
+            <ion-input name="category" [(ngModel)]="offerForm.category"></ion-input>
+          </label>
+        </div>
+        <label>
+          <span>Tags</span>
+          <ion-input name="tags" [(ngModel)]="offerForm.tags" placeholder="Ionic, Flask, MongoDB"></ion-input>
+        </label>
+        <ion-button expand="block" type="submit" class="send-hire-button">Publish Offer</ion-button>
+      </form>
+
+      <article *ngFor="let offer of filteredClientOffers; trackBy: trackByOffer" class="workspace-card">
+        <div class="workspace-card__top">
+          <ion-badge color="light">{{ offer.status }}</ion-badge>
+          <strong>${{ offer.budget }}</strong>
+        </div>
+        <h2>{{ offer.title }}</h2>
+        <p>{{ offer.description || 'No description provided.' }}</p>
+        <div class="workspace-meta">
+          <span>{{ offer.category }}</span>
+          <span>{{ offer.delivery_days || 0 }} days</span>
+          <span>{{ offer.proposal_count || 0 }} proposals</span>
+        </div>
+        <ion-button expand="block" fill="outline" class="secondary-action" (click)="closeOffer(offer)">
+          Close Offer
+        </ion-button>
+      </article>
+
+      <div class="no-results" *ngIf="!filteredClientOffers.length">
+        <ion-icon name="briefcase-outline"></ion-icon>
+        <h3>No offers yet</h3>
+        <p>Publish an offer to receive freelancer proposals.</p>
+      </div>
+    </div>
+
+    <div class="client-proposals-panel" *ngIf="clientHomeView === 'proposals'">
+      <div class="proposal-filters">
+        <ion-chip [color]="activeProposalFilter === 'all' ? 'primary' : 'light'" (click)="activeProposalFilter = 'all'">All</ion-chip>
+        <ion-chip [color]="activeProposalFilter === 'pending' ? 'primary' : 'light'" (click)="activeProposalFilter = 'pending'">Pending</ion-chip>
+        <ion-chip [color]="activeProposalFilter === 'accepted' ? 'primary' : 'light'" (click)="activeProposalFilter = 'accepted'">Accepted</ion-chip>
+        <ion-chip [color]="activeProposalFilter === 'rejected' ? 'primary' : 'light'" (click)="activeProposalFilter = 'rejected'">Rejected</ion-chip>
+      </div>
+
+      <article
+        *ngFor="let proposal of filteredClientProposals; trackBy: trackByClientProposal"
+        class="workspace-card"
+        role="button"
+        tabindex="0"
+        (click)="openProposal(proposal)"
+        (keydown.enter)="openProposal(proposal)">
+        <div class="workspace-card__top">
+          <ion-badge [color]="proposal.status === 'accepted' ? 'success' : proposal.status === 'rejected' ? 'danger' : 'warning'">{{ proposal.status }}</ion-badge>
+          <strong>${{ proposal.budget }}</strong>
+        </div>
+        <h2>{{ proposal.title }}</h2>
+        <p>{{ proposal.description || 'No description provided.' }}</p>
+        <div class="workspace-meta">
+          <span>{{ proposal.gig?.title || proposal.offer?.title || 'Direct proposal' }}</span>
+          <span>{{ proposal.freelancer?.email || 'Freelancer' }}</span>
+        </div>
+      </article>
+
+      <div class="no-results" *ngIf="!filteredClientProposals.length">
+        <ion-icon name="document-text-outline"></ion-icon>
+        <h3>No proposals found</h3>
+        <p>New freelancer responses and hire offers will appear here.</p>
+      </div>
+    </div>
   </div>
 
-  <ion-modal [isOpen]="isDetailModalOpen" (didDismiss)="closeGigDetails()" class="gig-detail-modal">
+  <ion-modal *ngIf="userRole === 'client'" [isOpen]="isDetailModalOpen" (didDismiss)="closeGigDetails()" class="gig-detail-modal">
     <ng-template>
       <ion-header class="ion-no-border" *ngIf="selectedGig">
         <ion-toolbar>
@@ -281,13 +384,70 @@
             </div>
           </section>
 
-          <ion-button expand="block" class="contact-button" [disabled]="!canContactSelectedGig || contactBusy" (click)="openContact()">
-            <ion-icon name="chatbubble-outline" slot="start"></ion-icon>
-            {{ contactBusy ? 'Opening chat...' : 'Contact / Hire' }}
-          </ion-button>
+          <div class="detail-actions">
+            <ion-button expand="block" fill="outline" class="contact-button contact-button--secondary" [disabled]="!canContactSelectedGig || contactBusy" (click)="openContact()">
+              <ion-icon name="chatbubble-outline" slot="start"></ion-icon>
+              {{ contactBusy ? 'Opening chat...' : 'Contact' }}
+            </ion-button>
+            <ion-button expand="block" class="contact-button" [disabled]="!canContactSelectedGig" (click)="openHireForm()">
+              <ion-icon name="briefcase-outline" slot="start"></ion-icon>
+              Hire
+            </ion-button>
+          </div>
           <ion-text *ngIf="!selectedGig.freelancer?.id" color="medium" class="contact-note">
             Seller contact is still loading.
           </ion-text>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <ion-modal *ngIf="userRole === 'client'" [isOpen]="isHireModalOpen" (didDismiss)="closeHireForm()" class="hire-modal">
+    <ng-template>
+      <ion-header class="ion-no-border">
+        <ion-toolbar>
+          <ion-buttons slot="start">
+            <ion-button fill="clear" type="button" (click)="closeHireForm()">
+              <ion-icon name="close" slot="icon-only"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+          <ion-title>Hire Freelancer</ion-title>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content [fullscreen]="true" class="hire-content" *ngIf="selectedGig">
+        <div class="hire-body">
+          <div class="hire-summary">
+            <span>{{ selectedGig.category }}</span>
+            <h2>{{ selectedGig.title }}</h2>
+            <p>{{ selectedGig.freelancerName }} | ${{ selectedGig.price }}</p>
+          </div>
+
+          <label class="hire-field">
+            <span>Offer title</span>
+            <ion-input [(ngModel)]="hireForm.title"></ion-input>
+          </label>
+
+          <label class="hire-field">
+            <span>Offer details</span>
+            <ion-textarea rows="7" autoGrow="true" [(ngModel)]="hireForm.description"></ion-textarea>
+          </label>
+
+          <div class="hire-grid">
+            <label class="hire-field">
+              <span>Budget</span>
+              <ion-input type="number" inputmode="decimal" [(ngModel)]="hireForm.budget"></ion-input>
+            </label>
+            <label class="hire-field">
+              <span>Delivery days</span>
+              <ion-input type="number" inputmode="numeric" [(ngModel)]="hireForm.deliveryDays"></ion-input>
+            </label>
+          </div>
+
+          <ion-button expand="block" class="send-hire-button" [disabled]="hireBusy || !selectedGig.freelancer?.id" (click)="sendHireOffer()">
+            <ion-spinner *ngIf="hireBusy" name="crescent" slot="start"></ion-spinner>
+            Send
+          </ion-button>
         </div>
       </ion-content>
     </ng-template>

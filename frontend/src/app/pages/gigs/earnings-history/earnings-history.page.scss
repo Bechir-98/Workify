@@ -1,18 +1,22 @@
 .page-content {
-  --background: #f6f8fc;
+  --background: var(--workify-page);
+  --padding-bottom: 104px;
 }
 
 .page-shell {
-  max-width: 960px;
+  max-width: 1040px;
   margin: 0 auto;
-  padding: 24px;
+  padding: 24px 18px 120px;
   display: grid;
   gap: 16px;
 }
 
 .summary-card,
 .gig-card {
-  border-radius: 18px;
+  border-radius: 16px;
+  margin: 0;
+  border: 1px solid var(--workify-border);
+  box-shadow: 0 14px 36px rgba(37, 99, 235, 0.08);
 }
 
 .metrics {
@@ -23,21 +27,43 @@
 }
 
 .metrics div {
-  background: #f8fafc;
+  background: var(--workify-primary-soft);
+  border: 1px solid #dbeafe;
   border-radius: 14px;
   padding: 14px;
   display: grid;
 }
 
+.metrics strong {
+  color: var(--workify-text);
+  font-size: 1.15rem;
+}
+
 .metrics span,
 .note {
-  color: #64748b;
+  color: var(--workify-muted);
 }
 
 .gig-row {
   display: flex;
   justify-content: space-between;
   gap: 12px;
+  align-items: center;
+}
+
+.gig-row h3 {
+  margin: 0 0 4px;
+  color: var(--workify-text);
+}
+
+.gig-row p {
+  margin: 0;
+  color: var(--workify-muted);
+}
+
+.gig-row strong {
+  color: var(--workify-primary);
+  white-space: nowrap;
 }
 
 @media (max-width: 640px) {

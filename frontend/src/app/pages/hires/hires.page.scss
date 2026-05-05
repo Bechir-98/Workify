@@ -1,2 +1,148 @@
-/* minimal */
+.hires-content {
+  --background: var(--workify-page);
+  --padding-bottom: 104px;
+}
 
+.hires-shell {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 18px 120px;
+}
+
+.page-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.page-heading p {
+  margin: 0 0 6px;
+  color: var(--workify-primary);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.page-heading h1 {
+  margin: 0;
+  color: var(--workify-text);
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.refresh-button {
+  --border-color: #bfdbfe;
+  --color: var(--workify-primary);
+  font-weight: 800;
+}
+
+.tab-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 4px;
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid var(--workify-border);
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.tab-button {
+  min-width: 92px;
+  min-height: 38px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--workify-muted);
+  font-weight: 800;
+}
+
+.tab-button--active {
+  background: var(--workify-primary);
+  color: #ffffff;
+}
+
+.hire-list {
+  display: grid;
+  gap: 12px;
+}
+
+.hire-card,
+.state-card {
+  border: 1px solid var(--workify-border);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 14px 36px rgba(37, 99, 235, 0.08);
+}
+
+.hire-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  cursor: pointer;
+}
+
+.hire-card__main {
+  min-width: 0;
+}
+
+.hire-card h2 {
+  margin: 0 0 6px;
+  color: var(--workify-text);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.hire-card p {
+  margin: 0;
+  color: var(--workify-muted);
+  line-height: 1.5;
+}
+
+.budget-pill {
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--workify-primary-soft);
+  color: var(--workify-primary);
+  padding: 8px 12px;
+  font-weight: 800;
+}
+
+.state-card {
+  display: grid;
+  place-items: center;
+  gap: 12px;
+  min-height: 180px;
+  padding: 24px;
+  text-align: center;
+}
+
+.state-card--error {
+  min-height: 140px;
+}
+
+@media (max-width: 640px) {
+  .page-heading,
+  .hire-card {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .tab-row {
+    width: 100%;
+  }
+
+  .tab-button {
+    flex: 1;
+  }
+
+  .budget-pill {
+    width: fit-content;
+  }
+}

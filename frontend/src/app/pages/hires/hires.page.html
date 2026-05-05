@@ -10,35 +10,52 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <div style="max-width:900px;margin:0 auto;padding:16px;">
-    <div style="display:flex;gap:8px;margin-bottom:12px;">
-      <ion-button size="small" [fill]="activeTab === 'active' ? 'solid' : 'outline'" (click)="setTab('active')">Active</ion-button>
-      <ion-button size="small" [fill]="activeTab === 'past' ? 'solid' : 'outline'" (click)="setTab('past')">Past</ion-button>
-      <ion-button size="small" fill="outline" (click)="load()">Refresh</ion-button>
+<ion-content [fullscreen]="true" class="hires-content">
+  <section class="hires-shell">
+    <div class="page-heading">
+      <div>
+        <p>Projects</p>
+        <h1>Hires</h1>
+      </div>
+      <ion-button size="small" fill="outline" class="refresh-button" (click)="load()">
+        <ion-icon slot="start" name="refresh-outline"></ion-icon>
+        Refresh
+      </ion-button>
     </div>
 
-    <div *ngIf="loading" style="padding:24px;text-align:center;">
+    <div class="tab-row">
+      <button type="button" class="tab-button" [class.tab-button--active]="activeTab === 'active'" (click)="setTab('active')">Active</button>
+      <button type="button" class="tab-button" [class.tab-button--active]="activeTab === 'past'" (click)="setTab('past')">Past</button>
+    </div>
+
+    <div *ngIf="loading" class="state-card">
       <ion-spinner name="crescent"></ion-spinner>
     </div>
 
-    <div *ngIf="!loading && error" style="padding:12px;">
+    <div *ngIf="!loading && error" class="state-card state-card--error">
       <ion-text color="danger">{{ error }}</ion-text>
       <ion-button expand="block" fill="outline" (click)="load()">Retry</ion-button>
     </div>
 
-    <ion-list *ngIf="!loading && !error">
-      <ion-item button *ngFor="let hire of visibleHires; trackBy: trackByHire" (click)="openHire(hire)">
-        <ion-label>
+    <div *ngIf="!loading && !error" class="hire-list">
+      <article
+        class="hire-card"
+        *ngFor="let hire of visibleHires; trackBy: trackByHire"
+        (click)="openHire(hire)"
+        (keydown.enter)="openHire(hire)"
+        (keydown.space)="openHire(hire)"
+        role="button"
+        tabindex="0">
+        <div class="hire-card__main">
           <h2>{{ hire.title }}</h2>
           <p>Status: {{ hire.status }} | Progress: {{ hire.summary.progress }}% | Paid: ${{ hire.summary.paid }} / ${{ hire.summary.total }}</p>
-        </ion-label>
-        <ion-badge slot="end" color="light">${{ hire.budget }}</ion-badge>
-      </ion-item>
-    </ion-list>
+        </div>
+        <span class="budget-pill">${{ hire.budget }}</span>
+      </article>
+    </div>
 
-    <div *ngIf="!loading && !error && !visibleHires.length" style="padding:24px;text-align:center;">
+    <div *ngIf="!loading && !error && !visibleHires.length" class="state-card">
       <ion-text color="medium">No hires in this view.</ion-text>
     </div>
-  </div>
+  </section>
 </ion-content>

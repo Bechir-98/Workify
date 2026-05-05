@@ -6,6 +6,9 @@ import { AuthService } from '../../services/api/auth/auth.service';
 import { ToastController } from '@ionic/angular';
 import { GigService } from '../../services/api/gig/gig.service';
 import { MessagesService } from '../../services/api/messages/messages.service';
+import { ProposalsService } from '../../services/api/proposals/proposals.service';
+import { OfferItem, OffersService } from '../../services/api/offers/offers.service';
+import { ProposalItem } from '../../services/api/proposals/proposals.service';
 
 
 @Component({
@@ -15,16 +18,30 @@ import { MessagesService } from '../../services/api/messages/messages.service';
   standalone: false,
 })
 export class HomePage implements OnInit {
-  userRole: 'freelancer' | 'client' = 'client';
+  userRole: 'freelancer' | 'client' = 'freelancer';
   userName: string = 'Guest';
   searchQuery: string = '';
   activeCategory: string = 'All';
+  clientHomeView: 'gigs' | 'offers' | 'proposals' = 'gigs';
+  activeProposalFilter: 'all' | 'pending' | 'accepted' | 'rejected' | 'withdrawn' = 'all';
 
   // Categories for client view
   categories: string[] = ['All', 'Design', 'Writing', 'AI Models', 'DevOps'];
 
   // Client: Browse Gigs
   gigs: HomeGig[] = [];
+  clientOffers: OfferItem[] = [];
+  clientProposals: ProposalItem[] = [];
+  creatingOffer = false;
+  offerForm = {
+    title: '',
+    description: '',
+    budget: 500,
+    deadline: '',
+    delivery_days: 14,
+    category: 'General',
+    tags: '',
+  };
 
   // Freelancer: Dashboard Data
   earnings: EarningsData = {
@@ -40,7 +57,15 @@ export class HomePage implements OnInit {
   error: string | null = null;
   selectedGig: HomeGig | null = null;
   isDetailModalOpen = false;
+  isHireModalOpen = false;
   contactBusy = false;
+  hireBusy = false;
+  hireForm = {
+    title: '',
+    description: '',
+    budget: 0,
+    deliveryDays: 0,
+  };
 
   constructor(
     private router: Router,
@@ -49,6 +74,8 @@ export class HomePage implements OnInit {
     private toastController: ToastController,
     private gigService: GigService,
     private messagesService: MessagesService,
+    private proposalsService: ProposalsService,
+    private offersService: OffersService,
   ) {}
 
   ngOnInit() {
@@ -68,6 +95,13 @@ export class HomePage implements OnInit {
         const person = response.user;
         const firstName = person?.first_name || (person?.email ? person.email.split('@')[0] : 'User');
         this.userName = firstName;
+        if (person?.role === 'freelancer' || person?.role === 'client') {
+          this.userRole = person.role;
+          localStorage.setItem('userRole', person.role);
+          if (person.role === 'client') {
+            this.loadClientWorkflows();
+          }
+        }
       },
       error: (err) => {
         console.warn('Failed to load current user:', err);
@@ -76,18 +110,14 @@ export class HomePage implements OnInit {
   }
 
   initializeUserRole() {
-    const userRole = localStorage.getItem('userRole');
+    const userRole = this.authService.getStoredUserRole();
     const userName = localStorage.getItem('userName');
 
     if (userName) {
       this.userName = userName.split(' ')[0]; // Get first name
     }
 
-    if (userRole === 'freelancer' || userRole === 'client') {
-      this.userRole = userRole;
-    } else {
-      this.userRole = 'client';
-    }
+    this.userRole = userRole === 'client' ? 'client' : 'freelancer';
   }
 
   loadHomeData() {
@@ -101,6 +131,9 @@ export class HomePage implements OnInit {
         this.activeGigs = response.activeGigs || [];
         this.recentProposals = response.recentProposals || [];
         this.loading = false;
+        if (this.userRole === 'client') {
+          this.loadClientWorkflows();
+        }
       },
       error: (err) => {
         console.error('Failed to load home dashboard data:', err);
@@ -121,6 +154,37 @@ export class HomePage implements OnInit {
 
   onSearchChange(query: string) {
     this.searchQuery = query;
+  }
+
+  setClientHomeView(view: unknown): void {
+    if (view !== 'gigs' && view !== 'offers' && view !== 'proposals') {
+      return;
+    }
+
+    this.clientHomeView = view;
+    if (view !== 'gigs') {
+      this.loadClientWorkflows();
+    }
+  }
+
+  loadClientWorkflows(): void {
+    this.offersService.getMyOffers().subscribe({
+      next: (response) => {
+        this.clientOffers = response.offers || [];
+      },
+      error: (error) => {
+        console.error('Failed to load client offers:', error);
+      },
+    });
+
+    this.proposalsService.getMyProposals('client').subscribe({
+      next: (response) => {
+        this.clientProposals = response.proposals || [];
+      },
+      error: (error) => {
+        console.error('Failed to load client proposals:', error);
+      },
+    });
   }
 
   onGigClick(gig: HomeGig) {
@@ -153,10 +217,102 @@ export class HomePage implements OnInit {
     });
   }
 
+  get filteredClientOffers(): OfferItem[] {
+    const query = this.searchQuery.trim().toLowerCase();
+    return this.clientOffers.filter((offer) => {
+      return !query || [offer.title, offer.description, offer.category, ...(offer.tags || [])]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(query));
+    });
+  }
+
+  get filteredClientProposals(): ProposalItem[] {
+    const query = this.searchQuery.trim().toLowerCase();
+    return this.clientProposals.filter((proposal) => {
+      const statusMatch = this.activeProposalFilter === 'all' || proposal.status === this.activeProposalFilter;
+      const searchMatch = !query || [
+        proposal.title,
+        proposal.description || '',
+        proposal.freelancer?.email || '',
+        proposal.gig?.title || '',
+        proposal.offer?.title || '',
+      ].some((value) => String(value).toLowerCase().includes(query));
+
+      return statusMatch && searchMatch;
+    });
+  }
+
+  toggleOfferForm(): void {
+    this.creatingOffer = !this.creatingOffer;
+  }
+
+  submitOffer(): void {
+    const title = this.offerForm.title.trim();
+    const description = this.offerForm.description.trim();
+    const budget = Number(this.offerForm.budget || 0);
+    if (!title || !description || budget <= 0) {
+      void this.presentToast('Title, description, and budget are required.');
+      return;
+    }
+
+    this.offersService.createOffer({
+      title,
+      description,
+      budget,
+      deadline: this.offerForm.deadline || null,
+      delivery_days: Number(this.offerForm.delivery_days || 0),
+      category: this.offerForm.category.trim() || 'General',
+      tags: this.offerForm.tags.split(',').map((tag) => tag.trim()).filter(Boolean),
+    }).subscribe({
+      next: async () => {
+        this.creatingOffer = false;
+        this.offerForm = {
+          title: '',
+          description: '',
+          budget: 500,
+          deadline: '',
+          delivery_days: 14,
+          category: 'General',
+          tags: '',
+        };
+        this.loadClientWorkflows();
+        await this.presentToast('Offer published.');
+      },
+      error: async (error) => {
+        await this.presentToast(error?.error?.error || 'Unable to publish offer.');
+      },
+    });
+  }
+
+  closeOffer(offer: OfferItem): void {
+    this.offersService.closeOffer(offer.id).subscribe({
+      next: async () => {
+        this.clientOffers = this.clientOffers.filter((item) => item.id !== offer.id);
+        await this.presentToast('Offer closed.');
+      },
+      error: async () => {
+        await this.presentToast('Unable to close offer.');
+      },
+    });
+  }
+
+  openProposal(proposal: ProposalItem): void {
+    void this.router.navigate(['/proposal', proposal.id]);
+  }
+
+  trackByOffer(_: number, offer: OfferItem): string {
+    return offer.id;
+  }
+
+  trackByClientProposal(_: number, proposal: ProposalItem): string {
+    return proposal.id;
+  }
+
   closeGigDetails(): void {
     this.isDetailModalOpen = false;
     this.selectedGig = null;
     this.contactBusy = false;
+    this.closeHireForm();
   }
 
   async openContact(): Promise<void> {
@@ -196,6 +352,66 @@ export class HomePage implements OnInit {
 
   get canContactSelectedGig(): boolean {
     return this.userRole === 'client' && !!this.selectedGig?.freelancer?.id && this.authService.isLoggedIn();
+  }
+
+  openHireForm(): void {
+    const gig = this.selectedGig;
+    if (!gig) {
+      return;
+    }
+
+    this.hireForm = {
+      title: `Hire for ${gig.title}`,
+      description: `I would like to hire you for "${gig.title}". Please confirm scope, delivery timeline, and next steps.`,
+      budget: Number(gig.price || 0),
+      deliveryDays: Number(gig.deliveryDays || 3),
+    };
+    this.isHireModalOpen = true;
+  }
+
+  closeHireForm(): void {
+    this.isHireModalOpen = false;
+    this.hireBusy = false;
+  }
+
+  sendHireOffer(): void {
+    const gig = this.selectedGig;
+    const freelancerId = gig?.freelancer?.id;
+    const title = this.hireForm.title.trim();
+    const description = this.hireForm.description.trim();
+    const budget = Number(this.hireForm.budget || 0);
+
+    if (!gig || !freelancerId || this.hireBusy) {
+      return;
+    }
+
+    if (!title || !description || budget <= 0) {
+      void this.presentToast('Title, details, and budget are required.');
+      return;
+    }
+
+    this.hireBusy = true;
+    this.proposalsService.createProposal({
+      title,
+      description: `${description}\n\nRequested delivery: ${this.hireForm.deliveryDays || gig.deliveryDays || 3} days`,
+      budget,
+      freelancer_id: freelancerId,
+      gig_id: gig.id,
+    }).subscribe({
+      next: async (response) => {
+        this.hireBusy = false;
+        this.closeHireForm();
+        this.closeGigDetails();
+        await this.presentToast('Hire offer sent.');
+        if (response.proposal?.id) {
+          void this.router.navigate(['/proposal', response.proposal.id]);
+        }
+      },
+      error: async (error) => {
+        this.hireBusy = false;
+        await this.presentToast(error?.error?.error || 'Unable to send hire offer.');
+      },
+    });
   }
 
   private normalizeGig(gig: any): HomeGig {

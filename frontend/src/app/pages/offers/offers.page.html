@@ -11,8 +11,6 @@
     </div>
 
     <ion-buttons slot="end">
-      <ion-button fill="clear" class="help-button" (click)="goToStore()">Store</ion-button>
-      <ion-button fill="clear" class="help-button" (click)="logout()">Log out</ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
@@ -146,6 +144,14 @@
         <div class="proposal-meta">
           <span>{{ proposal.offer?.title || proposal.gig?.title || 'Direct proposal' }}</span>
           <span>{{ proposal.created_at ? (proposal.created_at | date:'mediumDate') : 'Recently' }}</span>
+        </div>
+        <div class="card-actions">
+          <ion-button expand="block" fill="outline" color="danger" size="small"
+            (click)="deleteProposal(proposal); $event.stopPropagation()"
+            [disabled]="deletingProposalId === proposal.id">
+            <ion-icon name="trash-outline" slot="start"></ion-icon>
+            {{ deletingProposalId === proposal.id ? 'Deleting...' : 'Delete' }}
+          </ion-button>
         </div>
       </article>
 

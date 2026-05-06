@@ -571,10 +571,20 @@ export class ProfileSetupPage implements OnInit, OnDestroy {
       case 5:
         return true;
       case 6:
-        return !!this.profileForm.get('hourlyRate')?.valid && !!this.profileForm.get('availability')?.valid;
+        return this.isFormCompleteForSubmission();
       default:
         return true;
     }
+  }
+
+  isFormCompleteForSubmission(): boolean {
+    const form = this.profileForm;
+    const hasBasic = !!form.get('fullName')?.value && !!form.get('title')?.value;
+    const hasBio = !!form.get('bio')?.valid;
+    const hasCategory = !!form.get('category')?.value;
+    const hasRate = !!form.get('hourlyRate')?.value && form.get('hourlyRate')?.value >= 5;
+    const hasAvailability = !!form.get('availability')?.value;
+    return hasBasic && hasBio && hasCategory && hasRate && hasAvailability;
   }
 
   getNextLabel(): string {

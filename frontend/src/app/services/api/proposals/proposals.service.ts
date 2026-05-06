@@ -88,4 +88,11 @@ export class ProposalsService {
       { headers: this.authService.getAuthHeaders() },
     );
   }
+
+  deleteProposal(proposalId: string): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(
+      `${this.url}/${proposalId}`,
+      { headers: this.authService.getAuthHeaders() },
+    );
+  }
 }

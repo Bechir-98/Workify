@@ -11,7 +11,16 @@ import { BottomNavComponent } from './components/bottom-nav/bottom-nav.component
 
 @NgModule({
   declarations: [AppComponent,BottomNavComponent],
-  imports: [BrowserModule,BrowserAnimationsModule,IonicModule.forRoot(), AppRoutingModule,HttpClientModule],
+  imports: [
+    BrowserModule,
+    BrowserAnimationsModule,
+    IonicModule.forRoot({
+      backButtonText: '',
+      backButtonIcon: 'arrow-back-outline'
+    }),
+    AppRoutingModule,
+    HttpClientModule
+  ],
   providers: [{ provide: RouteReuseStrategy, useClass: IonicRouteStrategy }],
   bootstrap: [AppComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

@@ -5,7 +5,9 @@
     </ion-buttons>
     <ion-title>Hires</ion-title>
     <ion-buttons slot="end">
-      <ion-button fill="clear" (click)="logout()">Log out</ion-button>
+      <ion-button fill="clear" (click)="load()">
+        <ion-icon name="refresh-outline" slot="icon-only"></ion-icon>
+      </ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
@@ -47,10 +49,24 @@
         role="button"
         tabindex="0">
         <div class="hire-card__main">
-          <h2>{{ hire.title }}</h2>
-          <p>Status: {{ hire.status }} | Progress: {{ hire.summary.progress }}% | Paid: ${{ hire.summary.paid }} / ${{ hire.summary.total }}</p>
+          <div class="hire-card__top">
+            <h2>{{ hire.title }}</h2>
+            <ion-badge [color]="hire.status === 'completed' ? 'success' : hire.status === 'active' ? 'primary' : 'medium'">
+              {{ hire.status }}
+            </ion-badge>
+          </div>
+          <div class="hire-card__progress">
+            <div class="progress-labels">
+              <span>Progress</span>
+              <span>{{ hire.summary.progress }}%</span>
+            </div>
+            <ion-progress-bar [value]="hire.summary.progress / 100" color="primary"></ion-progress-bar>
+          </div>
+          <div class="hire-card__finance">
+            <span>Paid: ${{ hire.summary.paid }} / ${{ hire.summary.total }}</span>
+            <span class="budget-pill">${{ hire.budget }} Budget</span>
+          </div>
         </div>
-        <span class="budget-pill">${{ hire.budget }}</span>
       </article>
     </div>
 

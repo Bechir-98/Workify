@@ -1,157 +1,198 @@
-<ion-content [fullscreen]="true" class="create-account-content">
-  <div class="page-wrapper">
-    <!-- Header -->
-    <div class="header">
-      <div class="logo">
-        <div class="logo-icon">
-          <ion-icon name="briefcase-outline"></ion-icon>
+<ion-content [fullscreen]="true" class="register-content">
+  <div class="register-container">
+
+    <!-- Top Section -->
+    <div class="top-section">
+      <!-- Brand -->
+      <div class="brand-area">
+        <div class="brand-mark">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <rect width="32" height="32" rx="8" fill="url(#brandGrad)" />
+            <path d="M10 16L14 20L22 12" stroke="white" stroke-width="2.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+            <defs>
+              <linearGradient id="brandGrad" x1="0" y1="0" x2="32" y2="32">
+                <stop stop-color="#3B82F6" />
+                <stop offset="1" stop-color="#8B5CF6" />
+              </linearGradient>
+            </defs>
+          </svg>
         </div>
-        <span class="logo-text">Workify</span>
+        <span class="brand-name">Workify</span>
       </div>
-      <a class="help-link">Help</a>
+
+      <!-- Welcome Text -->
+      <div class="welcome-area">
+        <h1 class="welcome-title">Join the community</h1>
+        <p class="welcome-subtitle">Create your account and start your journey with us.</p>
+      </div>
     </div>
 
-    <!-- Title -->
-    <div class="title-section">
-      <h1 class="title">Create Account</h1>
-      <p class="subtitle">Select your role to join our community.</p>
+    <!-- Role Selection -->
+    <div class="section-label">
+      <span>I want to join as a...</span>
     </div>
 
-    <!-- ✅ Role Selection -->
-    <div class="role-cards">
-      <div
-        class="role-card"
-        role="button"
-        tabindex="0"
-        [class.selected]="selectedRole === 'freelancer'"
-        (click)="selectRole('freelancer')"
-        (keydown.enter)="selectRole('freelancer')"
-        (keydown.space)="selectRole('freelancer')"
-      >
-        <div class="role-icon">
-          <ion-icon name="briefcase-outline"></ion-icon>
+    <div class="role-options">
+      <label class="role-option" [class.selected]="selectedRole === 'freelancer'">
+        <input type="radio" name="role" value="freelancer" [checked]="selectedRole === 'freelancer'"
+          (change)="selectRole('freelancer')">
+        <div class="role-card">
+          <div class="role-visual freelancer">
+            <ion-icon name="briefcase-outline"></ion-icon>
+          </div>
+          <div class="role-details">
+            <span class="role-name">Freelancer</span>
+            <span class="role-text">Offer services & get hired</span>
+          </div>
+          <div class="role-check">
+            <ion-icon name="checkmark-circle"></ion-icon>
+          </div>
         </div>
-        <div class="role-info">
-          <span class="role-title">Freelancer</span>
-          <span class="role-desc">Find work and grow your career</span>
-        </div>
-      </div>
+      </label>
 
-      <div
-        class="role-card"
-        role="button"
-        tabindex="0"
-        [class.selected]="selectedRole === 'client'"
-        (click)="selectRole('client')"
-        (keydown.enter)="selectRole('client')"
-        (keydown.space)="selectRole('client')"
-      >
-        <div class="role-icon">
-          <ion-icon name="person-outline"></ion-icon>
+      <label class="role-option" [class.selected]="selectedRole === 'client'">
+        <input type="radio" name="role" value="client" [checked]="selectedRole === 'client'"
+          (change)="selectRole('client')">
+        <div class="role-card">
+          <div class="role-visual client">
+            <ion-icon name="person-outline"></ion-icon>
+          </div>
+          <div class="role-details">
+            <span class="role-name">Client</span>
+            <span class="role-text">Hire talent & buy products</span>
+          </div>
+          <div class="role-check">
+            <ion-icon name="checkmark-circle"></ion-icon>
+          </div>
         </div>
-        <div class="role-info">
-          <span class="role-title">Client</span>
-          <span class="role-desc">Hire experts and buy products</span>
-        </div>
-      </div>
+      </label>
 
-      <div
-        class="role-card"
-        role="button"
-        tabindex="0"
-        [class.selected]="selectedRole === 'admin'"
-        (click)="selectRole('admin')"
-        (keydown.enter)="selectRole('admin')"
-        (keydown.space)="selectRole('admin')"
-      >
-        <div class="role-icon">
-          <ion-icon name="shield-checkmark-outline"></ion-icon>
+      <label class="role-option" [class.selected]="selectedRole === 'admin'">
+        <input type="radio" name="role" value="admin" [checked]="selectedRole === 'admin'"
+          (change)="selectRole('admin')">
+        <div class="role-card">
+          <div class="role-visual admin">
+            <ion-icon name="shield-checkmark-outline"></ion-icon>
+          </div>
+          <div class="role-details">
+            <span class="role-name">Admin</span>
+            <span class="role-text">Platform management</span>
+          </div>
+          <div class="role-check">
+            <ion-icon name="checkmark-circle"></ion-icon>
+          </div>
         </div>
-        <div class="role-info">
-          <span class="role-title">Admin</span>
-          <span class="role-desc">Requires invite code</span>
-        </div>
-      </div>
-
+      </label>
     </div>
 
-    <!-- ✅ Registration Form -->
-    <form (ngSubmit)="onRegister()" #registerForm="ngForm" class="form-section">
-      <div class="input-wrapper">
-        <ion-icon name="mail-outline" class="input-icon"></ion-icon>
-        <input
-          type="email"
-          placeholder="Email Address"
-          class="custom-input"
-          name="email"
-          [(ngModel)]="user.email"
-          required
-        />
+    <!-- Registration Form -->
+    <form (ngSubmit)="onRegister()" #registerForm="ngForm" class="register-form">
+
+      <!-- Name Fields -->
+      <div class="form-row">
+        <div class="form-group">
+          <label class="input-label">First Name</label>
+          <div class="input-wrap" [class.focused]="focusedField === 'firstName'">
+            <ion-icon name="person-outline"></ion-icon>
+            <input type="text" class="form-input" name="firstName" [(ngModel)]="user.first_name"
+              (focus)="focusedField = 'firstName'" (blur)="focusedField = null" required autocomplete="given-name">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="input-label">Last Name</label>
+          <div class="input-wrap" [class.focused]="focusedField === 'lastName'">
+            <input type="text" class="form-input" name="lastName" [(ngModel)]="user.last_name"
+              (focus)="focusedField = 'lastName'" (blur)="focusedField = null" required autocomplete="family-name">
+          </div>
+        </div>
       </div>
 
-      <div class="input-wrapper">
-        <ion-icon name="lock-closed-outline" class="input-icon"></ion-icon>
-        <input
-          [type]="showPassword ? 'text' : 'password'"
-          placeholder="Password"
-          class="custom-input"
-          name="password"
-          [(ngModel)]="user.password"
-          required
-        />
-        <ion-icon
-          [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"
-          class="eye-icon"
-          role="button"
-          tabindex="0"
-          aria-label="Toggle password visibility"
-          (click)="togglePassword()"
-          (keydown.enter)="togglePassword()"
-          (keydown.space)="togglePassword()"
-        ></ion-icon>
+      <!-- Email -->
+      <div class="form-group">
+        <label class="input-label">Email Address</label>
+        <div class="input-wrap" [class.focused]="focusedField === 'email'" [class.has-error]="emailError">
+          <ion-icon name="mail-outline"></ion-icon>
+          <input type="email" class="form-input" name="email" [(ngModel)]="user.email" (focus)="focusedField = 'email'"
+            (blur)="focusedField = null" (input)="validateEmail()" required autocomplete="email">
+          <span class="input-status" *ngIf="emailError">
+            <ion-icon name="alert-circle"></ion-icon>
+          </span>
+        </div>
+        <span class="error-text" *ngIf="emailError">Please enter a valid email</span>
       </div>
 
-      <div class="input-wrapper" *ngIf="selectedRole === 'admin'">
-        <ion-icon name="key-outline" class="input-icon"></ion-icon>
-        <input
-          type="text"
-          placeholder="Admin Invite Code"
-          class="custom-input"
-          name="adminInviteCode"
-          [(ngModel)]="adminInviteCode"
-          [required]="selectedRole === 'admin'"
-        />
+      <!-- Password -->
+      <div class="form-group">
+        <label class="input-label">Password</label>
+        <div class="input-wrap" [class.focused]="focusedField === 'password'" [class.has-strength]="passwordStrength">
+          <ion-icon name="lock-closed-outline"></ion-icon>
+          <input [type]="showPassword ? 'text' : 'password'" class="form-input" name="password"
+            [(ngModel)]="user.password" (focus)="focusedField = 'password'; updatePasswordStrength()"
+            (blur)="focusedField = null" (input)="updatePasswordStrength()" required autocomplete="new-password">
+          <button type="button" class="toggle-password" (click)="togglePassword()">
+            <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+          </button>
+        </div>
+        <!-- Password Strength Indicator -->
+        <div class="password-strength" *ngIf="focusedField === 'password' || passwordStrength">
+          <div class="strength-bars">
+            <span [class.weak]="passwordStrength >= 1"></span>
+            <span [class.medium]="passwordStrength >= 2"></span>
+            <span [class.strong]="passwordStrength >= 3"></span>
+            <span [class.excellent]="passwordStrength >= 4"></span>
+          </div>
+          <span class="strength-label" [class]="getPasswordStrengthLabel()">{{ getPasswordStrengthText() }}</span>
+        </div>
       </div>
 
-      <button
-        class="cta-btn"
-        type="submit"
-        [disabled]="!registerForm.form.valid || loading"
-      >
-        {{ loading ? 'Creating Account...' : 'Continue to Details' }}
-        <ion-icon name="arrow-forward-outline"></ion-icon>
+      <!-- Admin Invite Code -->
+      <div class="form-group admin-code" *ngIf="selectedRole === 'admin'">
+        <label class="input-label">
+          <ion-icon name="key-outline"></ion-icon>
+          Admin Invite Code
+        </label>
+        <div class="input-wrap" [class.focused]="focusedField === 'adminCode'">
+          <input type="text" class="form-input" name="adminInviteCode" [(ngModel)]="adminInviteCode"
+            (focus)="focusedField = 'adminCode'" (blur)="focusedField = null" [required]="selectedRole === 'admin'"
+            placeholder="Enter your invite code">
+        </div>
+      </div>
+
+      <!-- Terms -->
+      <div class="terms-row">
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="acceptTerms" name="terms">
+          <span class="checkmark"></span>
+          <span class="terms-text">I agree to the <a href="#">Terms</a> and <a href="#">Privacy Policy</a></span>
+        </label>
+      </div>
+
+      <!-- Submit Button -->
+      <button class="submit-btn" type="submit" [disabled]="!registerForm.form.valid || loading || !acceptTerms">
+        <span class="btn-content" *ngIf="!loading">
+          Create Account
+          <ion-icon name="arrow-forward"></ion-icon>
+        </span>
+        <span class="btn-loading" *ngIf="loading">
+          <ion-spinner name="crescent"></ion-spinner>
+          Creating account...
+        </span>
       </button>
+
     </form>
 
     <!-- Divider -->
-    <div class="divider">
-      <span>OR CONTINUE WITH</span>
+    <div class="auth-divider">
+      <span>or continue with</span>
     </div>
 
-    <!-- Social Login -->
-    <div class="social-buttons">
-      <button class="social-btn">
-        <img
-          src="https://www.svgrepo.com/show/475656/google-color.svg"
-          alt="Google"
-        />
-      </button>
-      <button class="social-btn">
-        <ion-icon name="logo-apple"></ion-icon>
-      </button>
-      <button class="social-btn">
-        <ion-icon name="logo-linkedin" class="linkedin-icon"></ion-icon>
-      </button>
+
+    <!-- Login Link -->
+    <div class="login-prompt">
+      Already have an account? <a (click)="goToLogin()">Sign in</a>
     </div>
+
   </div>
 </ion-content>

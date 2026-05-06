@@ -1,56 +1,91 @@
-<ion-header class="create-header ion-no-border">
-  <ion-toolbar class="create-toolbar">
+<ion-header class="ion-no-border">
+  <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-button fill="clear" (click)="goBack()">Back</ion-button>
+      <ion-button fill="clear" (click)="goBack()">
+        <ion-icon name="chevron-back-outline"></ion-icon>
+      </ion-button>
     </ion-buttons>
     <ion-title>New Proposal</ion-title>
-    <ion-buttons slot="end">
-      <ion-button fill="clear" (click)="goToStore()">Store</ion-button>
-      <ion-button fill="clear" (click)="logout()">Log out</ion-button>
-    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="create-page">
-  <section class="create-shell">
-    <div class="hero-copy">
-      <p class="eyebrow">Compose offer</p>
-      <h1>{{ offerId ? 'Respond to a client offer' : (role === 'freelancer' ? 'Send a proposal to a client' : 'Invite a freelancer to work') }}</h1>
-      <p>Fill in the details below to create a proposal that the other side can review immediately.</p>
+<ion-content class="page-content">
+  <div class="page-shell">
+
+    <!-- Hero Section -->
+    <div class="hero-section">
+      <div class="hero-icon">
+        <ion-icon name="document-text-outline"></ion-icon>
+      </div>
+      <h1>{{ offerId ? 'Respond to Offer' : (role === 'freelancer' ? 'Send Proposal' : 'Invite Freelancer') }}</h1>
+      <p>Fill in the details below to create a proposal that the other party can review immediately.</p>
     </div>
 
+    <!-- Form -->
     <form [formGroup]="form" (ngSubmit)="submit()" class="proposal-form">
-      <label class="field">
-        <span>Title</span>
-        <ion-input formControlName="title" placeholder="Landing page redesign"></ion-input>
-      </label>
 
-      <label class="field">
-        <span>Description</span>
-        <ion-textarea formControlName="description" rows="6" placeholder="Explain the scope, timing, and deliverables."></ion-textarea>
-      </label>
+      <div class="form-section">
+        <label class="section-label">Proposal Details</label>
 
-      <label class="field">
-        <span>Budget</span>
-        <ion-input type="number" formControlName="budget" placeholder="1200"></ion-input>
-      </label>
+        <div class="form-group">
+          <label class="form-label">Title</label>
+          <input type="text" class="form-input" formControlName="title" placeholder="Landing page redesign" required>
+          <div class="form-error" *ngIf="form.get('title')?.invalid && form.get('title')?.touched">
+            Title is required
+          </div>
+        </div>
 
-      <label class="field" *ngIf="!offerId">
-        <span>{{ role === 'freelancer' ? 'Client email' : 'Freelancer email' }}</span>
-        <ion-input formControlName="targetEmail" type="email" placeholder="name@example.com"></ion-input>
-      </label>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-textarea" formControlName="description" rows="6" placeholder="Explain the scope, timing, and deliverables." required></textarea>
+          <div class="form-error" *ngIf="form.get('description')?.invalid && form.get('description')?.touched">
+            Description is required
+          </div>
+        </div>
+      </div>
 
-      <label class="field">
-        <span>Gig / project id</span>
-        <ion-input formControlName="gigId" placeholder="Optional"></ion-input>
-      </label>
+      <div class="form-section">
+        <label class="section-label">Budget & Timeline</label>
 
-      <div *ngIf="error" class="error-box">{{ error }}</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Budget ($)</label>
+            <input type="number" class="form-input" formControlName="budget" placeholder="1200" required>
+            <div class="form-error" *ngIf="form.get('budget')?.invalid && form.get('budget')?.touched">
+              Valid budget is required
+            </div>
+          </div>
 
-      <ion-button expand="block" type="submit" class="submit-button" [disabled]="submitting">
-        <ion-spinner *ngIf="submitting" slot="start" name="crescent"></ion-spinner>
-        Create Proposal
-      </ion-button>
+          <div class="form-group" *ngIf="!offerId">
+            <label class="form-label">{{ role === 'freelancer' ? 'Client Email' : 'Freelancer Email' }}</label>
+            <input type="email" class="form-input" formControlName="targetEmail" placeholder="name@example.com" required>
+            <div class="form-error" *ngIf="form.get('targetEmail')?.invalid && form.get('targetEmail')?.touched">
+              Valid email is required
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Gig / Project ID (Optional)</label>
+          <input type="text" class="form-input" formControlName="gigId" placeholder="Enter gig or project ID">
+        </div>
+      </div>
+
+      <!-- Error Message -->
+      <div class="error-box" *ngIf="error">
+        <ion-icon name="alert-circle-outline"></ion-icon>
+        <span>{{ error }}</span>
+      </div>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <button type="submit" class="submit-btn" [disabled]="submitting || form.invalid">
+          <ion-spinner *ngIf="submitting" name="crescent" slot="start"></ion-spinner>
+          {{ submitting ? 'Sending...' : 'Send Proposal' }}
+        </button>
+        <button type="button" class="cancel-btn" (click)="goBack()">Cancel</button>
+      </div>
+
     </form>
-  </section>
+  </div>
 </ion-content>

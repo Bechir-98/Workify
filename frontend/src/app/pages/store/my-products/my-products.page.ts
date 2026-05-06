@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { ToastController } from '@ionic/angular';
 import { AuthService } from '../../../services/api/auth/auth.service';
 import { StoreProduct, StoreService } from '../../../services/api/store/store.service';
 
@@ -18,6 +19,7 @@ export class MyProductsPage implements OnInit {
     private readonly storeService: StoreService,
     private readonly authService: AuthService,
     private readonly router: Router,
+    private readonly toastController: ToastController,
   ) {}
 
   ngOnInit(): void {
@@ -41,15 +43,19 @@ export class MyProductsPage implements OnInit {
     });
   }
 
-  openPreview(product: StoreProduct): void {
+  async openPreview(product: StoreProduct): Promise<void> {
     if (product.preview_url) {
       window.open(product.preview_url, '_blank', 'noopener');
+    } else {
+      await this.presentToast('No preview link available.', 'danger');
     }
   }
 
-  openFile(product: StoreProduct): void {
+  async openFile(product: StoreProduct): Promise<void> {
     if (product.file_url) {
       window.open(product.file_url, '_blank', 'noopener');
+    } else {
+      await this.presentToast('No file available.', 'danger');
     }
   }
 
@@ -72,5 +78,15 @@ export class MyProductsPage implements OnInit {
 
   trackByProduct(_: number, product: StoreProduct): string {
     return product.id;
+  }
+
+  private async presentToast(message: string, color: 'success' | 'danger' = 'success'): Promise<void> {
+    const toast = await this.toastController.create({
+      message,
+      duration: 2400,
+      position: 'top',
+      color,
+    });
+    await toast.present();
   }
 }

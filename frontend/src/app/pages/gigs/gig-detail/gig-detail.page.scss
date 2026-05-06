@@ -1,97 +1,482 @@
+@use "../../../../theme/mixins" as m;
+
 .page-content {
   --background: var(--workify-page);
-  --padding-bottom: 104px;
+  --padding-bottom: 100px;
 }
 
 .page-shell {
-  max-width: 1040px;
+  max-width: 900px;
   margin: 0 auto;
-  padding: 24px 18px 120px;
-  display: grid;
+  padding: 16px 16px 120px;
+  display: flex;
+  flex-direction: column;
   gap: 20px;
 }
 
-.detail-card,
-.edit-card {
-  border-radius: 16px;
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--workify-border);
-  box-shadow: 0 14px 36px rgba(37, 99, 235, 0.08);
+// ─── Loading & Error ─────────────────────────
+.loading-state,
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px;
+  gap: 16px;
+  color: var(--workify-muted);
+  font-size: 14px;
+
+  ion-spinner {
+    font-size: 32px;
+    color: var(--workify-primary);
+  }
+
+  ion-icon {
+    font-size: 48px;
+    opacity: 0.5;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+  }
+}
+
+.error-state {
+  ion-icon {
+    color: var(--workify-danger);
+    opacity: 1;
+  }
+
+  p {
+    color: var(--workify-danger);
+  }
+}
+
+// ─── Gig Detail (View Mode) ─────────────────
+.gig-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
 
 .hero-image {
   width: 100%;
-  height: 280px;
+  height: 300px;
   object-fit: cover;
   display: block;
+  position: relative;
 }
 
-.meta-row,
-.stats,
-.freelancer-row,
-.chip-row,
-.actions {
+.hero-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 16px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
   display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.status-badge {
+  padding: 6px 12px;
+  border-radius: var(--workify-radius-full);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+
+  &.status--active {
+    background: var(--workify-success);
+    color: #fff;
+  }
+
+  &.status--pending {
+    background: var(--workify-warning);
+    color: #000;
+  }
+
+  &.status--inactive {
+    background: var(--workify-muted);
+    color: #fff;
+  }
+}
+
+.category-badge {
+  padding: 6px 12px;
+  background: var(--workify-primary-soft);
+  border: 1px solid rgba(0, 132, 255, 0.2);
+  border-radius: var(--workify-radius-full);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--workify-primary);
+}
+
+// ─── Detail Content ────────────────────────
+.detail-content {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--workify-text);
+    margin: 0;
+    line-height: 1.3;
+  }
+
+  .detail-meta {
+    font-size: 0.813rem;
+    color: var(--workify-muted);
+    margin-top: 4px;
+  }
+}
+
+.price-tag {
+  text-align: right;
+  flex-shrink: 0;
+
+  strong {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--workify-primary);
+  }
+
+  span {
+    font-size: 0.75rem;
+    color: var(--workify-muted);
+  }
 }
 
 .description {
+  font-size: 0.938rem;
   color: var(--workify-muted);
-  line-height: 1.65;
+  line-height: 1.6;
+  margin: 0;
 }
 
-.stats {
-  margin: 20px 0;
-}
-
-.stats div {
-  background: var(--workify-primary-soft);
-  border: 1px solid #dbeafe;
-  border-radius: 14px;
-  padding: 12px 16px;
-  min-width: 110px;
+// ─── Stats Grid ────────────────────────────
+.stats-grid {
   display: grid;
-}
-
-.stats span,
-.label {
-  color: var(--workify-muted);
-  font-size: 12px;
-}
-
-.stats strong,
-.freelancer-row h3,
-.extra-block h2 {
-  color: var(--workify-text);
-}
-
-.freelancer-row {
-  align-items: center;
-  margin-top: 12px;
-}
-
-.avatar {
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-}
-
-.extra-block {
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid var(--workify-border);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, 1fr);
   gap: 12px;
 }
 
+.stat-card {
+  background: var(--workify-surface);
+  border: 1px solid var(--workify-border);
+  border-radius: var(--workify-radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  transition: all 0.2s ease;
+
+  ion-icon {
+    font-size: 20px;
+    color: var(--workify-primary);
+  }
+
+  strong {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--workify-text);
+    display: block;
+  }
+
+  span {
+    font-size: 0.75rem;
+    color: var(--workify-muted);
+  }
+
+  &:hover {
+    background: var(--workify-surface-soft);
+    transform: translateY(-2px);
+  }
+}
+
+// ─── Detail Section ───────────────────────
+.detail-section {
+  h2 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--workify-text);
+    margin: 0 0 12px;
+  }
+
+  p {
+    font-size: 0.938rem;
+    color: var(--workify-muted);
+    line-height: 1.6;
+    margin: 0;
+  }
+}
+
+// ─── Tags ─────────────────────────────────
+.tags-section {
+  h2 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--workify-text);
+    margin: 0 0 12px;
+  }
+}
+
+.tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  background: var(--workify-primary-soft);
+  border: 1px solid rgba(0, 132, 255, 0.2);
+  border-radius: var(--workify-radius-full);
+  font-size: 0.813rem;
+  font-weight: 600;
+  color: var(--workify-primary);
+}
+
+// ─── Freelancer Section ───────────────────
+.freelancer-section {
+  h2 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--workify-text);
+    margin: 0 0 16px;
+  }
+}
+
+.freelancer-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: var(--workify-surface);
+  border: 1px solid var(--workify-border);
+  border-radius: var(--workify-radius-lg);
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: var(--workify-surface-soft);
+  }
+}
+
+.freelancer-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.freelancer-info {
+  flex: 1;
+  min-width: 0;
+
+  strong {
+    display: block;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--workify-text);
+    margin-bottom: 4px;
+  }
+
+  p {
+    font-size: 0.813rem;
+    color: var(--workify-muted);
+    margin: 0;
+  }
+}
+
+.contact-btn {
+  --border-radius: var(--workify-radius-md);
+  --color: var(--workify-primary);
+  --border-color: var(--workify-border);
+  font-weight: 600;
+  font-size: 0.875rem;
+
+  ion-icon {
+    font-size: 16px;
+  }
+
+  &:hover {
+    --background: var(--workify-primary-soft);
+    --border-color: var(--workify-primary);
+  }
+}
+
+// ─── Actions ──────────────────────────────
+.actions {
+  margin-top: 8px;
+
+  ion-button {
+    font-weight: 600;
+  }
+}
+
+// ─── Edit Mode ────────────────────────────
+.edit-mode {
+  background: var(--workify-surface);
+  border: 1px solid var(--workify-border);
+  border-radius: var(--workify-radius-lg);
+  padding: 24px;
+}
+
+.edit-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--workify-text);
+    margin: 0;
+  }
+}
+
+.edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  label {
+    font-size: 0.813rem;
+    font-weight: 600;
+    color: var(--workify-muted);
+  }
+}
+
+.form-input,
+.form-textarea,
+.form-select {
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--workify-page);
+  border: 1.5px solid var(--workify-border);
+  border-radius: var(--workify-radius-md);
+  color: var(--workify-text);
+  font-size: 15px;
+  outline: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+  font-family: inherit;
+
+  &::placeholder {
+    color: var(--workify-muted-soft);
+  }
+
+  &:focus {
+    border-color: var(--workify-primary);
+    box-shadow: 0 0 0 3px var(--workify-primary-soft);
+  }
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.select-wrap {
+  position: relative;
+
+  .select-icon {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    color: var(--workify-muted);
+    pointer-events: none;
+  }
+}
+
+.form-select {
+  appearance: none;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+
+  .form-group {
+    margin-bottom: 0;
+  }
+}
+
+.edit-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+
+  ion-button {
+    flex: 1;
+    font-weight: 700;
+  }
+}
+
+// ─── Responsive ─────────────────────────────
 @media (max-width: 768px) {
-  .grid {
+  .page-shell {
+    padding: 12px 12px 100px;
+  }
+
+  .detail-header {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .price-tag {
+    text-align: left;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .form-row {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .edit-actions {
+    flex-direction: column;
+  }
+
+  .hero-image {
+    height: 200px;
   }
 }

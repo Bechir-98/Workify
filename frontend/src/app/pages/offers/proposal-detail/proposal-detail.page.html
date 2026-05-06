@@ -1,32 +1,33 @@
-<ion-header class="detail-header ion-no-border">
-  <ion-toolbar class="detail-toolbar">
+<ion-header class="ion-no-border">
+  <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-button fill="clear" class="icon-button" (click)="goBack()">
+      <ion-button fill="clear" (click)="goBack()">
         <ion-icon name="arrow-back-outline"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Proposal Details</ion-title>
-    <ion-buttons slot="end">
-      <ion-button fill="clear" class="icon-button" (click)="goToStore()">Store</ion-button>
-      <ion-button fill="clear" class="icon-button" (click)="logout()">Log out</ion-button>
-    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="detail-page">
-  <section class="detail-shell">
-    <div *ngIf="loading" class="state-card">
-      <ion-spinner name="crescent"></ion-spinner>
+<ion-content class="page-content">
+  <div class="page-shell">
+
+    <!-- Loading -->
+    <div class="loading-state" *ngIf="loading">
+      <ion-spinner name="crescent" color="primary"></ion-spinner>
       <p>Loading proposal...</p>
     </div>
 
-    <div *ngIf="!loading && error" class="state-card state-card--error">
+    <!-- Error -->
+    <div class="error-state" *ngIf="!loading && error">
       <ion-icon name="alert-circle-outline"></ion-icon>
       <p>{{ error }}</p>
-      <ion-button expand="block" class="primary-button" (click)="goToOffers()">Back to offers</ion-button>
+      <ion-button expand="block" class="primary-button" (click)="goToOffers()">Back to Offers</ion-button>
     </div>
 
     <article *ngIf="!loading && !error && proposal" class="detail-card">
+
+      <!-- Status & Budget -->
       <div class="detail-top">
         <span class="status-pill" [ngClass]="statusTone">{{ proposal.status }}</span>
         <strong>${{ proposal.budget }}</strong>
@@ -35,6 +36,7 @@
       <h1>{{ proposal.title }}</h1>
       <p class="detail-copy">{{ proposal.description || 'No description was provided.' }}</p>
 
+      <!-- Info Grid -->
       <div class="detail-grid">
         <div class="detail-tile">
           <span>Partner</span>
@@ -48,26 +50,56 @@
           <span>Created</span>
           <strong>{{ proposal.created_at ? (proposal.created_at | date:'mediumDate') : 'Recently' }}</strong>
         </div>
-        <div class="detail-tile">
-          <span>Updated</span>
-          <strong>{{ proposal.updated_at ? (proposal.updated_at | date:'mediumDate') : 'Recently' }}</strong>
+        <div class="detail-tile" *ngIf="proposal.status === 'pending'">
+          <span>Status</span>
+          <strong>{{ proposal.status }}</strong>
         </div>
       </div>
 
-      <div class="detail-actions">
-        <ion-button *ngIf="canDecide" expand="block" class="accept-button" (click)="updateStatus('accepted')" [disabled]="processing">
+      <!-- Actions -->
+      <div class="detail-actions" *ngIf="proposal.status === 'pending'">
+        <ion-button
+          expand="block"
+          color="success"
+          (click)="updateStatus('accepted')"
+          [disabled]="processing"
+        >
+          <ion-icon name="checkmark-outline" slot="start"></ion-icon>
           Accept
         </ion-button>
-        <ion-button *ngIf="canDecide" expand="block" fill="outline" color="danger" (click)="updateStatus('rejected')" [disabled]="processing">
+        <ion-button
+          expand="block"
+          color="danger"
+          fill="outline"
+          (click)="updateStatus('rejected')"
+          [disabled]="processing"
+        >
+          <ion-icon name="close-outline" slot="start"></ion-icon>
           Reject
         </ion-button>
-        <ion-button *ngIf="canWithdraw" expand="block" fill="outline" (click)="updateStatus('withdrawn')" [disabled]="processing">
-          Withdraw
-        </ion-button>
-        <ion-button *ngIf="canReview" expand="block" fill="outline" (click)="goToReview()">
-          Leave Review
+      </div>
+
+      <div class="detail-actions" *ngIf="proposal.status !== 'pending'">
+        <ion-button
+          expand="block"
+          color="danger"
+          fill="outline"
+          (click)="deleteProposal()"
+          [disabled]="deleting"
+        >
+          <ion-icon name="trash-outline" slot="start"></ion-icon>
+          Delete Proposal
         </ion-button>
       </div>
+
+      <div class="detail-note" *ngIf="proposal.status !== 'pending'">
+        <ion-icon name="information-circle-outline"></ion-icon>
+        <span>This proposal is {{ proposal.status }}.</span>
+      </div>
+
     </article>
-  </section>
+  </div>
 </ion-content>
+
+
+

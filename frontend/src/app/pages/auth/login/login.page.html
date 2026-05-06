@@ -1,99 +1,114 @@
 <ion-content [fullscreen]="true" class="login-content">
-  <div class="page-wrapper">
-
-    <!-- Header -->
-    <div class="header">
-      <div class="logo">
-        <div class="logo-icon">
-          <ion-icon name="briefcase-outline"></ion-icon>
+  <div class="login-container">
+    
+    <!-- Top Section -->
+    <div class="top-section">
+      <!-- Brand -->
+      <div class="brand-area">
+        <div class="brand-mark">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <rect width="32" height="32" rx="8" fill="url(#loginBrandGrad)"/>
+            <path d="M10 16L14 20L22 12" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="loginBrandGrad" x1="0" y1="0" x2="32" y2="32">
+                <stop stop-color="#3B82F6"/>
+                <stop offset="1" stop-color="#8B5CF6"/>
+              </linearGradient>
+            </defs>
+          </svg>
         </div>
-        <span class="logo-text">Workify</span>
-      </div>
-      <a class="help-link">Help</a>
-    </div>
-
-    <!-- Title -->
-    <div class="title-section">
-      <h1 class="title">Welcome Back</h1>
-      <p class="subtitle">Enter your credentials to access your Workify account.</p>
-    </div>
-
-    <!-- ✅ Form -->
-    <form (ngSubmit)="onLogin()" #loginForm="ngForm" class="form-section">
-
-      <!-- Email Input -->
-      <div class="input-wrapper">
-        <ion-icon name="mail-outline" class="input-icon"></ion-icon>
-        <input
-          type="email"
-          placeholder="Email Address"
-          class="custom-input"
-          name="email"
-          [(ngModel)]="user.email"
-          required
-        />
+        <span class="brand-name">Workify</span>
       </div>
 
-      <!-- Password Input -->
-      <div class="input-wrapper">
-        <ion-icon name="lock-closed-outline" class="input-icon"></ion-icon>
-        <input
-          [type]="showPassword ? 'text' : 'password'"
-          placeholder="Password"
-          class="custom-input"
-          name="password"
-          [(ngModel)]="user.password"
-          required
-        />
-        <ion-icon
-          [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"
-          class="eye-icon"
-          (click)="togglePassword()"
-        ></ion-icon>
+      <!-- Welcome -->
+      <div class="welcome-area">
+        <h1 class="welcome-title">Welcome back</h1>
+        <p class="welcome-subtitle">Sign in to continue to your dashboard.</p>
+      </div>
+    </div>
+
+    <!-- Login Form -->
+    <form (ngSubmit)="onLogin()" #loginForm="ngForm" class="login-form">
+      
+      <!-- Email -->
+      <div class="form-group">
+        <label class="input-label">Email Address</label>
+        <div class="input-wrap" [class.focused]="focusedField === 'email'" [class.has-error]="loginError">
+          <ion-icon name="mail-outline"></ion-icon>
+          <input 
+            type="email" 
+            class="form-input" 
+            name="email"
+            [(ngModel)]="user.email"
+            (focus)="focusedField = 'email'"
+            (blur)="focusedField = null"
+            required
+            autocomplete="email"
+            placeholder="you@example.com"
+          >
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label class="input-label">Password</label>
+        <div class="input-wrap" [class.focused]="focusedField === 'password'">
+          <ion-icon name="lock-closed-outline"></ion-icon>
+          <input 
+            [type]="showPassword ? 'text' : 'password'" 
+            class="form-input" 
+            name="password"
+            [(ngModel)]="user.password"
+            (focus)="focusedField = 'password'"
+            (blur)="focusedField = null"
+            required
+            autocomplete="current-password"
+            placeholder="••••••••"
+          >
+          <button type="button" class="toggle-password" (click)="togglePassword()">
+            <ion-icon [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+          </button>
+        </div>
+      </div>
+
+      <!-- Remember & Forgot -->
+      <div class="form-options">
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="rememberMe" name="remember">
+          <span class="checkmark"></span>
+          <span>Remember me</span>
+        </label>
+        <a class="forgot-link" (click)="forgotPassword()">Forgot password?</a>
+      </div>
+
+      <!-- Error Message -->
+      <div class="error-message" *ngIf="loginError">
+        <ion-icon name="alert-circle"></ion-icon>
+        <span>{{ loginError }}</span>
       </div>
 
       <!-- Submit Button -->
-      <button
-        class="cta-btn"
+      <button 
+        class="submit-btn"
         type="submit"
-        [disabled]="!loginForm.form.valid"
+        [disabled]="!loginForm.form.valid || loading"
       >
-        Continue to Details
-        <ion-icon name="arrow-forward-outline"></ion-icon>
+        <span class="btn-content" *ngIf="!loading">
+          Sign In
+          <ion-icon name="arrow-forward"></ion-icon>
+        </span>
+        <span class="btn-loading" *ngIf="loading">
+          <ion-spinner name="crescent"></ion-spinner>
+          Signing in...
+        </span>
       </button>
-    </form>
 
-    <!-- Forgot Password -->
-    <a class="forgot-link" (click)="forgotPassword()">Forgot password?</a>
-
-    <!-- Divider -->
-    <div class="divider">
-      <span>OR CONTINUE WITH</span>
-    </div>
-
-    <!-- Social Login -->
-    <div class="social-buttons">
-      <button class="social-btn">
-        <img
-          src="https://www.svgrepo.com/show/475656/google-color.svg"
-          alt="Google"
-        />
-      </button>
-      <button class="social-btn">
-        <ion-icon name="logo-apple"></ion-icon>
-      </button>
-      <button class="social-btn">
-        <ion-icon name="logo-linkedin" class="linkedin-icon"></ion-icon>
-      </button>
-    </div>
+     </form>
 
     <!-- Sign Up -->
-    <p class="signup-row">
-      Don't have an account?
-      <a class="signup-link" (click)="signup()">Sign Up</a>
-    </p>
+    <div class="signup-prompt">
+      Don't have an account? <a (click)="signup()">Create one</a>
+    </div>
 
-    <!-- Footer -->
-    <p class="page-footer">SECURE AUTHENTICATION • Workify</p>
   </div>
 </ion-content>

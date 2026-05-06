@@ -1,13 +1,15 @@
+@use "../../../theme/mixins" as m;
+
 :host {
-  --surface: #ffffff;
-  --ink: #0f172a;
-  --muted: #64748b;
-  --line: rgba(148, 163, 184, 0.18);
-  --accent: #2563eb;
+  --surface: var(--workify-surface);
+  --ink: var(--workify-text);
+  --muted: var(--workify-muted);
+  --line: var(--workify-primary-soft);
+  --accent: var(--workify-primary-deep);
 }
 
 ion-content.offers-page {
-  --background: linear-gradient(180deg, #ffffff 0%, var(--workify-page) 100%);
+  --background: linear-gradient(180deg, var(--workify-surface) 0%, var(--workify-page) 100%);
 }
 
 .offers-shell {
@@ -17,7 +19,7 @@ ion-content.offers-page {
 }
 
 .offers-toolbar {
-  --background: rgba(255, 255, 255, 0.92);
+  --background: var(--workify-surface);
   backdrop-filter: blur(16px);
   --border-width: 0;
 }
@@ -34,8 +36,8 @@ ion-content.offers-page {
   border-radius: 12px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, var(--accent), #1d4ed8);
-  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--workify-primary-deep));
+  color: var(--workify-text);
 }
 
 .brand-name {
@@ -85,17 +87,17 @@ ion-content.offers-page {
   border-radius: 12px;
   border: 0;
   background: var(--accent);
-  color: #fff;
+  color: var(--workify-text);
   font-weight: 800;
 }
 
 .hero-button--secondary {
-  background: #eff6ff;
+  background: var(--workify-primary-soft);
   color: var(--accent);
 }
 
 .hero-button--active {
-  outline: 2px solid rgba(37, 99, 235, 0.28);
+  outline: 2px solid var(--workify-primary-glow);
 }
 
 .action-row {
@@ -112,9 +114,9 @@ ion-content.offers-page {
   margin-bottom: 16px;
   padding: 16px;
   border-radius: 16px;
-  background: #fff;
+  background: var(--workify-surface);
   border: 1px solid var(--line);
-  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.05);
+  box-shadow: var(--workify-shadow-sm);
 }
 
 .offer-form label {
@@ -149,16 +151,16 @@ ion-content.offers-page {
   height: 36px;
   padding: 0 14px;
   border-radius: 999px;
-  background: #fff;
+  background: var(--workify-surface);
   color: var(--muted);
   border: 1px solid var(--line);
   font-weight: 700;
 }
 
 .chip--active {
-  background: #eff6ff;
+  background: var(--workify-primary-soft);
   color: var(--accent);
-  border-color: rgba(37, 99, 235, 0.2);
+  border-color: var(--workify-primary-soft);
 }
 
 .state-card {
@@ -167,13 +169,13 @@ ion-content.offers-page {
   gap: 10px;
   min-height: 220px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--workify-surface);
   border: 1px solid var(--line);
   color: var(--muted);
 }
 
 .state-card--error ion-icon {
-  color: #dc2626;
+  color: var(--workify-danger-deep);
 }
 
 .proposal-grid {
@@ -187,7 +189,7 @@ ion-content.offers-page {
   border-radius: 16px;
   background: var(--surface);
   border: 1px solid var(--line);
-  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.05);
+  box-shadow: var(--workify-shadow-sm);
 }
 
 .proposal-card__top {
@@ -210,19 +212,19 @@ ion-content.offers-page {
 }
 
 .proposal-status--pending {
-  background: #eff6ff;
+  background: var(--workify-primary-soft);
   color: var(--accent);
 }
 
 .proposal-status--accepted {
-  background: #ecfdf5;
-  color: #15803d;
+  background: var(--workify-success-soft);
+  color: var(--workify-success-deep);
 }
 
 .proposal-status--rejected,
 .proposal-status--withdrawn {
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--workify-danger-soft);
+  color: var(--workify-danger-deep);
 }
 
 .proposal-card h2 {
@@ -258,7 +260,7 @@ ion-content.offers-page {
 .tag-row span {
   padding: 5px 9px;
   border-radius: 999px;
-  background: #f8fafc;
+  background: var(--workify-surface-soft);
   color: var(--muted);
   font-size: 12px;
   font-weight: 800;
@@ -266,17 +268,19 @@ ion-content.offers-page {
 
 .card-actions {
   margin-top: 16px;
+  display: flex;
+  gap: 8px;
 }
 
 .primary-button {
   --background: var(--accent);
-  --background-hover: #1d4ed8;
-  --color: #fff;
+  --background-hover: var(--workify-primary-deep);
+  --color: var(--workify-text);
   font-weight: 800;
 }
 
 .secondary-button {
-  --border-color: rgba(37, 99, 235, 0.25);
+  --border-color: var(--workify-primary-glow);
   --color: var(--accent);
   font-weight: 800;
 }

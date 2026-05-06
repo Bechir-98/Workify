@@ -166,6 +166,27 @@ export class OffersPage implements OnInit {
     });
   }
 
+  deletingProposalId: string | null = null;
+
+  deleteProposal(proposal: ProposalItem): void {
+    if (this.deletingProposalId) {
+      return;
+    }
+
+    this.deletingProposalId = proposal.id;
+    this.proposalsService.deleteProposal(proposal.id).subscribe({
+      next: async () => {
+        this.deletingProposalId = null;
+        this.proposals = this.proposals.filter((p) => p.id !== proposal.id);
+        await this.presentToast('Proposal deleted.');
+      },
+      error: async () => {
+        this.deletingProposalId = null;
+        await this.presentToast('Failed to delete proposal.', 'danger');
+      },
+    });
+  }
+
   closeOffer(offer: OfferItem): void {
     this.offersService.closeOffer(offer.id).subscribe({
       next: async () => {

@@ -1,16 +1,8 @@
 <ion-header class="store-header ion-no-border">
   <ion-toolbar class="store-toolbar">
-    <div class="brand-lockup" slot="start">
-      <div class="brand-badge">
-        <ion-icon name="layers-outline"></ion-icon>
-      </div>
-      <span class="brand-name">Digital Store</span>
-    </div>
+
 
     <ion-buttons slot="end">
-      <ion-button fill="clear" class="help-button" (click)="goToOffers()">Offers</ion-button>
-      <ion-button fill="clear" class="help-button" (click)="goToPurchases()">Purchases</ion-button>
-      <ion-button fill="clear" class="help-button" (click)="logout()">Log out</ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
@@ -63,6 +55,7 @@
 
     <div *ngIf="!loading && !error" class="product-grid">
       <article *ngFor="let product of filteredProducts; trackBy: trackByProduct" class="product-card">
+        <div class="product-thumbnail" *ngIf="product.thumbnail_url" [style.background-image]="'url(' + product.thumbnail_url + ')'"></div>
         <div class="product-card__top">
           <span class="product-category">{{ product.category }}</span>
           <strong>${{ product.price }}</strong>

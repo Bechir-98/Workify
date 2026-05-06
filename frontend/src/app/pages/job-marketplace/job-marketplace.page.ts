@@ -171,13 +171,18 @@ export class JobMarketplacePage implements OnInit {
       next: (response) => {
         const otherUser = response.other_user || {};
         this.contactBusy = false;
-        this.router.navigate(['/chat', response.conversation_id], {
+        void this.router.navigate(['/chat', response.conversation_id], {
           queryParams: {
             recipientId: otherUser.id || gig.freelancer.id,
             name: `${otherUser.first_name || ''} ${otherUser.last_name || ''}`.trim() || otherUser.email || gig.freelancer?.name || 'Freelancer',
             avatar: otherUser.avatar || gig.freelancer?.avatar || '',
             isOnline: otherUser.is_online ?? false,
           }
+        }).then(() => {
+          // Close the current window/tab after redirecting to chat
+          window.close();
+        }).catch(() => {
+          // Fallback: if window.close() fails, just stay on chat page
         });
       },
       error: async () => {

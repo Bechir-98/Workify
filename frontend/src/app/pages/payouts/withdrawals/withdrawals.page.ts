@@ -15,6 +15,7 @@ export class WithdrawalsPage implements OnInit {
   error: string | null = null;
   balance = 0;
   withdrawals: WithdrawalItem[] = [];
+  transactions: any[] = [];
   amount: number | null = null;
   requesting = false;
 
@@ -52,9 +53,17 @@ export class WithdrawalsPage implements OnInit {
     });
   }
 
-  request(): void {
+  trackByWithdrawal(_: number, wd: any): string {
+    return wd.id || _.toString();
+  }
+
+  requestWithdrawal(): void {
     const amount = Number(this.amount || 0);
     if (!amount || amount <= 0 || this.requesting) return;
+    if (amount > this.balance) {
+      void this.presentToast('Amount exceeds your available balance.', 'danger');
+      return;
+    }
 
     this.requesting = true;
     this.payoutsService.requestWithdrawal(amount).subscribe({
@@ -68,6 +77,15 @@ export class WithdrawalsPage implements OnInit {
         this.requesting = false;
         await this.presentToast(err?.error?.error || 'Unable to request withdrawal.', 'danger');
       },
+    });
+  }
+
+  formatDate(isoString: string | null | undefined): string {
+    if (!isoString) return 'Unknown date';
+    return new Date(isoString).toLocaleDateString(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
     });
   }
 

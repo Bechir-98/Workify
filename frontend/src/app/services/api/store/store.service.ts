@@ -25,6 +25,7 @@ export interface StoreProduct {
   review_count: number;
   review_notes?: string | null;
   preview_url?: string | null;
+  thumbnail_url?: string | null;
   file_url?: string | null;
   seller?: StoreProductSeller | null;
 }
@@ -53,6 +54,7 @@ export class StoreService {
     license?: string;
     file_url?: string | null;
     preview_url?: string | null;
+    thumbnail_url?: string | null;
   }): Observable<any> {
     return this.http.post(`${this.url}/products`, payload, {
       headers: this.authService.getAuthHeaders(),
@@ -74,6 +76,7 @@ export class StoreService {
     license?: string;
     file_url?: string | null;
     preview_url?: string | null;
+    thumbnail_url?: string | null;
   }): Observable<any> {
     return this.http.put(`${this.url}/products/${productId}`, payload, {
       headers: this.authService.getAuthHeaders(),

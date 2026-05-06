@@ -1,35 +1,37 @@
 // profile-setup.page.scss
 // Modern, accessible design with improved UX
 
+@use "../../../theme/mixins" as m;
+
 :host {
-  --primary: #6366f1;
-  --primary-rgb: 99, 102, 241;
-  --primary-light: #e0e7ff;
-  --primary-lighter: #f8fafc;
-  --success: #10b981;
-  --success-light: #ecfdf5;
-  --warning: #f59e0b;
-  --warning-light: #fffbeb;
-  --danger: #ef4444;
-  --danger-light: #fef2f2;
-  --text-900: #0f172a;
-  --text-700: #374151;
-  --text-600: #4b5563;
-  --text-500: #6b7280;
-  --text-400: #9ca3af;
-  --border: #e5e7eb;
-  --border-light: #f3f4f6;
-  --bg-page: #ffffff;
-  --bg-input: #f9fafb;
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-  --radius-full: 9999px;
-  --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --primary: var(--workify-primary);
+  --primary-rgb: 59, 130, 246;
+  --primary-light: var(--workify-primary-soft);
+  --primary-lighter: var(--workify-surface);
+  --success: var(--workify-success-deep);
+  --success-light: var(--workify-success-soft);
+  --warning: var(--workify-warning-deep);
+  --warning-light: var(--workify-surface);
+  --danger: var(--workify-danger-deep);
+  --danger-light: var(--workify-danger-soft);
+  --text-900: var(--workify-text);
+  --text-700: var(--workify-muted);
+  --text-600: var(--workify-muted);
+  --text-500: var(--workify-muted);
+  --text-400: var(--workify-muted);
+  --border: var(--workify-border);
+  --border-light: var(--workify-surface-soft);
+  --bg-page: var(--workify-page);
+  --bg-input: var(--workify-surface-soft);
+  --shadow-sm: var(--workify-shadow-sm);
+  --shadow-md: var(--workify-shadow-md);
+  --shadow-lg: var(--workify-shadow-lg);
+  --radius-sm: var(--workify-radius-sm);
+  --radius-md: var(--workify-radius-md);
+  --radius-lg: var(--workify-radius-lg);
+  --radius-xl: var(--workify-radius-xl);
+  --radius-full: var(--workify-radius-full);
+  --transition: all var(--workify-transition-base);
 }
 
 // ─── Reset Ionic defaults ───────────────────────────
@@ -51,8 +53,10 @@ ion-toolbar {
 // ─── Page wrapper ────────────────────────────────────
 .page-wrapper {
   min-height: 100vh;
-  background: linear-gradient(135deg, var(--primary-lighter) 0%, #ffffff 100%);
-  padding-bottom: 32px;
+  background: var(--workify-surface);
+  padding-bottom: 100px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .loading-overlay {
@@ -64,7 +68,7 @@ ion-toolbar {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  background: rgba(255, 255, 255, 0.82);
+  background: var(--workify-surface);
   backdrop-filter: blur(8px);
 
   span {
@@ -96,10 +100,10 @@ ion-toolbar {
 
 .progress-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--primary), #8b5cf6);
+  background: linear-gradient(90deg, var(--primary), var(--workify-primary-deep));
   border-radius: var(--radius-full);
   transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 0 10px rgba(var(--primary-rgb), 0.3);
+  box-shadow: 0 0 10px rgba(var(--primary-rgb), 0.35);
 }
 
 .progress-labels {
@@ -129,10 +133,11 @@ ion-toolbar {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   text-align: center;
-  padding: 40px 24px 32px;
-  min-height: calc(100vh - 120px);
+  padding: 40px 24px 100px;
+  min-height: calc(100vh - 80px);
+  overflow-y: auto;
 }
 
 .welcome-illustration {
@@ -148,7 +153,7 @@ ion-toolbar {
   width: 120px;
   height: 120px;
   border-radius: var(--radius-full);
-  background: radial-gradient(circle, rgba(var(--primary-rgb), 0.1) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(var(--primary-rgb), 0.15) 0%, transparent 70%);
   animation: pulse 3s ease-in-out infinite;
 }
 
@@ -156,7 +161,7 @@ ion-toolbar {
   width: 80px;
   height: 80px;
   border-radius: var(--radius-full);
-  background: linear-gradient(135deg, var(--primary), #8b5cf6);
+  background: linear-gradient(135deg, var(--primary), var(--workify-primary-deep));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -166,7 +171,7 @@ ion-toolbar {
 
 .welcome-briefcase-icon {
   font-size: 32px;
-  color: white;
+  color: var(--workify-surface);
 }
 
 .welcome-badge {
@@ -178,17 +183,17 @@ ion-toolbar {
   align-items: center;
   justify-content: center;
   font-size: 12px;
-  color: white;
+  color: var(--workify-surface);
   box-shadow: var(--shadow-md);
 
   &--teal {
-    background: #06b6d4;
+    background: var(--workify-info-deep);
     top: -4px;
     right: -4px;
   }
 
   &--amber {
-    background: #f59e0b;
+    background: var(--workify-warning-deep);
     bottom: -4px;
     right: 8px;
   }
@@ -234,9 +239,11 @@ ion-toolbar {
 // STEP CONTENT
 // ════════════════════════════════════════════════════
 .step-content {
-  padding: 32px 20px;
-  max-width: 480px;
+  padding: 24px 20px 100px;
+  max-width: 520px;
   margin: 0 auto;
+  overflow-y: auto;
+  min-height: calc(100vh - 80px);
 }
 
 .step-header {
@@ -276,7 +283,7 @@ ion-toolbar {
 .field-label {
   font-size: 14px;
   font-weight: 600;
-  color: black;
+  color: var(--workify-text);
   margin-bottom: 4px;
 }
 
@@ -291,7 +298,7 @@ ion-toolbar {
   --padding-top: 14px;
   --padding-bottom: 14px;
   --placeholder-color: var(--text-400);
-  --color: black;
+  --color: var(--workify-text);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   transition: var(--transition);
@@ -322,7 +329,7 @@ ion-select.currency-select::part(placeholder) {
 .custom-select:focus {
   --border-color: var(--primary);
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.1);
+  box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.15);
 }
 
 .custom-textarea {
@@ -412,7 +419,7 @@ ion-select.currency-select::part(placeholder) {
   &--active {
     border-color: var(--primary);
     background: var(--primary-light);
-    box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.1);
+    box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.15);
   }
 }
 
@@ -434,7 +441,7 @@ ion-select.currency-select::part(placeholder) {
   &--active {
     background: var(--primary);
     ion-icon {
-      color: white;
+      color: var(--workify-surface);
     }
   }
 }
@@ -495,7 +502,7 @@ ion-select.currency-select::part(placeholder) {
 
   &--active {
     --background: var(--primary);
-    --color: white;
+    --color: var(--workify-surface);
     --border-color: var(--primary);
   }
 }
@@ -548,14 +555,14 @@ ion-select.currency-select::part(placeholder) {
 
 .upload-progress-bar {
   height: 4px;
-  background: rgba(var(--primary-rgb), 0.1);
+  background: rgba(var(--primary-rgb), 0.15);
   border-radius: var(--radius-full);
   overflow: hidden;
   margin-top: 12px;
 
   .progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, var(--primary), #8b5cf6);
+    background: linear-gradient(90deg, var(--primary), var(--workify-primary-deep));
     transition: width 0.3s ease-out;
   }
 
@@ -646,7 +653,7 @@ ion-select.currency-select::part(placeholder) {
   right: 0;
   background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
   padding: 16px;
-  color: white;
+  color: var(--workify-surface);
 }
 
 .portfolio-title {
@@ -667,7 +674,7 @@ ion-select.currency-select::part(placeholder) {
   top: 8px;
   right: 8px;
   --background: rgba(0, 0, 0, 0.5);
-  --color: white;
+  --color: var(--workify-surface);
   width: 32px;
   height: 32px;
   border-radius: var(--radius-full);
@@ -779,7 +786,7 @@ ion-select.currency-select::part(placeholder) {
   }
 
   &--blue {
-    background: #3b82f6;
+    background: var(--workify-primary);
   }
 }
 
@@ -898,12 +905,12 @@ ion-select.currency-select::part(placeholder) {
 
   &--green {
     background: var(--success);
-    color: white;
+    color: var(--workify-surface);
   }
 
   &--amber {
     background: var(--warning);
-    color: white;
+    color: var(--workify-surface);
   }
 }
 
@@ -941,8 +948,8 @@ ion-select.currency-select::part(placeholder) {
 // SUMMARY BANNER
 // ════════════════════════════════════════════════════
 .summary-banner {
-  background: linear-gradient(135deg, var(--primary), #8b5cf6);
-  color: white;
+  background: linear-gradient(135deg, var(--primary), var(--workify-primary-deep));
+  color: var(--workify-surface);
   padding: 20px;
   border-radius: var(--radius-lg);
   margin-bottom: 32px;
@@ -974,8 +981,8 @@ ion-select.currency-select::part(placeholder) {
 
 .nav-next-btn {
   --background: var(--primary);
-  --background-hover: #5b21b6;
-  --background-activated: #5b21b6;
+  --background-hover: var(--workify-primary-deep);
+  --background-activated: var(--workify-primary-deep);
   --border-radius: var(--radius-lg);
   font-weight: 600;
   height: 56px;
@@ -991,7 +998,7 @@ ion-select.currency-select::part(placeholder) {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.55);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1041,8 +1048,8 @@ ion-select.currency-select::part(placeholder) {
 
 .nudge-btn-primary {
   --background: var(--primary);
-  --background-hover: #5b21b6;
-  --background-activated: #5b21b6;
+  --background-hover: var(--workify-primary-deep);
+  --background-activated: var(--workify-primary-deep);
   --border-radius: var(--radius-lg);
   font-weight: 600;
   margin-bottom: 12px;
@@ -1108,7 +1115,7 @@ ion-select.currency-select::part(placeholder) {
   position: absolute;
   inset: -16px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(var(--primary-rgb), 0.10) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(var(--primary-rgb), 0.15) 0%, transparent 70%);
 }
 
 .welcome-avatar-circle {
@@ -1116,9 +1123,9 @@ ion-select.currency-select::part(placeholder) {
   width: 140px;
   height: 140px;
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--workify-surface);
   border: 3px solid var(--border);
-  box-shadow: 0 16px 40px rgba(var(--primary-rgb), 0.14), 0 4px 12px rgba(0,0,0,0.06);
+  box-shadow: 0 16px 40px rgba(var(--primary-rgb), 0.2), 0 4px 12px rgba(0,0,0,0.3);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1138,25 +1145,25 @@ ion-select.currency-select::part(placeholder) {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
 
   ion-icon {
     font-size: 18px;
-    color: #ffffff;
+    color: var(--workify-surface);
   }
 }
 
 .welcome-badge--teal {
   top: -4px;
   right: -4px;
-  background: #10b981;
+  background: var(--workify-success-deep);
   transform: rotate(12deg);
 }
 
 .welcome-badge--amber {
   bottom: -8px;
   left: -8px;
-  background: #f59e0b;
+  background: var(--workify-warning-deep);
   transform: rotate(-12deg);
   width: 36px;
   height: 36px;
@@ -1263,9 +1270,9 @@ ion-select.currency-select::part(placeholder) {
   align-items: center;
   gap: 16px;
   padding: 16px;
-  border: 1px solid rgba(var(--primary-rgb), 0.08);
+  border: 1px solid rgba(var(--primary-rgb), 0.12);
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.86);
+  background: var(--workify-surface);
   box-shadow: var(--shadow-sm);
 }
 
@@ -1275,7 +1282,7 @@ ion-select.currency-select::part(placeholder) {
   flex: 0 0 96px;
   border-radius: 50%;
   background: var(--bg-input);
-  border: 2px dashed #cbd5e1;
+  border: 2px dashed var(--workify-border);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1339,7 +1346,7 @@ ion-select.currency-select::part(placeholder) {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(var(--primary-rgb), 0.05);
+  background: rgba(var(--primary-rgb), 0.1);
 
   .progress-text {
     font-size: 12px;
@@ -1364,11 +1371,11 @@ ion-select.currency-select::part(placeholder) {
 
 .photo-action-btn {
   --background: transparent;
-  --background-hover: rgba(var(--primary-rgb), 0.06);
-  --background-activated: rgba(var(--primary-rgb), 0.1);
+  --background-hover: rgba(var(--primary-rgb), 0.1);
+  --background-activated: rgba(var(--primary-rgb), 0.15);
   --color: var(--primary);
   --border-width: 1px;
-  --border-color: rgba(var(--primary-rgb), 0.16);
+  --border-color: rgba(var(--primary-rgb), 0.2);
   --box-shadow: none;
   margin: 0;
 }
@@ -1407,7 +1414,7 @@ ion-select.currency-select::part(placeholder) {
   --padding-end: 16px;
   --padding-top: 14px;
   --padding-bottom: 14px;
-  --placeholder-color: #94a3b8;
+  --placeholder-color: var(--workify-muted);
   --placeholder-opacity: 1;
   --color: var(--text-900);
   font-size: 15px;
@@ -1420,9 +1427,9 @@ ion-select.currency-select::part(placeholder) {
   &.has-focus {
     --border-color: var(--primary);
     border-color: var(--primary);
-    --background: #ffffff;
-    background: #ffffff;
-    box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.10);
+    --background: var(--workify-surface);
+    background: var(--workify-surface);
+    box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.15);
   }
 }
 
@@ -1453,24 +1460,24 @@ ion-select.currency-select::part(placeholder) {
   display: flex;
   gap: 14px;
   align-items: flex-start;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
+  background: var(--workify-primary-soft);
+  border: 1px solid var(--workify-primary-glow);
   border-radius: var(--radius-lg);
   padding: 16px;
   margin-top: 20px;
 }
 
 .tip-box--amber {
-  background: #fffbeb;
-  border-color: #fde68a;
+  background: var(--workify-surface);
+  border-color: var(--workify-warning-soft);
 
   .tip-icon-wrap {
-    background: #fef3c7;
-    ion-icon { color: #d97706; }
+    background: var(--workify-warning-soft);
+    ion-icon { color: var(--workify-warning-deep); }
   }
 
-  .tip-title { color: #92400e; }
-  .tip-body  { color: #b45309; }
+  .tip-title { color: var(--workify-warning-deep); }
+  .tip-body  { color: var(--workify-warning); }
 }
 
 .tip-icon-wrap {
@@ -1478,7 +1485,7 @@ ion-select.currency-select::part(placeholder) {
   height: 38px;
   min-width: 38px;
   border-radius: 10px;
-  background: #dbeafe;
+  background: var(--workify-primary-soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1490,21 +1497,21 @@ ion-select.currency-select::part(placeholder) {
 }
 
 .tip-icon-wrap--amber {
-  background: #fef3c7;
-  ion-icon { color: #d97706; }
+  background: var(--workify-warning-soft);
+  ion-icon { color: var(--workify-warning-deep); }
 }
 
 .tip-title {
   font-size: 13px;
   font-weight: 700;
-  color: #1e40af;
+  color: var(--workify-primary-deep);
   margin: 0 0 3px 0;
 }
 
 .tip-body {
   font-size: 12px;
   font-weight: 500;
-  color: #3b82f6;
+  color: var(--workify-primary);
   line-height: 1.5;
   margin: 0;
 }
@@ -1528,7 +1535,7 @@ ion-select.currency-select::part(placeholder) {
 
 .accordion-content {
   padding: 12px 16px 16px;
-  background: #ffffff;
+  background: var(--workify-surface);
 }
 
 .example-bio {
@@ -1582,7 +1589,7 @@ ion-select.currency-select::part(placeholder) {
   font-size: 11px;
   font-weight: 600;
   color: var(--text-400);
-  background: #f1f5f9;
+  background: var(--workify-surface-soft);
   border-radius: var(--radius-full);
   padding: 2px 8px;
   margin-left: 8px;
@@ -1607,7 +1614,7 @@ ion-select.currency-select::part(placeholder) {
   padding: 18px 12px;
   border: 1.5px solid var(--border);
   border-radius: var(--radius-lg);
-  background: #ffffff;
+  background: var(--workify-surface);
   cursor: pointer;
   transition: all 0.18s ease;
   min-height: 96px;
@@ -1618,7 +1625,7 @@ ion-select.currency-select::part(placeholder) {
 .category-card--active {
   border-color: var(--primary);
   background: var(--primary-light);
-  box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.10);
+  box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.15);
 
   .category-label-text {
     color: var(--primary);
@@ -1630,7 +1637,7 @@ ion-select.currency-select::part(placeholder) {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: #f1f5f9;
+  background: var(--workify-surface-soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1642,7 +1649,7 @@ ion-select.currency-select::part(placeholder) {
 }
 
 .category-icon-wrap--active {
-  background: rgba(var(--primary-rgb), 0.12);
+  background: rgba(var(--primary-rgb), 0.15);
 
   ion-icon { color: var(--primary); }
 }
@@ -1676,7 +1683,7 @@ ion-select.currency-select::part(placeholder) {
 }
 
 .skill-chip {
-  --background: #f1f5f9;
+  --background: var(--workify-surface-soft);
   --color: var(--text-700);
   --border-radius: var(--radius-full);
   border: 1.5px solid transparent;
@@ -1691,18 +1698,18 @@ ion-select.currency-select::part(placeholder) {
 
 .skill-chip--active {
   --background: var(--primary);
-  --color: #ffffff;
+  --color: var(--workify-surface);
   border-color: var(--primary);
-  box-shadow: 0 2px 8px rgba(var(--primary-rgb), 0.25);
+  box-shadow: 0 2px 8px rgba(var(--primary-rgb), 0.3);
 }
 
 // ════════════════════════════════════════════════════
 // UPLOAD ZONE (Step 4)
 // ════════════════════════════════════════════════════
 .upload-zone {
-  border: 2px dashed #cbd5e1;
+  border: 2px dashed var(--workify-border);
   border-radius: var(--radius-lg);
-  background: #fafcff;
+  background: var(--workify-surface-soft);
   padding: 28px 16px;
   text-align: center;
   cursor: pointer;
@@ -1749,8 +1756,8 @@ ion-select.currency-select::part(placeholder) {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #ffffff;
-  border: 1.5px solid #bfdbfe;
+  background: var(--workify-surface);
+  border: 1.5px solid var(--workify-primary-soft);
   border-radius: var(--radius-md);
   padding: 12px 14px;
 }
@@ -1793,7 +1800,7 @@ ion-select.currency-select::part(placeholder) {
 // EDUCATION CARD (Step 4)
 // ════════════════════════════════════════════════════
 .education-card {
-  background: #ffffff;
+  background: var(--workify-surface);
   border: 1.5px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 16px;
@@ -1860,7 +1867,7 @@ ion-select.currency-select::part(placeholder) {
   border-radius: var(--radius-lg);
   overflow: hidden;
   aspect-ratio: 4/5;
-  background: #f1f5f9;
+  background: var(--workify-surface-soft);
 }
 
 .portfolio-img {
@@ -1875,19 +1882,19 @@ ion-select.currency-select::part(placeholder) {
   left: 0;
   right: 0;
   padding: 10px;
-  background: linear-gradient(to top, rgba(0,0,0,0.75) 0%, transparent 100%);
+  background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 100%);
 }
 
 .portfolio-title {
   display: block;
   font-size: 12px;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--workify-surface);
 }
 
 .portfolio-desc {
   font-size: 10px;
-  color: rgba(255,255,255,0.8);
+  color: var(--workify-surface);
   margin: 2px 0 0 0;
 }
 
@@ -1895,9 +1902,9 @@ ion-select.currency-select::part(placeholder) {
   position: absolute;
   top: 6px;
   right: 4px;
-  --color: #ffffff;
+  --color: var(--workify-surface);
   --border-radius: 50%;
-  background: rgba(0,0,0,0.3);
+  background: rgba(0,0,0,0.4);
   border-radius: 50%;
   width: 32px;
   height: 32px;
@@ -1913,7 +1920,7 @@ ion-select.currency-select::part(placeholder) {
   width: 64px;
   height: 64px;
   border-radius: 18px;
-  background: #f1f5f9;
+  background: var(--workify-surface-soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1974,7 +1981,7 @@ ion-select.currency-select::part(placeholder) {
   padding: 14px 16px;
   border: 1.5px solid var(--border);
   border-radius: var(--radius-md);
-  background: #ffffff;
+  background: var(--workify-surface);
   cursor: pointer;
   transition: all 0.18s ease;
 }
@@ -2009,8 +2016,8 @@ ion-select.currency-select::part(placeholder) {
   flex-shrink: 0;
 }
 
-.availability-dot--green  { background: #10b981; }
-.availability-dot--amber  { background: #f59e0b; }
+.availability-dot--green  { background: var(--workify-success-deep); }
+.availability-dot--amber  { background: var(--workify-warning-deep); }
 .availability-dot--blue   { background: var(--primary); }
 
 // ════════════════════════════════════════════════════
@@ -2039,7 +2046,7 @@ ion-select.currency-select::part(placeholder) {
 
 .ring-track {
   fill: transparent;
-  stroke: #e2e8f0;
+  stroke: var(--workify-border);
   stroke-width: 10;
 }
 
@@ -2062,16 +2069,16 @@ ion-select.currency-select::part(placeholder) {
   border-radius: 50%;
   border: 0;
   overflow: hidden;
-  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.12);
-  background: #ffffff;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+  background: var(--workify-surface);
 }
 
 .ring-avatar--placeholder {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--primary) 0%, #0f6ad8 100%);
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--workify-primary-deep) 100%);
+  color: var(--workify-surface);
   font-size: 28px;
   font-weight: 800;
 }
@@ -2082,9 +2089,9 @@ ion-select.currency-select::part(placeholder) {
   min-width: 96px;
   padding: 8px 14px;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(226, 232, 240, 0.92);
-  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+  background: var(--workify-surface);
+  border: 1px solid var(--workify-border-soft);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
 }
 
 .ring-pct {
@@ -2135,14 +2142,14 @@ ion-select.currency-select::part(placeholder) {
   padding: 14px 16px;
   border-radius: var(--radius-md);
   border: 1.5px solid var(--border);
-  background: #ffffff;
+  background: var(--workify-surface);
   margin-bottom: 10px;
 }
 
 .health-card--warn {
-  border-color: #fde68a;
-  background: #fffbeb;
-  border-left: 3px solid #f59e0b;
+  border-color: var(--workify-warning-soft);
+  background: var(--workify-surface);
+  border-left: 3px solid var(--workify-warning-deep);
 }
 
 .health-card-icon {
@@ -2158,13 +2165,13 @@ ion-select.currency-select::part(placeholder) {
 }
 
 .health-card-icon--green {
-  background: #dcfce7;
-  ion-icon { color: #16a34a; }
+  background: var(--workify-success-soft);
+  ion-icon { color: var(--workify-success-deep); }
 }
 
 .health-card-icon--amber {
-  background: #fef3c7;
-  ion-icon { color: #d97706; }
+  background: var(--workify-warning-soft);
+  ion-icon { color: var(--workify-warning-deep); }
 }
 
 .health-card-info {
@@ -2186,17 +2193,17 @@ ion-select.currency-select::part(placeholder) {
 }
 
 .health-card-sub--warn {
-  color: #d97706;
+  color: var(--workify-warning-deep);
 }
 
 .health-card-check {
   font-size: 22px;
-  color: #16a34a;
+  color: var(--workify-success-deep);
 }
 
 .health-card-arrow {
   font-size: 18px;
-  color: #cbd5e1;
+  color: var(--workify-border);
 }
 
 .boost-badge {
@@ -2204,8 +2211,8 @@ ion-select.currency-select::part(placeholder) {
   align-items: center;
   font-size: 10px;
   font-weight: 700;
-  background: #fef3c7;
-  color: #d97706;
+  background: var(--workify-warning-soft);
+  color: var(--workify-warning-deep);
   border-radius: var(--radius-full);
   padding: 1px 7px;
   margin-left: 6px;
@@ -2217,7 +2224,7 @@ ion-select.currency-select::part(placeholder) {
   align-items: flex-start;
   gap: 10px;
   background: var(--primary-light);
-  border: 1px solid var(--primary-mid);
+  border: 1px solid var(--workify-primary);
   border-radius: var(--radius-lg);
   padding: 14px 16px;
   margin-bottom: 24px;
@@ -2231,7 +2238,7 @@ ion-select.currency-select::part(placeholder) {
 
   p {
     font-size: 13px;
-    color: #1e40af;
+    color: var(--workify-primary-deep);
     line-height: 1.5;
     margin: 0;
 
@@ -2247,9 +2254,9 @@ ion-select.currency-select::part(placeholder) {
 
 .summary-secondary-btn,
 .nudge-btn-secondary {
-  --background: rgba(15, 23, 42, 0.04);
-  --background-hover: rgba(15, 23, 42, 0.06);
-  --background-activated: rgba(15, 23, 42, 0.08);
+  --background: rgba(30, 41, 59, 0.5);
+  --background-hover: rgba(30, 41, 59, 0.6);
+  --background-activated: rgba(30, 41, 59, 0.7);
   --color: var(--text-700);
   --border-radius: 999px;
   --box-shadow: none;
@@ -2263,7 +2270,7 @@ ion-select.currency-select::part(placeholder) {
 .nudge-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.45);
+  background: rgba(0, 0, 0, 0.6);
   z-index: 1000;
   display: flex;
   align-items: center;
@@ -2272,13 +2279,13 @@ ion-select.currency-select::part(placeholder) {
 }
 
 .nudge-card {
-  background: #ffffff;
+  background: var(--workify-surface);
   border-radius: 28px;
   padding: 32px 24px;
   width: 100%;
   max-width: 360px;
   text-align: center;
-  box-shadow: 0 20px 50px rgba(0,0,0,0.16);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.4);
 
   h3 {
     font-size: 22px;
@@ -2299,8 +2306,8 @@ ion-select.currency-select::part(placeholder) {
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  background: rgba(245, 158, 11, 0.10);
-  border: 8px solid rgba(245, 158, 11, 0.07);
+  background: var(--workify-warning-soft);
+  border: 8px solid rgba(245, 158, 11, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2308,7 +2315,7 @@ ion-select.currency-select::part(placeholder) {
 
   ion-icon {
     font-size: 30px;
-    color: #f59e0b;
+    color: var(--workify-warning-deep);
   }
 }
 
@@ -2339,18 +2346,18 @@ ion-select.currency-select::part(placeholder) {
   justify-content: center;
   gap: 5px;
   padding: 6px 24px;
-  background: #fffbeb;
-  border-bottom: 1px solid #fde68a;
+  background: var(--workify-surface);
+  border-bottom: 1px solid var(--workify-warning-soft);
 
   ion-icon {
     font-size: 12px;
-    color: #d97706;
+    color: var(--workify-warning-deep);
   }
 
   span {
     font-size: 10px;
     font-weight: 700;
-    color: #b45309;
+    color: var(--workify-warning);
     text-transform: uppercase;
     letter-spacing: 0.06em;
   }
@@ -2395,7 +2402,7 @@ ion-select.currency-select::part(placeholder) {
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.01em;
-  box-shadow: 0 4px 14px rgba(var(--primary-rgb), 0.30);
+  box-shadow: 0 4px 14px rgba(var(--primary-rgb), 0.35);
 }
 
 .footer-save-note {
@@ -2407,7 +2414,7 @@ ion-select.currency-select::part(placeholder) {
 
   ion-icon {
     font-size: 12px;
-    color: #10b981;
+    color: var(--workify-success-deep);
   }
 
   span {
@@ -2425,17 +2432,17 @@ ion-select.currency-select::part(placeholder) {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  background: linear-gradient(to top, rgba(15, 23, 42, 0.58), rgba(15, 23, 42, 0.12));
-  color: #ffffff;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.2));
+  color: var(--workify-surface);
 
   ion-icon {
-    color: #ffffff;
+    color: var(--workify-surface);
     margin-bottom: 0;
     font-size: 22px;
   }
 
   span {
-    color: #ffffff;
+    color: var(--workify-surface);
     font-size: 10px;
     font-weight: 700;
     line-height: 1.2;
@@ -2451,8 +2458,8 @@ ion-select.currency-select::part(placeholder) {
   border-radius: 50%;
   display: block;
   margin: 8px auto 0;
-  border: 4px solid rgba(255, 255, 255, 0.95);
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+  border: 4px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
 }
 
 @media (max-width: 480px) {
@@ -2498,8 +2505,8 @@ ion-select.currency-select::part(placeholder) {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(var(--primary-rgb), 0.08);
+  background: var(--workify-surface);
+  border: 1px solid rgba(var(--primary-rgb), 0.12);
   border-radius: 16px;
   padding: 12px 14px;
   text-align: left;
@@ -2521,8 +2528,8 @@ ion-select.currency-select::part(placeholder) {
   display: flex;
   align-items: center;
   gap: 16px;
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(var(--primary-rgb), 0.08);
+  background: var(--workify-surface);
+  border: 1px solid rgba(var(--primary-rgb), 0.12);
   border-radius: 18px;
   padding: 14px 16px;
   margin-bottom: 20px;
@@ -2552,22 +2559,22 @@ ion-select.currency-select::part(placeholder) {
   flex: 1;
   height: 10px;
   border-radius: 999px;
-  background: #e2e8f0;
+  background: var(--workify-border);
   overflow: hidden;
 }
 
 .mini-progress-bar {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #0f766e, var(--primary));
+  background: linear-gradient(90deg, var(--workify-success-deep), var(--primary));
   transition: width 0.25s ease;
 }
 
 .step-aside-card,
 .bio-meter,
 .summary-snapshot {
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(var(--primary-rgb), 0.08);
+  background: var(--workify-surface);
+  border: 1px solid rgba(var(--primary-rgb), 0.12);
   box-shadow: var(--shadow-sm);
 }
 
@@ -2609,7 +2616,7 @@ ion-select.currency-select::part(placeholder) {
 }
 
 .preview-location {
-  color: #0f172a !important;
+  color: var(--workify-text) !important;
   opacity: 1 !important;
 }
 
@@ -2650,9 +2657,9 @@ ion-select.currency-select::part(placeholder) {
 
 .portfolio-edit {
   margin: 0;
-  --background: rgba(var(--primary-rgb), 0.08);
-  --background-hover: rgba(var(--primary-rgb), 0.12);
-  --background-activated: rgba(var(--primary-rgb), 0.16);
+  --background: rgba(var(--primary-rgb), 0.12);
+  --background-hover: rgba(var(--primary-rgb), 0.18);
+  --background-activated: rgba(var(--primary-rgb), 0.22);
   --color: var(--primary);
   --border-radius: 14px;
   --box-shadow: none;
@@ -2662,13 +2669,13 @@ ion-select.currency-select::part(placeholder) {
 
 .portfolio-upload {
   margin: 0;
-  --background: rgba(var(--primary-rgb), 0.06);
-  --background-hover: rgba(var(--primary-rgb), 0.1);
-  --background-activated: rgba(var(--primary-rgb), 0.14);
+  --background: rgba(var(--primary-rgb), 0.1);
+  --background-hover: rgba(var(--primary-rgb), 0.15);
+  --background-activated: rgba(var(--primary-rgb), 0.2);
   --color: var(--primary);
   --border-radius: 14px;
   --border-width: 1px;
-  --border-color: rgba(var(--primary-rgb), 0.18);
+  --border-color: rgba(var(--primary-rgb), 0.22);
   font-size: 12px;
   font-weight: 700;
 }
@@ -2686,8 +2693,8 @@ ion-select.currency-select::part(placeholder) {
   position: absolute;
   top: 10px;
   right: 10px;
-  --background: rgba(15, 23, 42, 0.66);
-  --color: #ffffff;
+  --background: rgba(0, 0, 0, 0.6);
+  --color: var(--workify-surface);
   --border-radius: 999px;
 }
 
@@ -2703,15 +2710,15 @@ ion-select.currency-select::part(placeholder) {
   flex-direction: column;
   border-radius: 22px;
   overflow: hidden;
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+  background: var(--workify-surface);
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3);
 }
 
 .portfolio-media {
   position: relative;
   min-height: 148px;
-  background: linear-gradient(135deg, #e2e8f0 0%, #f8fafc 100%);
+  background: var(--workify-gradient-surface);
 }
 
 .portfolio-media--empty {
@@ -2799,7 +2806,7 @@ ion-select.currency-select::part(placeholder) {
 }
 
 .snapshot-item {
-  background: #fff;
+  background: var(--workify-surface);
   border-radius: 14px;
   padding: 12px;
 
@@ -2833,13 +2840,13 @@ ion-select.currency-select::part(placeholder) {
 // Final button system to beat duplicated earlier rules
 .nav-next-btn,
 .nudge-btn-primary {
-  --background: linear-gradient(135deg, var(--primary) 0%, #0f6ad8 100%);
-  --background-hover: linear-gradient(135deg, #0f6ad8 0%, #0b5ec1 100%);
-  --background-activated: linear-gradient(135deg, #0b5ec1 0%, #0a4ea0 100%);
-  --background-focused: linear-gradient(135deg, var(--primary) 0%, #0f6ad8 100%);
-  --color: #ffffff;
+  --background: linear-gradient(135deg, var(--primary) 0%, var(--workify-primary-deep) 100%);
+  --background-hover: linear-gradient(135deg, var(--workify-primary-deep) 0%, var(--workify-primary) 100%);
+  --background-activated: linear-gradient(135deg, var(--workify-primary) 0%, var(--workify-primary-deep) 100%);
+  --background-focused: linear-gradient(135deg, var(--primary) 0%, var(--workify-primary-deep) 100%);
+  --color: var(--workify-surface);
   --border-width: 0;
-  --box-shadow: 0 18px 36px rgba(var(--primary-rgb), 0.24);
+  --box-shadow: 0 18px 36px rgba(var(--primary-rgb), 0.3);
   --border-radius: 999px;
   min-height: 50px;
   font-weight: 800;
@@ -2848,35 +2855,35 @@ ion-select.currency-select::part(placeholder) {
 
 .nav-next-btn ion-icon,
 .nudge-btn-primary ion-icon {
-  color: #ffffff;
+  color: var(--workify-surface);
 }
 
 .nav-next-btn[disabled] {
-  --background: #dbe5f1;
-  --background-hover: #dbe5f1;
-  --background-activated: #dbe5f1;
-  --color: #7b8ba1;
+  --background: var(--workify-surface-soft);
+  --background-hover: var(--workify-surface-soft);
+  --background-activated: var(--workify-surface-soft);
+  --color: var(--workify-muted);
   --box-shadow: none;
   opacity: 1;
 }
 
 .nav-back-btn {
-  --background: #ffffff;
-  --background-hover: #f8fafc;
-  --background-activated: #eef2f7;
+  --background: var(--workify-surface);
+  --background-hover: var(--workify-surface-soft);
+  --background-activated: var(--workify-surface-soft);
   --color: var(--text-700);
   --border-width: 1.5px;
-  --border-color: rgba(148, 163, 184, 0.28);
+  --border-color: var(--workify-border);
   --box-shadow: none;
   --border-radius: 999px;
-  background: #ffffff;
+  background: var(--workify-surface);
 }
 
 .nav-skip-btn,
 .portfolio-clear {
-  --background: rgba(15, 23, 42, 0.04);
-  --background-hover: rgba(15, 23, 42, 0.06);
-  --background-activated: rgba(15, 23, 42, 0.08);
+  --background: rgba(30, 41, 59, 0.4);
+  --background-hover: rgba(30, 41, 59, 0.5);
+  --background-activated: rgba(30, 41, 59, 0.6);
   --color: var(--text-600);
   --box-shadow: none;
   --border-radius: 999px;
@@ -2886,15 +2893,15 @@ ion-select.currency-select::part(placeholder) {
 
 .add-project-btn,
 .add-edu-btn {
-  --background: rgba(var(--primary-rgb), 0.08);
-  --background-hover: rgba(var(--primary-rgb), 0.12);
-  --background-activated: rgba(var(--primary-rgb), 0.16);
+  --background: rgba(var(--primary-rgb), 0.12);
+  --background-hover: rgba(var(--primary-rgb), 0.18);
+  --background-activated: rgba(var(--primary-rgb), 0.22);
   --color: var(--primary);
-  --border-color: rgba(var(--primary-rgb), 0.22);
+  --border-color: rgba(var(--primary-rgb), 0.25);
   --border-width: 1.5px;
   --box-shadow: none;
   --border-radius: 18px;
-  background: rgba(var(--primary-rgb), 0.08);
+  background: rgba(var(--primary-rgb), 0.12);
   font-weight: 800;
 }
 
@@ -2933,22 +2940,22 @@ ion-select.currency-select::part(placeholder) {
 
 .summary-secondary-btn,
 .nudge-btn-secondary {
-  --background: #f8fafc;
-  --background-hover: #f1f5f9;
-  --background-activated: #e2e8f0;
+  --background: var(--workify-page);
+  --background-hover: var(--workify-surface-soft);
+  --background-activated: var(--workify-border);
   --color: var(--text-700);
   --border-width: 1px;
-  --border-color: rgba(148, 163, 184, 0.2);
+  --border-color: var(--workify-border);
 }
 
 .photo-action-btn,
 .portfolio-edit {
-  --background: rgba(var(--primary-rgb), 0.08);
-  --background-hover: rgba(var(--primary-rgb), 0.12);
-  --background-activated: rgba(var(--primary-rgb), 0.16);
-  --color: #1d4ed8;
+  --background: rgba(var(--primary-rgb), 0.12);
+  --background-hover: rgba(var(--primary-rgb), 0.18);
+  --background-activated: rgba(var(--primary-rgb), 0.22);
+  --color: var(--workify-primary-deep);
   --border-width: 1px;
-  --border-color: rgba(37, 99, 235, 0.14);
+  --border-color: var(--workify-primary-soft);
   --border-radius: 14px;
   --box-shadow: none;
   font-weight: 700;
@@ -2983,8 +2990,8 @@ ion-select.currency-select::part(placeholder) {
   aspect-ratio: auto;
   min-height: 220px;
   padding: 18px 16px 16px;
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-  border: 1px solid rgba(226, 232, 240, 0.92);
+  background: var(--workify-page);
+  border: 1px solid var(--workify-border-soft);
 }
 
 .portfolio-kicker-row {
@@ -3009,8 +3016,8 @@ ion-select.currency-select::part(placeholder) {
 }
 
 .portfolio-kicker {
-  background: rgba(var(--primary-rgb), 0.08);
-  color: var(--primary-700);
+  background: rgba(var(--primary-rgb), 0.12);
+  color: var(--workify-primary-deep);
 }
 
 .portfolio-tag {

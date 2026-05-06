@@ -1,18 +1,20 @@
+@use "../../../../theme/mixins" as m;
+
 :host {
-  --page-bg: #f6f9fc;
-  --surface: #ffffff;
-  --line: #e2e8f0;
-  --ink-900: #0f172a;
-  --ink-700: #334155;
-  --ink-500: #64748b;
-  --blue: #2563eb;
-  --blue-dark: #1d4ed8;
-  --danger: #dc2626;
-  --shadow: 0 18px 48px rgba(15, 23, 42, 0.07);
+  --page-bg: var(--workify-page);
+  --surface: var(--workify-surface);
+  --line: var(--workify-border);
+  --ink-900: var(--workify-text);
+  --ink-700: var(--workify-muted);
+  --ink-500: var(--workify-muted);
+  --blue: var(--workify-primary);
+  --blue-dark: var(--workify-primary-deep);
+  --danger: var(--workify-danger-deep);
+  --shadow: var(--workify-shadow-md);
 }
 
 .queue-header ion-toolbar {
-  --background: rgba(255, 255, 255, 0.96);
+  --background: var(--workify-surface);
   --border-color: transparent;
   padding-top: calc(env(safe-area-inset-top) + 6px);
 }
@@ -22,7 +24,7 @@
 }
 
 ion-content.queue-page {
-  --background: linear-gradient(180deg, #ffffff 0%, #f6f9fc 24%, #eef4fb 100%);
+  --background: linear-gradient(180deg, var(--workify-surface) 0%, var(--workify-page) 24%, var(--workify-primary-soft) 100%);
 }
 
 .queue-shell {
@@ -65,7 +67,7 @@ ion-content.queue-page {
 }
 
 .empty-state ion-icon {
-  color: #16a34a;
+  color: var(--workify-success-deep);
 }
 
 .empty-state h2 {
@@ -88,9 +90,9 @@ ion-content.queue-page {
 
 .request-card {
   padding: 20px;
-  border: 1px solid rgba(226, 232, 240, 0.9);
+  border: 1px solid var(--workify-border);
   border-radius: 28px;
-  background: rgba(255, 255, 255, 0.96);
+  background: var(--workify-surface);
   box-shadow: var(--shadow);
 }
 
@@ -113,8 +115,8 @@ ion-content.queue-page {
 .avatar-fallback {
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #0f172a 0%, var(--blue) 100%);
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--workify-page) 0%, var(--blue) 100%);
+  color: var(--workify-surface);
   font-size: 22px;
   font-weight: 800;
 }
@@ -168,7 +170,7 @@ ion-content.queue-page {
   min-height: 28px;
   padding: 0 12px;
   border-radius: 999px;
-  background: #dbeafe;
+  background: var(--workify-primary-soft);
   color: var(--blue);
 }
 
@@ -177,7 +179,7 @@ ion-content.queue-page {
 }
 
 .section-label {
-  color: #94a3b8;
+  color: var(--workify-muted);
 }
 
 .request-section strong {
@@ -208,8 +210,8 @@ ion-content.queue-page {
   min-height: 32px;
   padding: 0 14px;
   border-radius: 999px;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
+  background: var(--workify-primary-soft);
+  border: 1px solid var(--workify-primary-soft);
   color: var(--blue);
   font-size: 12px;
   font-weight: 800;
@@ -233,8 +235,8 @@ ion-content.queue-page {
 
 .request-btn--approve {
   --background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%);
-  --color: #ffffff;
-  --box-shadow: 0 16px 30px rgba(37, 99, 235, 0.24);
+  --color: var(--workify-surface);
+  --box-shadow: 0 16px 30px var(--workify-primary-glow);
 }
 
 @media (max-width: 480px) {

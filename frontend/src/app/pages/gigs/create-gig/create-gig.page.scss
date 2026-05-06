@@ -1,31 +1,350 @@
+@use "../../../../theme/mixins" as m;
+
 .page-content {
-  --background: #f6f8fc;
+  --background: var(--workify-page);
+  --padding-bottom: 100px;
 }
 
 .page-shell {
-  max-width: 900px;
+  max-width: 800px;
   margin: 0 auto;
+  padding: 24px 16px 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+// ─── Hero Section ─────────────────────────────
+.hero-section {
+  text-align: center;
+  padding: 32px 24px;
+  background: var(--workify-surface);
+  border: 1px solid var(--workify-border);
+  border-radius: var(--workify-radius-lg);
+  
+  .hero-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 16px;
+    background: var(--workify-primary-soft);
+    border-radius: var(--workify-radius-xl);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    ion-icon {
+      font-size: 32px;
+      color: var(--workify-primary);
+    }
+  }
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--workify-text);
+    margin: 0 0 8px;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    font-size: 0.875rem;
+    color: var(--workify-muted);
+    margin: 0;
+    line-height: 1.5;
+  }
+}
+
+// ─── Form Section ─────────────────────────────
+.gig-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.form-section {
+  background: var(--workify-surface);
+  border: 1px solid var(--workify-border);
+  border-radius: var(--workify-radius-lg);
   padding: 24px;
+  
+  .section-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--workify-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+  }
 }
 
-.form-card {
-  border-radius: 20px;
+// ─── Form Group ──────────────────────────────
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
 }
 
-.grid {
+.form-label {
+  font-size: 0.813rem;
+  font-weight: 600;
+  color: var(--workify-muted);
+}
+
+.form-input,
+.form-textarea,
+.form-select {
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--workify-page);
+  border: 1.5px solid var(--workify-border);
+  border-radius: var(--workify-radius-md);
+  color: var(--workify-text);
+  font-size: 15px;
+  outline: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+  font-family: inherit;
+
+  &::placeholder {
+    color: var(--workify-muted-soft);
+  }
+
+  &:focus {
+    border-color: var(--workify-primary);
+    box-shadow: 0 0 0 3px var(--workify-primary-soft);
+  }
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+// ─── Select Wrap ──────────────────────────────
+.select-wrap {
+  position: relative;
+
+  .select-icon {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    color: var(--workify-muted);
+    pointer-events: none;
+  }
+}
+
+.form-select {
+  appearance: none;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+// ─── Photo Upload ─────────────────────────────
+.photo-upload {
+  position: relative;
+  border: 2px dashed var(--workify-border);
+  border-radius: var(--workify-radius-lg);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    border-color: var(--workify-primary);
+    background: var(--workify-surface-soft);
+  }
+}
+
+.photo-review {
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+  
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+.photo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px;
+  color: var(--workify-muted);
+
+  ion-icon {
+    font-size: 48px;
+    opacity: 0.5;
+  }
+
+  span {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+}
+
+.photo-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  color: #fff;
+
+  ion-icon {
+    font-size: 24px;
+  }
+
+  span {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .photo-upload:hover & {
+    opacity: 1;
+  }
+}
+
+// ─── Form Row ────────────────────────────────
+.form-row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr 1fr;
   gap: 12px;
+
+  .form-group {
+    margin-bottom: 0;
+  }
 }
 
-.actions {
-  margin-top: 20px;
-  display: grid;
-  gap: 10px;
+// ─── Form Hint ───────────────────────────────
+.form-hint {
+  font-size: 0.75rem;
+  color: var(--workify-muted-soft);
+  margin-top: 4px;
+  display: block;
 }
 
+// ─── Tags Preview ────────────────────────────
+.tags-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  background: var(--workify-primary-soft);
+  border: 1px solid rgba(0, 132, 255, 0.2);
+  border-radius: var(--workify-radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--workify-primary);
+}
+
+// ─── Actions ─────────────────────────────────
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.submit-btn {
+  flex: 1;
+  padding: 16px 24px;
+  background: var(--workify-gradient-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--workify-radius-md);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: var(--workify-shadow-md);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.cancel-btn {
+  padding: 16px 24px;
+  background: transparent;
+  border: 1.5px solid var(--workify-border);
+  border-radius: var(--workify-radius-md);
+  color: var(--workify-muted);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: var(--workify-surface-soft);
+    border-color: var(--workify-muted);
+    color: var(--workify-text);
+  }
+}
+
+// ─── Responsive ──────────────────────────────
 @media (max-width: 768px) {
-  .grid {
+  .page-shell {
+    padding: 16px 12px 100px;
+  }
+
+  .hero-section {
+    padding: 24px 16px;
+    
+    h1 {
+      font-size: 1.5rem;
+    }
+  }
+
+  .form-section {
+    padding: 20px;
+  }
+
+  .form-row {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .form-actions {
+    flex-direction: column;
   }
 }

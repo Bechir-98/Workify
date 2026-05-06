@@ -23,7 +23,7 @@ export class HomePage implements OnInit {
   searchQuery: string = '';
   activeCategory: string = 'All';
   clientHomeView: 'gigs' | 'offers' | 'proposals' = 'gigs';
-  activeProposalFilter: 'all' | 'pending' | 'accepted' | 'rejected' | 'withdrawn' = 'all';
+  activeProposalFilter: string = 'all';
 
   // Categories for client view
   categories: string[] = ['All', 'Design', 'Writing', 'AI Models', 'DevOps'];
@@ -133,6 +133,13 @@ export class HomePage implements OnInit {
         this.loading = false;
         if (this.userRole === 'client') {
           this.loadClientWorkflows();
+          this.gigService.getCategories().subscribe({
+            next: (catRes) => {
+              if (catRes && catRes.categories && catRes.categories.length > 0) {
+                this.categories = ['All', ...catRes.categories];
+              }
+            }
+          });
         }
       },
       error: (err) => {
@@ -304,6 +311,10 @@ export class HomePage implements OnInit {
     return offer.id;
   }
 
+  trackByGig(_: number, gig: HomeGig): string {
+    return gig.id;
+  }
+
   trackByClientProposal(_: number, proposal: ProposalItem): string {
     return proposal.id;
   }
@@ -341,6 +352,11 @@ export class HomePage implements OnInit {
             avatar: otherUser.avatar || gig.freelancer?.avatar || '',
             isOnline: otherUser.is_online ?? false,
           },
+        }).then(() => {
+          // Close the current window/tab after redirecting to chat
+          window.close();
+        }).catch(() => {
+          // Fallback: if window.close() fails, just stay on chat page
         });
       },
       error: async () => {

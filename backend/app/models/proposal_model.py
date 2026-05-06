@@ -96,3 +96,7 @@ class ProposalModel:
             {"_id": ObjectId(proposal_id)},
             {"$set": {"status": status, "updated_at": datetime.utcnow()}},
         )
+
+    @staticmethod
+    def delete_proposal(proposal_id):
+        ProposalModel._collection().delete_one({"_id": ObjectId(proposal_id)})

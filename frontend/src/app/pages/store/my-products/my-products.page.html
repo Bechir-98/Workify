@@ -3,16 +3,9 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/store"></ion-back-button>
     </ion-buttons>
-    <div class="brand-lockup" slot="start">
-      <div class="brand-badge">
-        <ion-icon name="cube-outline"></ion-icon>
-      </div>
-      <span class="brand-name">My Products</span>
-    </div>
+
 
     <ion-buttons slot="end">
-      <ion-button fill="clear" class="help-button" (click)="goToStore()">Store</ion-button>
-      <ion-button fill="clear" class="help-button" (click)="logout()">Log out</ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
@@ -45,6 +38,7 @@
 
     <div *ngIf="!loading && !error" class="purchase-list">
       <article *ngFor="let product of products; trackBy: trackByProduct" class="purchase-card">
+        <div class="product-thumbnail" *ngIf="product.thumbnail_url" [style.background-image]="'url(' + product.thumbnail_url + ')'"></div>
         <div class="purchase-card__top">
           <span class="purchase-status">{{ product.status }}</span>
           <strong>${{ product.price }}</strong>

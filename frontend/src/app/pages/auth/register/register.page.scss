@@ -1,305 +1,690 @@
 @use "sass:color";
+@use "sass:math";
 
 // ── Variables ──────────────────────────────────────────────
-$primary:     #2563EB;
-$primary-light: #EFF4FF;
-$border:      #E5E7EB;
-$text-dark:   #111827;
-$text-muted:  #6B7280;
-$bg:          #FFFFFF;
-$radius-card: 14px;
-$radius-input: 10px;
+$primary:       var(--workify-primary);
+$primary-deep:  var(--workify-primary-deep);
+$primary-soft:  var(--workify-primary-soft);
+$purple:        var(--workify-purple);
+$success:       var(--workify-success);
+$success-soft:  var(--workify-success-soft);
+$danger:        var(--workify-danger);
+$border:        var(--workify-border);
+$text:          var(--workify-text);
+$text-muted:    var(--workify-muted);
+$bg:            var(--workify-page);
+$surface:       var(--workify-surface);
+$surface-soft:  var(--workify-surface-soft);
 
 // ── Page ───────────────────────────────────────────────────
-.create-account-content {
+.register-content {
   --background: #{$bg};
+  --padding-bottom: 40px;
 }
 
-.page-wrapper {
-  padding: 20px 24px 40px;
-  max-width: 480px;
+.register-container {
+  padding: 20px 24px calc(40px + env(safe-area-inset-bottom));
+  max-width: 520px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
+  gap: 28px;
+  animation: pageIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pageIn {
+  from { 
+    opacity: 0; 
+    transform: translateY(20px); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
+}
+
+// ── Top Section ───────────────────────────────────────────
+.top-section {
+  display: flex;
+  flex-direction: column;
   gap: 24px;
-  animation: fadeUp 0.4s ease both;
 }
 
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-// ── Header ─────────────────────────────────────────────────
-.header {
+// Brand
+.brand-area {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding-top: 8px;
-
-  .logo {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-
-    .logo-icon {
-      width: 34px;
-      height: 34px;
-      background: $primary;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      ion-icon {
-        color: #fff;
-        font-size: 18px;
-      }
-    }
-
-    .logo-text {
-      font-size: 17px;
-      font-weight: 700;
-      color: $text-dark;
-      letter-spacing: -0.3px;
-    }
-  }
-
-  .help-link {
-    font-size: 14px;
-    font-weight: 500;
-    color: $primary;
-    cursor: pointer;
-    text-decoration: none;
-
-    &:hover { text-decoration: underline; }
-  }
+  gap: 10px;
 }
 
-// ── Title ──────────────────────────────────────────────────
-.title-section {
-  .title {
-    font-size: 26px;
-    font-weight: 700;
-    color: $text-dark;
-    margin: 0 0 6px;
-    letter-spacing: -0.4px;
-  }
-
-  .subtitle {
-    font-size: 14px;
-    color: $text-muted;
-    margin: 0;
-  }
+.brand-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 4px 12px rgba(59, 130, 246, 0.3));
 }
 
-// ── Role Cards ─────────────────────────────────────────────
-.role-cards {
+.brand-name {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, $text 0%, $primary 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+// Welcome
+.welcome-area {
+  position: relative;
+  padding-left: 48px;
+}
+
+.welcome-badge {
+  position: absolute;
+  left: 0;
+  top: -4px;
+  font-size: 28px;
+  animation: wave 2s ease-in-out infinite;
+}
+
+@keyframes wave {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-10deg); }
+  75% { transform: rotate(10deg); }
+}
+
+.welcome-title {
+  font-size: 28px;
+  font-weight: 800;
+  color: $text;
+  margin: 0 0 8px;
+  letter-spacing: -0.6px;
+  line-height: 1.2;
+}
+
+.welcome-subtitle {
+  font-size: 15px;
+  color: $text-muted;
+  margin: 0;
+  line-height: 1.5;
+}
+
+// ── Section Label ─────────────────────────────────────────
+.section-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: $text-muted;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+// ── Role Options ────────────────────────────────────────────
+.role-options {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.role-option {
+  cursor: pointer;
+  display: block;
+
+  input { display: none; }
 }
 
 .role-card {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 14px 16px;
+  padding: 16px 18px;
   border: 1.5px solid $border;
-  border-radius: $radius-card;
-  cursor: pointer;
-  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
-  background: $bg;
+  border-radius: 16px;
+  background: $surface;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 0%, rgba(59, 130, 246, 0.03) 100%);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
 
   &:hover {
-    border-color: color.adjust($primary, $lightness: 20%);
-    background: $primary-light;
-  }
-
-  &.selected {
-    border-color: $primary;
-    background: $primary-light;
-    box-shadow: 0 0 0 3px rgba($primary, 0.1);
-
-    .role-icon {
-      background: $primary;
-      ion-icon { color: #fff; }
-    }
-
-    .role-title { color: $primary; }
-  }
-
-  .role-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background: #F3F4F6;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: background 0.2s;
-
-    ion-icon {
-      font-size: 20px;
-      color: $text-muted;
-      transition: color 0.2s;
-    }
-  }
-
-  .role-info {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-
-    .role-title {
-      font-size: 15px;
-      font-weight: 600;
-      color: $text-dark;
-      transition: color 0.2s;
-    }
-
-    .role-desc {
-      font-size: 12.5px;
-      color: $text-muted;
-    }
+    border-color: rgba($primary, 0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
   }
 }
 
-// ── Form Inputs ────────────────────────────────────────────
-.form-section {
+.role-option.selected .role-card {
+  border-color: $primary;
+  background: linear-gradient(135deg, rgba($primary, 0.08) 0%, rgba($purple, 0.04) 100%);
+  box-shadow: 0 0 0 3px rgba($primary, 0.15), 0 8px 24px rgba($primary, 0.15);
+
+  &::before {
+    opacity: 1;
+  }
+
+  .role-visual {
+    transform: scale(1.05);
+  }
+
+  .role-check {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.role-visual {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    background: inherit;
+    filter: blur(8px);
+    opacity: 0.4;
+    z-index: -1;
+  }
+
+  &.freelancer {
+    background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+    ion-icon { color: #fff; font-size: 22px; }
+  }
+
+  &.client {
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    ion-icon { color: #fff; font-size: 22px; }
+  }
+
+  &.admin {
+    background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+    ion-icon { color: #fff; font-size: 22px; }
+  }
+}
+
+.role-details {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 2px;
 }
 
-.input-wrapper {
+.role-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: $text;
+}
+
+.role-text {
+  font-size: 13px;
+  color: $text-muted;
+}
+
+.role-check {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: $primary;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  ion-icon {
+    color: #fff;
+    font-size: 16px;
+  }
+}
+
+.role-option.selected .role-check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+// ── Form ───────────────────────────────────────────────────
+.register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.input-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: $text-muted;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  ion-icon {
+    font-size: 14px;
+  }
+}
+
+.input-wrap {
   position: relative;
   display: flex;
   align-items: center;
+  background: $surface;
+  border: 1.5px solid $border;
+  border-radius: 12px;
+  transition: all 0.2s ease;
 
-  .input-icon {
-    position: absolute;
-    left: 14px;
-    font-size: 17px;
-    color: $text-muted;
-    pointer-events: none;
-    z-index: 1;
+  &:focus-within {
+    border-color: $primary;
+    box-shadow: 0 0 0 3px rgba($primary, 0.12);
   }
 
-  .custom-input {
-    width: 100%;
-    padding: 14px 44px;
-    border: 1.5px solid $border;
-    border-radius: $radius-input;
-    font-size: 14px;
-    color: $text-dark;
-    background: $bg;
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-    box-sizing: border-box;
+  &.focused {
+    border-color: $primary;
+    background: $surface-soft;
+  }
 
-    &::placeholder { color: #9CA3AF; }
+  &.has-error {
+    border-color: $danger;
 
-    &:focus {
-      border-color: $primary;
-      box-shadow: 0 0 0 3px rgba($primary, 0.1);
+    &:focus-within {
+      box-shadow: 0 0 0 3px rgba($danger, 0.12);
     }
   }
 
-  .eye-icon {
+  ion-icon {
     position: absolute;
-    right: 14px;
+    left: 14px;
     font-size: 18px;
     color: $text-muted;
-    cursor: pointer;
-    transition: color 0.2s;
+    pointer-events: none;
+    z-index: 1;
+    transition: color 0.2s ease;
+  }
 
-    &:hover { color: $text-dark; }
+  &:focus-within ion-icon {
+    color: $primary;
   }
 }
 
-// ── CTA Button ─────────────────────────────────────────────
-.cta-btn {
+.input-wrap:has(.form-input:not(:placeholder-shown)) ion-icon,
+.input-wrap.focused ion-icon {
+  color: $primary;
+}
+
+.form-input {
   width: 100%;
-  padding: 15px;
-  background: $primary;
+  padding: 14px 14px 14px 44px;
+  border: none;
+  background: transparent;
+  font-size: 15px;
+  color: $text;
+  outline: none;
+  box-shadow: none;
+  box-sizing: border-box;
+
+  &::placeholder {
+    color: rgba($text-muted, 0.6);
+  }
+}
+
+.input-status {
+  position: absolute;
+  right: 14px;
+  color: $danger;
+  display: flex;
+  align-items: center;
+}
+
+.error-text {
+  font-size: 12px;
+  color: $danger;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.admin-code {
+  padding: 14px;
+  background: rgba($purple, 0.08);
+  border: 1px dashed rgba($purple, 0.3);
+  border-radius: 12px;
+
+  .input-label {
+    color: $purple;
+  }
+
+  .form-input {
+    padding-left: 14px;
+  }
+}
+
+// Password Strength
+.password-strength {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.strength-bars {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+  max-width: 120px;
+
+  span {
+    height: 4px;
+    flex: 1;
+    border-radius: 2px;
+    background: $surface-soft;
+    transition: all 0.3s ease;
+
+    &.weak { background: #EF4444; }
+    &.medium { background: #F59E0B; }
+    &.strong { background: #10B981; }
+    &.excellent { background: #3B82F6; }
+  }
+}
+
+.strength-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: color 0.2s ease;
+
+  &.weak { color: #EF4444; }
+  &.medium { color: #F59E0B; }
+  &.strong { color: #10B981; }
+  &.excellent { color: #3B82F6; }
+}
+
+.toggle-password {
+  position: absolute;
+  right: 8px;
+  background: none;
+  border: none;
+  padding: 8px;
+  cursor: pointer;
+  color: $text-muted;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: $text;
+  }
+
+  ion-icon {
+    position: static;
+    font-size: 18px;
+  }
+}
+
+// ── Terms ──────────────────────────────────────────────────
+.terms-row {
+  padding: 4px 0;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+  font-size: 14px;
+  color: $text-muted;
+  line-height: 1.5;
+
+  input {
+    display: none;
+  }
+
+  .checkmark {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    border: 2px solid $border;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    margin-top: 2px;
+
+    &::after {
+      content: '✓';
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      transform: scale(0);
+      transition: all 0.2s ease;
+    }
+  }
+
+  input:checked + .checkmark {
+    background: $primary;
+    border-color: $primary;
+
+    &::after {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .terms-text a {
+    color: $primary;
+    text-decoration: none;
+    font-weight: 600;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// ── Submit Button ──────────────────────────────────────────
+.submit-btn {
+  width: 100%;
+  padding: 16px 24px;
+  background: linear-gradient(135deg, $primary-deep 0%, $primary 100%);
   color: #fff;
   border: none;
-  border-radius: $radius-card;
-  font-size: 15px;
-  font-weight: 600;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 700;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  letter-spacing: 0.1px;
-  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
-  box-shadow: 0 4px 14px rgba($primary, 0.35);
+  gap: 10px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 16px rgba($primary, 0.35), 0 2px 8px rgba($primary, 0.2);
+  position: relative;
+  overflow: hidden;
 
-  ion-icon { font-size: 18px; }
-
-  &:hover {
-    background: color.adjust($primary, $lightness: -6%);
-    box-shadow: 0 6px 20px rgba($primary, 0.45);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.15) 50%, transparent 100%);
+    transform: translateX(-100%);
+    transition: transform 0.6s ease;
   }
 
-  &:active { transform: scale(0.98); }
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba($primary, 0.45), 0 4px 12px rgba($primary, 0.25);
+
+    &::before {
+      transform: translateX(100%);
+    }
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  ion-icon {
+    font-size: 18px;
+    transition: transform 0.2s ease;
+  }
+
+  &:hover:not(:disabled) ion-icon {
+    transform: translateX(4px);
+  }
+}
+
+.btn-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  ion-spinner {
+    width: 18px;
+    height: 18px;
+    --color: #fff;
+  }
 }
 
 // ── Divider ────────────────────────────────────────────────
-.divider {
+.auth-divider {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
   color: $text-muted;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 
   &::before,
   &::after {
     content: '';
     flex: 1;
     height: 1px;
-    background: $border;
+    background: linear-gradient(90deg, transparent 0%, $border 50%, transparent 100%);
   }
 }
 
-// ── Social Buttons ─────────────────────────────────────────
-.social-buttons {
-  display: flex;
-  justify-content: center;
-  gap: 14px;
+// ── Social Buttons ───────────────────────────────────────────
+.social-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
 }
 
 .social-btn {
-  width: 58px;
-  height: 52px;
-  border: 1.5px solid $border;
-  border-radius: $radius-input;
-  background: $bg;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 10px;
+  padding: 14px 20px;
+  border: 1.5px solid $border;
+  border-radius: 12px;
+  background: $surface;
+  color: $text;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: all 0.2s ease;
 
-  img {
-    width: 22px;
-    height: 22px;
+  &:hover {
+    background: $surface-soft;
+    border-color: $text-muted;
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
   }
 
   ion-icon {
-    font-size: 22px;
-    color: $text-dark;
+    font-size: 20px;
   }
 
-  .linkedin-icon { color: #0A66C2; }
+  &.google svg {
+    width: 18px;
+    height: 18px;
+  }
+}
 
-  &:hover {
-    border-color: color.adjust($border, $lightness: -10%);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+// ── Login Prompt ────────────────────────────────────────────
+.login-prompt {
+  text-align: center;
+  font-size: 14px;
+  color: $text-muted;
+
+  a {
+    color: $primary;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// ── Responsive ───────────────────────────────────────────────
+@media (max-width: 480px) {
+  .register-container {
+    padding: 16px 20px 32px;
+  }
+
+  .welcome-title {
+    font-size: 24px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .role-card {
+    padding: 14px 16px;
+  }
+
+  .social-actions {
+    grid-template-columns: 1fr;
   }
 }

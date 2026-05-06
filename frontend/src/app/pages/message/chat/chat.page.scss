@@ -1,16 +1,19 @@
+@use "../../../../theme/mixins" as m;
+
 :host {
-  --color-blue:      #2563eb;
-  --color-blue-50:   #eff6ff;
-  --color-amber-50:  #fffbeb;
-  --color-amber-600: #d97706;
-  --color-slate-900: #0f172a;
-  --color-slate-500: #64748b;
-  --color-slate-400: #94a3b8;
-  --color-slate-200: #e2e8f0;
-  --color-slate-100: #f1f5f9;
-  --color-slate-50:  #f8fafc;
-  --color-white:     #ffffff;
-  --color-online:    #22c55e;
+  --color-blue:      var(--workify-primary);
+  --color-blue-50:   var(--workify-primary-soft);
+  --color-amber-50:  var(--workify-warning-soft);
+  --color-amber-600: var(--workify-warning-deep);
+  --color-slate-900: var(--workify-text);
+  --color-slate-500: var(--workify-muted);
+  --color-slate-400: var(--workify-muted);
+  --color-slate-300: var(--workify-muted);
+  --color-slate-200: var(--workify-border);
+  --color-slate-100: var(--workify-surface-soft);
+  --color-slate-50:  var(--workify-text);
+  --color-white:     var(--workify-surface);
+  --color-online:    var(--workify-success);
 
   --font-display: 'Cabinet Grotesk', sans-serif;
   --font-body:    'Satoshi', sans-serif;
@@ -215,7 +218,7 @@
   &--theirs {
     background: var(--color-white);
     border-bottom-left-radius: 4px;
-    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    box-shadow: var(--workify-shadow-sm);
 
     p { color: var(--color-slate-900); }
   }
@@ -224,7 +227,7 @@
     background: var(--color-blue);
     border-bottom-right-radius: 4px;
 
-    p { color: var(--color-white); }
+    p { color: var(--workify-text); }
   }
 }
 
@@ -244,7 +247,7 @@
   color: var(--color-slate-400);
 
   .bubble--mine & {
-    color: rgba(255, 255, 255, 0.65);
+    color: color-mix(in srgb, var(--workify-text) 65%, transparent);
   }
 }
 
@@ -257,9 +260,9 @@
 
 .read-icon {
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.5);
+  color: color-mix(in srgb, var(--workify-text) 50%, transparent);
 
-  &--read { color: rgba(255, 255, 255, 0.9); }
+  &--read { color: color-mix(in srgb, var(--workify-text) 90%, transparent); }
 }
 
 // ─── Footer & Input bar ───────────────────────────────────────────────
@@ -390,6 +393,6 @@
 
   &--active {
     background: var(--color-blue);
-    color: var(--color-white);
+    color: var(--workify-text);
   }
 }

@@ -67,10 +67,12 @@ export class StorefrontPage implements OnInit {
     });
   }
 
-  openPreview(product: StoreProduct): void {
+  async openPreview(product: StoreProduct): Promise<void> {
     const target = product.preview_url || product.file_url;
     if (target) {
       window.open(target, '_blank', 'noopener');
+    } else {
+      await this.presentToast('No preview available for this product.', 'danger');
     }
   }
 

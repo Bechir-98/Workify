@@ -5,55 +5,114 @@
     </ion-buttons>
     <ion-title>Withdrawals</ion-title>
     <ion-buttons slot="end">
-      <ion-button fill="clear" (click)="logout()">Log out</ion-button>
+      <ion-button fill="clear" (click)="refresh()">
+        <ion-icon name="refresh-outline" slot="icon-only"></ion-icon>
+      </ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <div style="max-width:800px;margin:0 auto;padding:16px;">
-    <div *ngIf="loading" style="text-align:center;padding:24px;">
-      <ion-spinner name="crescent"></ion-spinner>
+<ion-content class="withdrawals-content">
+  <div class="page-shell">
+
+    <!-- Loading -->
+    <div class="loading-state" *ngIf="loading">
+      <ion-spinner name="crescent" color="primary"></ion-spinner>
+      <p>Loading withdrawal info...</p>
     </div>
 
-    <div *ngIf="!loading && error">
-      <ion-text color="danger">{{ error }}</ion-text>
+    <!-- Error -->
+    <div class="error-state" *ngIf="!loading && error">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <p>{{ error }}</p>
       <ion-button expand="block" fill="outline" (click)="refresh()">Retry</ion-button>
     </div>
 
     <ng-container *ngIf="!loading && !error">
-      <ion-card>
-        <ion-card-content>
-          <h2>Available balance</h2>
-          <h1>${{ balance }}</h1>
-        </ion-card-content>
-      </ion-card>
 
-      <ion-card>
-        <ion-card-header>
-          <ion-card-title>Request withdrawal</ion-card-title>
-        </ion-card-header>
-        <ion-card-content>
-          <ion-item lines="full">
-            <ion-label position="stacked">Amount</ion-label>
-            <ion-input type="number" inputmode="decimal" [(ngModel)]="amount"></ion-input>
-          </ion-item>
-          <ion-button expand="block" style="margin-top:12px;" [disabled]="requesting" (click)="request()">
-            <ion-spinner *ngIf="requesting" name="crescent" slot="start"></ion-spinner>
-            Request
-          </ion-button>
-        </ion-card-content>
-      </ion-card>
+      <!-- Balance Card -->
+      <div class="balance-card">
+        <div class="balance-info">
+          <span class="balance-label">Available Balance</span>
+          <h1 class="balance-amount">${{ balance.toFixed(2) }}</h1>
+        </div>
+        <div class="balance-icon">
+          <ion-icon name="wallet-outline"></ion-icon>
+        </div>
+      </div>
 
-      <ion-list>
-        <ion-item *ngFor="let w of withdrawals">
-          <ion-label>
-            <h3>${{ w.amount }}</h3>
-            <p>Status: {{ w.status }} | {{ w.created_at }}</p>
-            <p *ngIf="w.notes">Notes: {{ w.notes }}</p>
-          </ion-label>
-        </ion-item>
-      </ion-list>
+      <!-- Request Withdrawal -->
+      <div class="withdrawal-section">
+        <label class="section-label">Request Withdrawal</label>
+        <p class="section-hint">Withdrawals are processed within 3-5 business days.</p>
+
+        <div class="form-group">
+          <label class="form-label">Amount ($)</label>
+          <input
+            type="number"
+            class="form-input"
+            placeholder="Enter amount"
+            [(ngModel)]="amount"
+            name="amount"
+            [max]="balance"
+            min="10"
+            step="0.01"
+          >
+          <span class="form-hint" *ngIf="balance > 0">Available: ${{ balance.toFixed(2) }}</span>
+          <span class="form-error" *ngIf="amount && amount > balance">
+            Amount cannot exceed available balance.
+          </span>
+        </div>
+
+        <ion-button
+          expand="block"
+          class="submit-btn"
+          [disabled]="!amount || amount < 10 || amount > balance || requesting"
+          (click)="requestWithdrawal()"
+        >
+          <ion-spinner *ngIf="requesting" name="crescent" slot="start"></ion-spinner>
+          {{ requesting ? 'Processing...' : 'Request Withdrawal' }}
+        </ion-button>
+      </div>
+
+      <!-- Transaction History -->
+      <div class="history-section" *ngIf="withdrawals.length > 0">
+        <label class="section-label">Recent Withdrawals</label>
+
+        <div class="withdrawals-list">
+          <div
+            *ngFor="let wd of withdrawals; trackBy: trackByWithdrawal"
+            class="withdrawal-card"
+            [class.withdrawal--approved]="wd.status === 'approved'"
+            [class.withdrawal--requested]="wd.status === 'requested'"
+            [class.withdrawal--rejected]="wd.status === 'rejected'"
+          >
+            <div class="withdrawal-header">
+              <div class="withdrawal-icon">
+                <ion-icon name="arrow-down-outline"></ion-icon>
+              </div>
+              <div class="withdrawal-info">
+                <strong>Withdrawal</strong>
+                <span>{{ wd.created_at | date:'mediumDate' }}</span>
+              </div>
+              <div class="withdrawal-amount">
+                <strong>${{ wd.amount.toFixed(2) }}</strong>
+                <span class="status-pill" [class]="'status--' + wd.status">{{ wd.status }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" *ngIf="withdrawals.length === 0">
+        <div class="empty-icon">
+          <ion-icon name="document-text-outline"></ion-icon>
+        </div>
+        <h3>No withdrawals yet</h3>
+        <p>Your withdrawal history will appear here.</p>
+      </div>
+
     </ng-container>
   </div>
 </ion-content>

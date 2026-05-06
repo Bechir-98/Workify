@@ -1,2 +1,453 @@
-/* minimal */
+@use "../../../../theme/mixins" as m;
 
+.page-content {
+  --background: var(--workify-page);
+  --padding-bottom: 100px;
+}
+
+.page-shell {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 16px 16px 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+// ─── Loading & Error ────────────────────────
+.loading-state,
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px;
+  gap: 16px;
+  color: var(--workify-muted);
+  font-size: 14px;
+
+  ion-spinner {
+    font-size: 32px;
+    color: var(--workify-primary);
+  }
+
+  ion-icon {
+    font-size: 48px;
+    opacity: 0.5;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+  }
+}
+
+.error-state {
+  ion-icon {
+    color: var(--workify-danger);
+    opacity: 1;
+  }
+
+  p {
+    color: var(--workify-danger);
+  }
+}
+
+// ─── Balance Card ────────────────────────────
+.balance-card {
+  background: var(--workify-surface);
+  border: 1px solid var(--workify-border);
+  border-radius: var(--workify-radius-lg);
+  padding: 32px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: var(--workify-shadow-md);
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--workify-gradient-primary);
+  }
+}
+
+.balance-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.balance-label {
+  font-size: 0.813rem;
+  font-weight: 600;
+  color: var(--workify-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.balance-amount {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--workify-text);
+  letter-spacing: -1px;
+  line-height: 1;
+}
+
+.balance-icon {
+  width: 64px;
+  height: 64px;
+  background: var(--workify-primary-soft);
+  border-radius: var(--workify-radius-xl);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  ion-icon {
+    font-size: 28px;
+    color: var(--workify-primary);
+  }
+}
+
+// ─── Withdrawal Section ─────────────────────────
+.withdrawal-section {
+  background: var(--workify-surface);
+  border: 1px solid var(--workify-border);
+  border-radius: var(--workify-radius-lg);
+  padding: 24px;
+
+  .section-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--workify-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  .section-hint {
+    font-size: 0.875rem;
+    color: var(--workify-muted);
+    margin: 0 0 20px;
+    line-height: 1.5;
+  }
+}
+
+// ─── Form Group ──────────────────────────────
+.form-group {
+  margin-bottom: 20px;
+
+  .form-label {
+    display: block;
+    font-size: 0.813rem;
+    font-weight: 600;
+    color: var(--workify-muted);
+    margin-bottom: 6px;
+  }
+}
+
+.form-input {
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--workify-page);
+  border: 1.5px solid var(--workify-border);
+  border-radius: var(--workify-radius-md);
+  color: var(--workify-text);
+  font-size: 15px;
+  outline: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+
+  &::placeholder {
+    color: var(--workify-muted-soft);
+  }
+
+  &:focus {
+    border-color: var(--workify-primary);
+    box-shadow: 0 0 0 3px var(--workify-primary-soft);
+  }
+}
+
+.form-hint {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--workify-muted-soft);
+  margin-top: 6px;
+
+  strong {
+    color: var(--workify-text);
+    font-weight: 600;
+  }
+}
+
+.form-error {
+  display: block;
+  font-size: 0.813rem;
+  color: var(--workify-danger);
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  &:before {
+    content: '!';
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    background: var(--workify-danger);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+  }
+}
+
+// ─── Submit Button ─────────────────────────────
+.submit-btn {
+  width: 100%;
+  padding: 16px 24px;
+  background: var(--workify-gradient-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--workify-radius-md);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: var(--workify-shadow-md);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// ─── History Section ──────────────────────────
+.history-section {
+  .section-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--workify-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+  }
+}
+
+// ─── Withdrawals List ────────────────────────
+.withdrawals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.withdrawal-card {
+  background: var(--workify-surface);
+  border: 1px solid var(--workify-border);
+  border-radius: var(--workify-radius-md);
+  padding: 16px;
+  transition: all 0.2s ease;
+  border-left: 3px solid transparent;
+
+  &:hover {
+    background: var(--workify-surface-soft);
+    transform: translateY(-1px);
+  }
+
+  &.withdrawal--approved {
+    border-left-color: var(--workify-success);
+  }
+
+  &.withdrawal--requested {
+    border-left-color: var(--workify-warning);
+  }
+
+  &.withdrawal--rejected {
+    border-left-color: var(--workify-danger);
+  }
+}
+
+.withdrawal-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.withdrawal-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--workify-radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  ion-icon {
+    font-size: 18px;
+  }
+
+  .withdrawal--completed & {
+    background: rgba(49, 162, 76, 0.12);
+    ion-icon { color: var(--workify-success); }
+  }
+
+  .withdrawal--pending & {
+    background: rgba(247, 185, 40, 0.12);
+    ion-icon { color: var(--workify-warning); }
+  }
+
+  .withdrawal--rejected & {
+    background: rgba(243, 66, 95, 0.12);
+    ion-icon { color: var(--workify-danger); }
+  }
+}
+
+.withdrawal-info {
+  flex: 1;
+  min-width: 0;
+
+  strong {
+    display: block;
+    font-size: 0.938rem;
+    font-weight: 700;
+    color: var(--workify-text);
+    margin-bottom: 2px;
+  }
+
+  span {
+    font-size: 0.75rem;
+    color: var(--workify-muted);
+  }
+}
+
+.withdrawal-amount {
+  text-align: right;
+  flex-shrink: 0;
+
+  strong {
+    display: block;
+    font-size: 1.125rem;
+    font-weight: 800;
+    color: var(--workify-text);
+    line-height: 1.2;
+  }
+
+  .status-pill {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: var(--workify-radius-full);
+    font-size: 0.688rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .status--completed {
+    background: rgba(49, 162, 76, 0.12);
+    color: var(--workify-success);
+  }
+
+  .status--pending {
+    background: rgba(247, 185, 40, 0.12);
+    color: var(--workify-warning);
+  }
+
+  .status--rejected {
+    background: rgba(243, 66, 95, 0.12);
+    color: var(--workify-danger);
+  }
+}
+
+// ─── Empty State ────────────────────────────
+.empty-state {
+  text-align: center;
+  padding: 60px 24px;
+
+  .empty-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 20px;
+    background: var(--workify-surface-soft);
+    border-radius: var(--workify-radius-xl);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    ion-icon {
+      font-size: 40px;
+      color: var(--workify-muted-soft);
+    }
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--workify-text);
+    margin: 0 0 8px;
+  }
+
+  p {
+    font-size: 0.875rem;
+    color: var(--workify-muted);
+    margin: 0;
+    line-height: 1.5;
+  }
+}
+
+// ─── Responsive ─────────────────────────────
+@media (max-width: 768px) {
+  .page-shell {
+    padding: 12px 12px 100px;
+  }
+
+  .balance-card {
+    padding: 24px 20px;
+    flex-direction: column;
+    gap: 20px;
+    text-align: center;
+  }
+
+  .balance-amount {
+    font-size: 2rem;
+  }
+
+  .balance-icon {
+    margin: 0 auto;
+  }
+
+  .withdrawal-section {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .withdrawal-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .withdrawal-amount {
+    text-align: left;
+  }
+}

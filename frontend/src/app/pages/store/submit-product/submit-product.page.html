@@ -57,6 +57,16 @@
           <ion-label position="stacked">File URL (optional)</ion-label>
           <ion-input [(ngModel)]="product.file_url" placeholder="https://..."></ion-input>
         </ion-item>
+
+        <div class="thumbnail-section">
+          <ion-label class="stacked-label">Product Thumbnail</ion-label>
+          <div class="thumbnail-preview" *ngIf="product.thumbnail_url" [style.background-image]="'url(' + product.thumbnail_url + ')'"></div>
+          <ion-button expand="block" fill="outline" (click)="selectImage()" [disabled]="isUploading" style="margin-top: 12px;">
+            <ion-spinner *ngIf="isUploading" name="crescent" slot="start"></ion-spinner>
+            <ion-icon *ngIf="!isUploading" name="image-outline" slot="start"></ion-icon>
+            {{ product.thumbnail_url ? 'Change Thumbnail' : 'Upload Thumbnail' }}
+          </ion-button>
+        </div>
       </ion-card-content>
     </ion-card>
 

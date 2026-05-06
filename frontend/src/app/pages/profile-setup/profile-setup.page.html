@@ -10,7 +10,7 @@
         <div class="progress-bar-fill" [style.width.%]="(currentStep / totalSteps) * 100"></div>
       </div>
       <div class="progress-labels">
-        <span class="progress-label-left">GETTING STARTED</span>
+        <span class="progress-label-left">{{ getStepHeader(currentStep)?.title | uppercase }}</span>
         <span class="progress-label-right">Step {{ currentStep }} of {{ totalSteps }}</span>
       </div>
     </div>
@@ -53,13 +53,27 @@
     </div>
 
     <div *ngIf="currentStep > 0 && currentStep < 7" class="step-content">
-      <div class="step-overview">
+      <div class="step-overview" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;">
         <div class="step-overview-copy">
-          <span class="step-kicker">Profile Strength</span>
-          <strong>{{ profileCompleteness }}%</strong>
+          <span class="step-kicker" style="color: var(--workify-muted); font-size: 12px; font-weight: 600; text-transform: uppercase;">Profile Strength</span>
+          <br>
+          <strong style="font-size: 18px; color: var(--workify-text);">{{ profileCompleteness }}%</strong>
         </div>
-        <div class="mini-progress">
-          <div class="mini-progress-bar" [style.width.%]="profileCompleteness"></div>
+        <div class="mini-progress-ring" style="width: 48px; height: 48px; position: relative;">
+          <svg viewBox="0 0 48 48" style="transform: rotate(-90deg);">
+            <circle cx="24" cy="24" r="20" fill="none" stroke="var(--workify-border)" stroke-width="4"></circle>
+            <circle
+              cx="24"
+              cy="24"
+              r="20"
+              fill="none"
+              stroke="var(--workify-primary)"
+              stroke-width="4"
+              stroke-dasharray="125.6"
+              [attr.stroke-dashoffset]="125.6 - (125.6 * profileCompleteness / 100)"
+              style="transition: stroke-dashoffset 0.5s ease-out; stroke-linecap: round;"
+            ></circle>
+          </svg>
         </div>
       </div>
       <div class="step-header">

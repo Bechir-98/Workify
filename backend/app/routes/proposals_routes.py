@@ -43,3 +43,10 @@ def update_status(proposal_id):
     status = data.get("status")
     result, code = ProposalService.update_status(get_jwt_identity(), proposal_id, status)
     return jsonify(result), code
+
+
+@proposals_bp.route("/<proposal_id>", methods=["DELETE"])
+@jwt_required()
+def delete_proposal(proposal_id):
+    result, code = ProposalService.delete_proposal(get_jwt_identity(), proposal_id)
+    return jsonify(result), code

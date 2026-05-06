@@ -1,0 +1,169 @@
+// Workify SCSS Mixins & Utilities
+// Import this in any page: @use "../../theme/mixins" as m;
+
+// ── Card ──────────────────────────────────────
+@mixin card {
+  background: var(--workify-surface);
+  border: 1px solid var(--workify-border);
+  border-radius: var(--workify-radius-lg);
+  box-shadow: var(--workify-shadow-md);
+}
+
+@mixin card-hover {
+  transition: transform var(--workify-transition-fast), box-shadow var(--workify-transition-fast);
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--workify-shadow-lg);
+  }
+}
+
+// ── Input ─────────────────────────────────────
+@mixin input-base {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1.5px solid var(--workify-border);
+  border-radius: var(--workify-radius-md);
+  font-size: 14px;
+  color: var(--workify-text);
+  background: var(--workify-surface-soft);
+  outline: none;
+  transition: border-color var(--workify-transition-base), box-shadow var(--workify-transition-base);
+  box-sizing: border-box;
+
+  &::placeholder {
+    color: var(--workify-muted);
+  }
+
+  &:focus {
+    border-color: var(--workify-primary);
+    box-shadow: 0 0 0 3px var(--workify-primary-soft);
+  }
+}
+
+// ── Button ────────────────────────────────────
+@mixin btn-primary {
+  background: var(--workify-gradient-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--workify-radius-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition: box-shadow var(--workify-transition-fast), transform var(--workify-transition-fast);
+  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+
+  &:hover {
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.45);
+  }
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+@mixin btn-secondary {
+  background: var(--workify-surface-soft);
+  color: var(--workify-text);
+  border: 1px solid var(--workify-border);
+  border-radius: var(--workify-radius-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--workify-transition-fast);
+
+  &:hover {
+    background: var(--workify-surface-raised);
+  }
+}
+
+// ── Status Badge ──────────────────────────────
+@mixin badge($bg, $fg: #fff) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--workify-radius-full);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: $bg;
+  color: $fg;
+}
+
+// ── Section ───────────────────────────────────
+@mixin section-title {
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--workify-text);
+  margin: 0 0 0.75rem;
+}
+
+// ── Empty State ───────────────────────────────
+@mixin empty-state {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--workify-muted);
+
+  ion-icon {
+    font-size: 2.5rem;
+    color: var(--workify-muted-soft);
+    margin-bottom: 0.75rem;
+  }
+
+  h3 {
+    margin: 0.5rem 0 0.25rem;
+    color: var(--workify-text-secondary);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.875rem;
+  }
+}
+
+// ── Divider ───────────────────────────────────
+@mixin divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--workify-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--workify-border);
+  }
+}
+
+// ── Animation ─────────────────────────────────
+@mixin fade-up {
+  animation: wf-fadeUp 0.4s ease both;
+}
+
+@keyframes wf-fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@mixin fade-in {
+  animation: wf-fadeIn 0.3s ease both;
+}
+
+@keyframes wf-fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+// ── Status Dot ────────────────────────────────
+@mixin status-dot($color) {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: $color;
+  flex-shrink: 0;
+}

@@ -1,47 +1,147 @@
 <ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/home"></ion-back-button>
+      <ion-back-button defaultHref="/home" color="primary"></ion-back-button>
     </ion-buttons>
-    <ion-title>Earnings History</ion-title>
+    <ion-title>Earnings</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" class="filter-btn" (click)="togglePeriod()">
+        <ion-icon name="calendar-outline" slot="start"></ion-icon>
+        {{ currentPeriod }}
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="page-content">
   <div class="page-shell">
-    <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
-    <ion-text *ngIf="error" color="danger">{{ error }}</ion-text>
 
-    <ion-card class="summary-card">
-      <ion-card-content>
-        <div class="metrics">
-          <div>
-            <strong>${{ estimatedEarnings.toFixed(2) }}</strong>
-            <span>Estimated earnings</span>
+    <!-- Loading -->
+    <div class="loading-state" *ngIf="loading">
+      <ion-spinner name="crescent" color="primary"></ion-spinner>
+      <span>Loading earnings...</span>
+    </div>
+
+    <!-- Error -->
+    <div class="error-state" *ngIf="error">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <p>{{ error }}</p>
+      <ion-button fill="outline" size="small" (click)="loadHistory()">Retry</ion-button>
+    </div>
+
+    <ng-container *ngIf="!loading && !error">
+
+      <!-- Hero Summary -->
+      <div class="hero-summary">
+        <div class="hero-amount">
+          <span class="hero-currency">$</span>
+          <span class="hero-value">{{ estimatedEarnings.toFixed(2) }}</span>
+        </div>
+        <p class="hero-label">Total Estimated Earnings</p>
+        <div class="hero-progress">
+          <div class="progress-track">
+            <div class="progress-fill" [style.width.%]="earningsProgress"></div>
           </div>
-          <div>
+          <span class="progress-label">{{ earningsProgress }}% of monthly goal</span>
+        </div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon stat-icon--orders">
+            <ion-icon name="receipt-outline"></ion-icon>
+          </div>
+          <div class="stat-info">
             <strong>{{ totalOrders }}</strong>
-            <span>Total orders</span>
-          </div>
-          <div>
-            <strong>{{ gigs.length }}</strong>
-            <span>Active gigs</span>
+            <span>Total Orders</span>
           </div>
         </div>
-        <p class="note">Withdrawal integration is still pending. This page now gives you a real earnings overview from your gigs.</p>
-      </ion-card-content>
-    </ion-card>
 
-    <ion-card *ngFor="let gig of gigs" class="gig-card">
-      <ion-card-content>
-        <div class="gig-row">
-          <div>
-            <h3>{{ gig.title }}</h3>
-            <p>{{ gig.orders }} orders x ${{ gig.price }}</p>
+        <div class="stat-card">
+          <div class="stat-icon stat-icon--gigs">
+            <ion-icon name="briefcase-outline"></ion-icon>
           </div>
-          <strong>${{ (gig.price * gig.orders).toFixed(2) }}</strong>
+          <div class="stat-info">
+            <strong>{{ gigs.length }}</strong>
+            <span>Active Gigs</span>
+          </div>
         </div>
-      </ion-card-content>
-    </ion-card>
+
+        <div class="stat-card">
+          <div class="stat-icon stat-icon--avg">
+            <ion-icon name="trending-up-outline"></ion-icon>
+          </div>
+          <div class="stat-info">
+            <strong>${{ averagePerOrder.toFixed(2) }}</strong>
+            <span>Avg per Order</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon stat-icon--month">
+            <ion-icon name="calendar-outline"></ion-icon>
+          </div>
+          <div class="stat-info">
+            <strong>${{ thisMonthEarnings.toFixed(2) }}</strong>
+            <span>This Month</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="gigs.length === 0" class="empty-state">
+        <div class="empty-illustration">
+          <ion-icon name="wallet-outline"></ion-icon>
+        </div>
+        <h3>No earnings yet</h3>
+        <p>Complete orders through your active gigs to start seeing earnings here.</p>
+        <ion-button routerLink="/my-gigs" color="primary" class="empty-btn">
+          <ion-icon name="briefcase-outline" slot="start"></ion-icon>
+          View My Gigs
+        </ion-button>
+      </div>
+
+      <!-- Gig Earnings List -->
+      <div class="section-header" *ngIf="gigs.length > 0">
+        <h2>Gig Earnings</h2>
+        <span class="gig-count">{{ gigs.length }} gigs</span>
+      </div>
+
+      <div class="gig-list" *ngIf="gigs.length > 0">
+        <div class="gig-card" *ngFor="let gig of gigs; let i = index" [class.gig-card--first]="i === 0">
+          <div class="gig-header">
+            <div class="gig-title-wrap">
+              <h3 class="gig-title">{{ gig.title }}</h3>
+              <span class="gig-category" *ngIf="gig.category">{{ gig.category }}</span>
+            </div>
+            <div class="gig-earnings">
+              <strong>${{ (gig.price * gig.orders).toFixed(2) }}</strong>
+              <span class="gig-earnings-label">earned</span>
+            </div>
+          </div>
+
+          <div class="gig-metrics">
+            <div class="gig-metric">
+              <ion-icon name="pricetag-outline"></ion-icon>
+              <span>${{ gig.price }} per order</span>
+            </div>
+            <div class="gig-metric">
+              <ion-icon name="receipt-outline"></ion-icon>
+              <span>{{ gig.orders }} orders</span>
+            </div>
+            <div class="gig-metric" *ngIf="gig.rating">
+              <ion-icon name="star-outline"></ion-icon>
+              <span>{{ gig.rating }} rating</span>
+            </div>
+          </div>
+
+          <div class="gig-bar">
+            <div class="gig-bar-fill" [style.width.%]="getGigPercentage(gig)"></div>
+          </div>
+        </div>
+      </div>
+
+    </ng-container>
   </div>
 </ion-content>

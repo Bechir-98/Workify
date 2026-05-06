@@ -1,3 +1,5 @@
+@use "../../../../theme/mixins" as m;
+
 .submit-product-page {
   --padding-top: 12px;
   --padding-bottom: 16px;
@@ -8,4 +10,3 @@
   margin: 0 auto;
   padding: 16px;
 }
-

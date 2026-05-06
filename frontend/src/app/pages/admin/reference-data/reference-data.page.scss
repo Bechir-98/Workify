@@ -1,5 +1,7 @@
+@use "../../../../theme/mixins" as m;
+
 .reference-page {
-  --background: #f8fafc;
+  --background: var(--workify-page);
 }
 
 .reference-shell {
@@ -10,7 +12,7 @@
 
 .eyebrow {
   margin: 0 0 8px;
-  color: #2563eb;
+  color: var(--workify-primary);
   font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
@@ -18,11 +20,11 @@
 
 .hero-row h1 {
   margin: 0;
-  color: #0f172a;
+  color: var(--workify-text);
 }
 
 .hero-row p {
-  color: #64748b;
+  color: var(--workify-muted);
 }
 
 .grid {
@@ -35,13 +37,13 @@
 .state-card {
   padding: 16px;
   border-radius: 18px;
-  background: #fff;
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: var(--workify-surface);
+  border: 1px solid var(--workify-border);
 }
 
 .panel h2 {
   margin: 0 0 12px;
-  color: #0f172a;
+  color: var(--workify-text);
 }
 
 .row {
@@ -50,7 +52,7 @@
   gap: 12px;
   align-items: center;
   padding: 12px 0;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  border-bottom: 1px solid var(--workify-border);
 }
 
 .row div {
@@ -59,7 +61,7 @@
 }
 
 .row span {
-  color: #64748b;
+  color: var(--workify-muted);
   font-size: 13px;
 }
 
@@ -74,4 +76,3 @@
     grid-template-columns: 1fr;
   }
 }
-

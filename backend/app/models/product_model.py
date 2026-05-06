@@ -25,6 +25,7 @@ class ProductModel:
             "license": product_data.get("license", "Standard"),
             "file_url": product_data.get("file_url"),
             "preview_url": product_data.get("preview_url"),
+            "thumbnail_url": product_data.get("thumbnail_url"),
             "status": product_data.get("status", "pending"),
             "created_at": datetime.utcnow(),
             "updated_at": datetime.utcnow(),

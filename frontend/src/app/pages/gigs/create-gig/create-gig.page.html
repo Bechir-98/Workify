@@ -9,69 +9,164 @@
 
 <ion-content class="page-content">
   <div class="page-shell">
-    <ion-card class="form-card">
-      <ion-card-header>
-        <ion-card-title>Publish a new service</ion-card-title>
-        <ion-card-subtitle>Describe what you offer and how clients can hire you.</ion-card-subtitle>
-      </ion-card-header>
 
-      <ion-card-content>
-        <ion-item lines="full">
-          <ion-label position="stacked">Title</ion-label>
-          <ion-input name="title" [(ngModel)]="gig.title" placeholder="e.g. I will design a modern logo"></ion-input>
-        </ion-item>
+    <!-- Hero Section -->
+    <div class="hero-section">
+      <div class="hero-icon">
+        <ion-icon name="add-circle-outline"></ion-icon>
+      </div>
+      <h1>Publish a New Service</h1>
+      <p>Describe what you offer and how clients can hire you.</p>
+    </div>
 
-        <ion-item lines="full">
-          <ion-label position="stacked">Description</ion-label>
-          <ion-textarea name="description" [(ngModel)]="gig.description" autoGrow="true" placeholder="Describe the service"></ion-textarea>
-        </ion-item>
+    <!-- Form -->
+    <form (ngSubmit)="createGig()" class="gig-form">
 
-        <ion-item lines="full">
-          <ion-label position="stacked">Category</ion-label>
-          <ion-select name="category" [(ngModel)]="gig.category">
-            <ion-select-option *ngFor="let category of categories" [value]="category">{{ category }}</ion-select-option>
-          </ion-select>
-        </ion-item>
+      <!-- Gig Photo -->
+      <div class="form-section">
+        <label class="section-label">Gig Photo</label>
+        <div class="photo-upload" (click)="selectImage()">
+          <div class="photo-preview" *ngIf="gig.image">
+            <img [src]="resolveAssetUrl(gig.image)" alt="Gig preview" />
+          </div>
+          <div class="photo-placeholder" *ngIf="!gig.image">
+            <ion-icon name="camera-outline"></ion-icon>
+            <span>Upload a photo</span>
+          </div>
+          <div class="photo-overlay">
+            <ion-icon [name]="gig.image ? 'camera-outline' : 'cloud-upload-outline'"></ion-icon>
+            <span>{{ gig.image ? 'Change Photo' : 'Upload Photo' }}</span>
+          </div>
+        </div>
+      </div>
 
-        <div class="grid">
-          <ion-item lines="full">
-            <ion-label position="stacked">Price</ion-label>
-            <ion-input name="price" type="number" [(ngModel)]="gig.price"></ion-input>
-          </ion-item>
+      <!-- Basic Info -->
+      <div class="form-section">
+        <label class="section-label">Basic Information</label>
 
-          <ion-item lines="full">
-            <ion-label position="stacked">Delivery</ion-label>
-            <ion-input name="delivery" [(ngModel)]="gig.delivery"></ion-input>
-          </ion-item>
+        <div class="form-group">
+          <label class="form-label">Title</label>
+          <input
+            type="text"
+            class="form-input"
+            placeholder="e.g. I will design a modern logo"
+            [(ngModel)]="gig.title"
+            name="title"
+            required
+          >
         </div>
 
-        <ion-item lines="full">
-          <ion-label position="stacked">Location</ion-label>
-          <ion-input name="location" [(ngModel)]="gig.location"></ion-input>
-        </ion-item>
-
-        <ion-item lines="full">
-          <ion-label position="stacked">Image URL</ion-label>
-          <ion-input name="image" [(ngModel)]="gig.image"></ion-input>
-        </ion-item>
-
-        <ion-item lines="full">
-          <ion-label position="stacked">Tags</ion-label>
-          <ion-input name="tagsInput" [(ngModel)]="tagsInput" placeholder="logo, branding, photoshop"></ion-input>
-        </ion-item>
-
-        <ion-item lines="full">
-          <ion-label position="stacked">Detailed description</ion-label>
-          <ion-textarea name="detailed_description" [(ngModel)]="gig.detailed_description" autoGrow="true"></ion-textarea>
-        </ion-item>
-
-        <div class="actions">
-          <ion-button expand="block" [disabled]="isSaving" (click)="createGig()">
-            {{ isSaving ? 'Publishing...' : 'Publish Gig' }}
-          </ion-button>
-          <ion-button expand="block" fill="clear" (click)="cancel()">Cancel</ion-button>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <div class="select-wrap">
+            <select class="form-select" [(ngModel)]="gig.category" name="category" required>
+              <option value="" disabled selected>Select a category</option>
+              <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+            </select>
+            <ion-icon name="chevron-down-outline" class="select-icon"></ion-icon>
+          </div>
         </div>
-      </ion-card-content>
-    </ion-card>
+
+        <div class="form-group">
+          <label class="form-label">Short Description</label>
+          <textarea
+            class="form-textarea"
+            placeholder="Describe your service in a few sentences"
+            [(ngModel)]="gig.description"
+            name="description"
+            rows="3"
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Detailed Description</label>
+          <textarea
+            class="form-textarea"
+            placeholder="Provide a comprehensive description of what you offer"
+            [(ngModel)]="gig.detailed_description"
+            name="detailed_description"
+            rows="6"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- Pricing & Delivery -->
+      <div class="form-section">
+        <label class="section-label">Pricing & Delivery</label>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Price ($)</label>
+            <input
+              type="number"
+              class="form-input"
+              placeholder="50"
+              [(ngModel)]="gig.price"
+              name="price"
+              min="5"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Delivery Time</label>
+            <div class="select-wrap">
+              <select class="form-select" [(ngModel)]="gig.delivery" name="delivery" required>
+                <option value="" disabled selected>Select delivery</option>
+                <option value="1 day">1 day</option>
+                <option value="2 days">2 days</option>
+                <option value="3 days">3 days</option>
+                <option value="5 days">5 days</option>
+                <option value="7 days">7 days</option>
+                <option value="14 days">14 days</option>
+                <option value="30 days">30 days</option>
+              </select>
+              <ion-icon name="chevron-down-outline" class="select-icon"></ion-icon>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <input
+            type="text"
+            class="form-input"
+            placeholder="Remote (or specify city)"
+            [(ngModel)]="gig.location"
+            name="location"
+          >
+        </div>
+      </div>
+
+      <!-- Tags -->
+      <div class="form-section">
+        <label class="section-label">Tags</label>
+        <div class="form-group">
+          <input
+            type="text"
+            class="form-input"
+            placeholder="logo, branding, photoshop (comma separated)"
+            [(ngModel)]="tagsInput"
+            name="tags"
+          >
+          <span class="form-hint">Separate tags with commas</span>
+        </div>
+
+        <div class="tags-preview" *ngIf="getTags().length > 0">
+          <span class="tag" *ngFor="let tag of getTags()">{{ tag }}</span>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <button type="submit" class="submit-btn" [disabled]="isSaving">
+          <ion-spinner *ngIf="isSaving" name="crescent" slot="start"></ion-spinner>
+          {{ isSaving ? 'Publishing...' : 'Publish Gig' }}
+        </button>
+        <button type="button" class="cancel-btn" (click)="cancel()">Cancel</button>
+      </div>
+
+    </form>
   </div>
 </ion-content>

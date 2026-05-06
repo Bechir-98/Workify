@@ -1,45 +1,163 @@
 <ion-header class="ion-no-border">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/home"></ion-back-button>
+      <ion-back-button defaultHref="/home" color="primary"></ion-back-button>
     </ion-buttons>
     <ion-title>My Gigs</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="createGig()">New Gig</ion-button>
+      <ion-button class="create-btn" (click)="createGig()">
+        <ion-icon name="add-outline" slot="start"></ion-icon>
+        New Gig
+      </ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="page-content">
   <div class="page-shell">
-    <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
-    <ion-text *ngIf="error" color="danger">{{ error }}</ion-text>
 
-    <ion-card class="summary-card">
-      <ion-card-content>
-        <h2>{{ gigs.length }} gigs</h2>
-        <p>Manage your services. New gigs may appear as pending until an admin approves them.</p>
-      </ion-card-content>
-    </ion-card>
+    <!-- Refresh -->
+    <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+      <ion-refresher-content></ion-refresher-content>
+    </ion-refresher>
 
-    <ion-card *ngFor="let gig of gigs" class="gig-card" (click)="openGig(gig.id)">
-      <ion-card-content>
-        <div class="gig-row">
-          <img [src]="gig.image || 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=400&q=80'" class="thumb" />
-          <div class="gig-info">
-            <div class="top-line">
-              <h3>{{ gig.title }}</h3>
-              <ion-badge [color]="gig.status === 'active' ? 'success' : 'medium'">{{ gig.status }}</ion-badge>
-            </div>
-            <p>{{ gig.description }}</p>
-            <div class="meta">
-              <span>${{ gig.price }}</span>
-              <span>{{ gig.orders }} orders</span>
-              <span>{{ gig.views }} views</span>
-            </div>
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="loading">
+      <div class="loading-card" *ngFor="let i of [1,2,3]">
+        <div class="loading-image">
+          <ion-skeleton-text animated style="width: 100%; height: 100%; border-radius: 12px;"></ion-skeleton-text>
+        </div>
+        <div class="loading-info">
+          <ion-skeleton-text animated style="width: 70%; height: 20px; border-radius: 4px; margin-bottom: 8px;"></ion-skeleton-text>
+          <ion-skeleton-text animated style="width: 100%; height: 14px; border-radius: 4px; margin-bottom: 4px;"></ion-skeleton-text>
+          <ion-skeleton-text animated style="width: 80%; height: 14px; border-radius: 4px; margin-bottom: 12px;"></ion-skeleton-text>
+          <div style="display: flex; gap: 8px;">
+            <ion-skeleton-text animated style="width: 60px; height: 24px; border-radius: 999px;"></ion-skeleton-text>
+            <ion-skeleton-text animated style="width: 80px; height: 24px; border-radius: 999px;"></ion-skeleton-text>
           </div>
         </div>
-      </ion-card-content>
-    </ion-card>
+      </div>
+    </div>
+
+    <!-- Error State -->
+    <div class="error-state" *ngIf="error && !loading">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <p>{{ error }}</p>
+      <ion-button fill="outline" size="small" (click)="loadMyGigs()">Retry</ion-button>
+    </div>
+
+    <ng-container *ngIf="!loading && !error">
+
+      <!-- Stats Summary -->
+      <div class="stats-bar" *ngIf="gigs.length > 0">
+        <div class="stat-pill">
+          <ion-icon name="briefcase-outline"></ion-icon>
+          <span>{{ gigs.length }} gigs</span>
+        </div>
+        <div class="stat-pill stat-pill--active">
+          <ion-icon name="checkmark-circle-outline"></ion-icon>
+          <span>{{ activeGigs }} active</span>
+        </div>
+        <div class="stat-pill stat-pill--pending">
+          <ion-icon name="time-outline"></ion-icon>
+          <span>{{ pendingGigs }} pending</span>
+        </div>
+        <div class="stat-pill">
+          <ion-icon name="eye-outline"></ion-icon>
+          <span>{{ totalViews }} views</span>
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="search-wrap" *ngIf="gigs.length > 0">
+        <ion-icon name="search-outline" class="search-icon"></ion-icon>
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Search your gigs..."
+          [(ngModel)]="searchQuery"
+        >
+        <button class="search-clear" *ngIf="searchQuery" (click)="searchQuery = ''">
+          <ion-icon name="close-circle"></ion-icon>
+        </button>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" *ngIf="filteredGigs.length === 0">
+        <div class="empty-illustration">
+          <ion-icon name="briefcase-outline"></ion-icon>
+        </div>
+        <h3>{{ gigs.length === 0 ? 'No gigs yet' : 'No matches found' }}</h3>
+        <p>{{ gigs.length === 0 ? 'Create your first gig and start earning today.' : 'Try a different search term.' }}</p>
+        <ion-button *ngIf="gigs.length === 0" (click)="createGig()" color="primary" class="empty-btn">
+          <ion-icon name="add-outline" slot="start"></ion-icon>
+          Create a Gig
+        </ion-button>
+      </div>
+
+      <!-- Gig List -->
+      <div class="gig-list" *ngIf="filteredGigs.length > 0">
+        <div class="gig-card" *ngFor="let gig of filteredGigs; let i = index" [class.gig-card--first]="i === 0">
+          <div class="gig-image-wrap" (click)="openGig(gig.id)">
+            <img
+              [src]="gig.image || 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=400&q=80'"
+              [alt]="gig.title"
+              class="gig-image"
+              loading="lazy"
+            >
+            <div class="gig-image-overlay">
+              <ion-icon name="eye-outline"></ion-icon>
+            </div>
+            <div class="gig-status-badge" [class]="'status--' + gig.status">
+              {{ gig.status }}
+            </div>
+          </div>
+
+          <div class="gig-body" (click)="openGig(gig.id)">
+            <h3 class="gig-title">{{ gig.title }}</h3>
+            <p class="gig-desc">{{ gig.description | slice:0:80 }}{{ gig.description?.length > 80 ? '...' : '' }}</p>
+
+            <div class="gig-meta">
+              <div class="meta-item">
+                <ion-icon name="pricetag-outline"></ion-icon>
+                <strong>${{ gig.price }}</strong>
+              </div>
+              <div class="meta-item">
+                <ion-icon name="receipt-outline"></ion-icon>
+                <span>{{ gig.orders || 0 }} orders</span>
+              </div>
+              <div class="meta-item">
+                <ion-icon name="eye-outline"></ion-icon>
+                <span>{{ gig.views || 0 }} views</span>
+              </div>
+            </div>
+
+            <div class="gig-tags" *ngIf="gig.category">
+              <span class="tag">{{ gig.category }}</span>
+              <span class="tag" *ngIf="gig.rating">
+                <ion-icon name="star"></ion-icon>
+                {{ gig.rating }}
+              </span>
+            </div>
+          </div>
+
+          <div class="gig-actions">
+            <button class="action-btn" (click)="editGig(gig.id, $event)">
+              <ion-icon name="create-outline"></ion-icon>
+            </button>
+            <button class="action-btn action-btn--danger" (click)="deleteGig(gig.id, $event)">
+              <ion-icon name="trash-outline"></ion-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info Note -->
+      <div class="info-note" *ngIf="gigs.length > 0">
+        <ion-icon name="information-circle-outline"></ion-icon>
+        <span>New gigs appear as <strong>pending</strong> until admin approval.</span>
+      </div>
+
+    </ng-container>
   </div>
 </ion-content>

@@ -1,3 +1,5 @@
+@use "../../../theme/mixins" as m;
+
 :host {
   --page-margin: 0;
   --page-padding: 1.5rem;
@@ -6,728 +8,1055 @@
 .home-content {
   --background: var(--workify-page);
   --padding-bottom: 100px;
-  
+
   ion-card {
     margin: 0;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--workify-shadow-sm);
   }
 }
 
 // ==================== HEADER ====================
 .header-toolbar {
-  --background: #ffffff;
+  --background: var(--workify-surface);
   --border-width: 0;
   --padding-top: 1rem;
   --padding-bottom: 1rem;
-  --min-height: 80px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --min-height: 64px;
+  box-shadow: var(--workify-shadow-sm);
 
-  .logo-section {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-left: 0.5rem;
-  }
+  .header-title {
+    text-align: center;
 
-  .logo-icon {
-    font-size: 1.5rem;
-    color: #2563eb;
-  }
-
-  .logo-text {
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: #0f172a;
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 0;
+      background: var(--workify-gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
   }
 }
 
-ion-buttons[slot="end"] {
-  .help-btn {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: #2563eb;
-    background: rgba(37, 99, 235, 0.1);
-    padding: 0.5rem 0.75rem;
-    border-radius: 9999px;
+.notification-btn {
+  position: relative;
+
+  .notification-dot {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 8px;
+    height: 8px;
+    background: var(--workify-danger);
+    border-radius: 50%;
+    border: 2px solid var(--workify-surface);
   }
+}
+
+// ==================== LOADING STATE ====================
+.loading-state {
+  padding: var(--page-padding);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.loading-hero {
+  margin-bottom: 24px;
+}
+
+.loading-stats {
+  margin-bottom: 16px;
+}
+
+.loading-tabs {
+  margin-bottom: 16px;
 }
 
 // ==================== FREELANCER DASHBOARD ====================
 .dashboard-container {
   padding: var(--page-padding);
+}
 
-  // Greeting Section
-  .greeting-section {
-    margin-bottom: 2rem;
+// Greeting Section
+.greeting-section {
+  margin-bottom: 2rem;
 
-    .greeting-label {
+  .greeting-label {
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--workify-primary);
+    margin: 0 0 0.25rem;
+  }
+
+  .greeting-title {
+    font-size: 1.875rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--workify-text);
+    margin: 0;
+  }
+}
+
+// Earnings Card
+.earnings-card {
+  background: var(--workify-surface);
+  border: 1px solid var(--workify-border);
+  border-radius: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--workify-shadow-md);
+
+  ion-card-content {
+    padding: 1.5rem;
+  }
+
+  .earnings-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+
+    p {
       font-size: 0.875rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #2563eb;
-      margin-bottom: 0.25rem;
-      margin: 0 0 0.25rem 0;
+      color: var(--workify-primary);
+      font-weight: 600;
+      margin: 0 0 0.5rem;
     }
 
-    .greeting-title {
-      font-size: 1.875rem;
+    h2 {
+      font-size: 2.25rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #0f172a;
+      color: var(--workify-text);
       margin: 0;
     }
   }
 
-  // Earnings Card
-  .earnings-card {
-    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-    color: var(--workify-text);
-    border-radius: 1.5rem;
-    border: 1px solid #bfdbfe;
-    box-shadow: 0 20px 35px rgba(37, 99, 235, 0.14);
-    margin-bottom: 1.5rem;
+  .earnings-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    background: var(--workify-primary-soft);
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: var(--workify-primary);
+  }
 
-    ion-card-content {
-      padding: 1.5rem;
+  .earnings-actions {
+    display: flex;
+    gap: 1rem;
+
+    ion-button {
+      flex: 1;
+      --padding-top: 0.75rem;
+      --padding-bottom: 0.75rem;
+      border-radius: 0.75rem;
+      font-weight: 700;
+      font-size: 0.875rem;
     }
+  }
+}
 
-    .earnings-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 1.5rem;
+.withdraw-btn {
+  --background: var(--workify-primary);
+  --color: #fff;
 
-      p {
-        font-size: 0.875rem;
-        color: #1d4ed8;
-        font-weight: 500;
-        margin: 0 0 0.5rem 0;
-      }
+  &:hover {
+    --background: var(--workify-primary-deep);
+  }
+}
 
-      h2 {
-        font-size: 2.25rem;
-        font-weight: 800;
-        color: var(--workify-text);
-        margin: 0;
-      }
-    }
+.history-btn {
+  --background: var(--workify-surface-soft);
+  --color: var(--workify-primary);
+  --border-color: var(--workify-border);
 
-    .earnings-icon {
-      width: 2.5rem;
-      height: 2.5rem;
-      background: #ffffff;
-      border-radius: 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
+  &:hover {
+    --background: var(--workify-surface-raised);
+  }
+}
+
+// Quick Actions
+.quick-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 2rem;
+
+  .action-btn {
+    --background: var(--workify-surface);
+    --border-color: var(--workify-border);
+    --border-width: 1.5px;
+    --padding-start: 1rem;
+    --padding-end: 1rem;
+    --padding-top: 1rem;
+    --padding-bottom: 1rem;
+    border-radius: 1.25rem;
+    height: auto;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    transition: all 0.2s ease;
+
+    ion-icon {
+      font-size: 1.75rem;
+      margin-bottom: 0.75rem;
       color: var(--workify-primary);
     }
 
-    .earnings-actions {
-      display: flex;
-      gap: 1rem;
+    .action-text {
+      text-align: left;
 
-      ion-button {
-        flex: 1;
-        --padding-top: 0.75rem;
-        --padding-bottom: 0.75rem;
-        border-radius: 0.75rem;
-        font-weight: 700;
+      .action-title {
         font-size: 0.875rem;
-      }
-    }
-  }
-
-  .withdraw-btn {
-    --background: #2563eb;
-    --color: white;
-
-    &:hover {
-      --background: #1d4ed8;
-    }
-  }
-
-  .history-btn {
-    --background: #ffffff;
-    --color: #2563eb;
-    --border-color: #bfdbfe;
-
-    &:hover {
-      --background: #eff6ff;
-    }
-  }
-
-  // Quick Actions Grid
-  .quick-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-    margin-bottom: 2rem;
-
-    .action-btn {
-      --background: transparent;
-      --border: 2px solid #e2e8f0;
-      --padding-start: 1rem;
-      --padding-end: 1rem;
-      --padding-top: 1rem;
-      --padding-bottom: 1rem;
-      border-radius: 1.25rem;
-      height: auto;
-      min-height: 120px;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: flex-start;
-      transition: all 0.3s ease;
-
-      ion-icon {
-        font-size: 1.75rem;
-        margin-bottom: 0.75rem;
-      }
-
-      .action-text {
-        text-align: left;
-
-        .action-title {
-          font-size: 0.875rem;
-          font-weight: 700;
-          color: #0f172a;
-          margin: 0;
-        }
-
-        .action-subtitle {
-          font-size: 0.75rem;
-          color: #64748b;
-          margin: 0.25rem 0 0 0;
-        }
-      }
-
-      &:hover {
-        --border: 2px solid #2563eb;
-      }
-    }
-
-    .create-gig {
-      ion-icon {
-        color: #2563eb;
-      }
-    }
-
-    .browse-offers {
-      ion-icon {
-        color: #ea580c;
-      }
-    }
-  }
-
-  // Section Containers
-  .section {
-    margin-bottom: 2rem;
-
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1rem;
-
-      .section-title {
-        font-size: 1.25rem;
-        font-weight: 800;
+        font-weight: 700;
+        color: var(--workify-text);
         margin: 0;
-        color: #0f172a;
       }
 
-      .view-all-link {
-        --color: #2563eb;
-        font-size: 0.875rem;
-        font-weight: 700;
+      .action-subtitle {
+        font-size: 0.75rem;
+        color: var(--workify-muted);
+        margin: 0.25rem 0 0 0;
       }
     }
-  }
 
-  // Gigs List
-  .gigs-list {
+    &:hover {
+      --border-color: var(--workify-primary);
+      --background: var(--workify-surface-soft);
+      transform: translateY(-2px);
+      box-shadow: var(--workify-shadow-sm);
+    }
+  }
+}
+
+// Section
+.section {
+  margin-bottom: 2rem;
+
+  .section-header {
     display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
 
-    .gig-card {
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 800;
       margin: 0;
-      border-radius: 1.25rem;
-      cursor: pointer;
-      transition: all 0.3s ease;
+      color: var(--workify-text);
+    }
 
-      ion-card-content {
-        padding: 1rem;
-      }
-
-      .gig-item {
-        display: flex;
-        gap: 1rem;
-        align-items: center;
-
-        .gig-thumbnail {
-          width: 3.5rem;
-          height: 3.5rem;
-          border-radius: 0.75rem;
-          object-fit: cover;
-          flex-shrink: 0;
-        }
-
-        .gig-info {
-          flex: 1;
-          min-width: 0;
-
-          .gig-title {
-            font-size: 0.875rem;
-            font-weight: 700;
-            color: #0f172a;
-            margin: 0 0 0.5rem 0;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-          }
-
-          .gig-meta {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.75rem;
-
-            ion-badge {
-              font-weight: 700;
-              font-size: 0.65rem;
-              text-transform: uppercase;
-            }
-
-            .gig-orders {
-              color: #94a3b8;
-            }
-          }
-        }
-
-        .gig-price {
-          font-weight: 800;
-          font-size: 1rem;
-          color: #0f172a;
-          margin: 0;
-          text-align: right;
-        }
-      }
-
-      &:hover {
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        transform: translateY(-2px);
-      }
+    .view-all-link {
+      --color: var(--workify-primary);
+      font-size: 0.875rem;
+      font-weight: 700;
     }
   }
+}
 
-  // Proposals
-  .proposal-card {
-    margin: 0 0 0.75rem 0;
+// Gigs List
+.gigs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  .gig-card {
+    background: var(--workify-surface);
+    border: 1px solid var(--workify-border);
     border-radius: 1.25rem;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: all 0.2s ease;
 
     ion-card-content {
-      padding: 1.25rem;
+      padding: 1rem;
     }
 
-    .proposal-header {
+    .gig-item {
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 1rem;
+      gap: 1rem;
+      align-items: center;
 
-      div {
+      .gig-thumbnail {
+        width: 3.5rem;
+        height: 3.5rem;
+        border-radius: 0.75rem;
+        object-fit: cover;
+        flex-shrink: 0;
+      }
+
+      .gig-info {
         flex: 1;
+        min-width: 0;
 
-        .proposal-title {
+        .gig-title {
           font-size: 0.875rem;
           font-weight: 700;
-          color: #0f172a;
-          margin: 0 0 0.25rem 0;
+          color: var(--workify-text);
+          margin: 0 0 0.5rem 0;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
 
-        .proposal-client {
+        .gig-meta {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
           font-size: 0.75rem;
-          color: #64748b;
-          margin: 0;
+
+          ion-badge {
+            font-weight: 700;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+          }
+
+          .gig-orders {
+            color: var(--workify-muted);
+          }
         }
       }
 
-      .proposal-price {
-        font-size: 0.875rem;
-        font-weight: 700;
-        color: #2563eb;
+      .gig-price {
+        font-weight: 800;
+        font-size: 1rem;
+        color: var(--workify-text);
+        margin: 0;
         text-align: right;
       }
     }
 
-    .proposal-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-
-      .proposal-time {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        font-size: 0.75rem;
-        color: #64748b;
-
-        ion-icon {
-          font-size: 0.875rem;
-        }
-      }
-
-      ion-badge {
-        font-weight: 700;
-        font-size: 0.65rem;
-        text-transform: uppercase;
-      }
-    }
-
     &:hover {
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      box-shadow: var(--workify-shadow-md);
+      transform: translateY(-2px);
+      background: var(--workify-surface-soft);
     }
   }
 }
 
-.gigs-browse-container {
-  padding: var(--page-padding);
+// Proposals
+.proposal-card {
+  background: var(--workify-surface);
+  border: 1px solid var(--workify-border);
+  border-radius: 1.25rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
 
-  .market-header {
+  ion-card-content {
+    padding: 1.25rem;
+  }
+
+  .proposal-header {
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    align-items: flex-start;
     margin-bottom: 1rem;
 
-    h1 {
-      margin: 0;
-      color: #0f172a;
-      font-size: 1.6rem;
-      font-weight: 800;
+    div {
+      flex: 1;
+
+      .proposal-title {
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--workify-text);
+        margin: 0 0 0.25rem 0;
+      }
+
+      .proposal-client {
+        font-size: 0.75rem;
+        color: var(--workify-muted);
+        margin: 0;
+      }
+    }
+
+    .proposal-price {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--workify-primary);
+      text-align: right;
     }
   }
 
-  .market-eyebrow {
-    margin: 0 0 0.25rem;
-    color: #2563eb;
-    font-size: 0.75rem;
-    font-weight: 800;
-    text-transform: uppercase;
-  }
-
-  .client-home-tabs {
-    --background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.9rem;
-    margin-bottom: 1rem;
-    padding: 0.25rem;
-
-    ion-segment-button {
-      --border-radius: 0.7rem;
-      --color: #64748b;
-      --color-checked: #ffffff;
-      --background-checked: #2563eb;
-      font-size: 0.78rem;
-      font-weight: 800;
-      min-height: 2.35rem;
-    }
-  }
-
-  .search-panel {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 1.25rem;
-    padding: 0.75rem;
-    margin-bottom: 1rem;
-    --box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  }
-
-  .market-search {
-    --background: #f8fafc;
-    --border-radius: 999px;
-    --box-shadow: none;
-    padding: 0;
-    margin-bottom: 0.75rem;
-  }
-
-  .categories {
+  .proposal-footer {
     display: flex;
-    gap: 0.5rem;
-    overflow-x: auto;
-    scrollbar-width: none;
+    justify-content: space-between;
+    align-items: center;
 
-    &::-webkit-scrollbar {
-      display: none;
-    }
-  }
-
-  .market-list {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .market-gig-card {
-    margin: 0;
-    border-radius: 1rem;
-    overflow: hidden;
-    cursor: pointer;
-    box-shadow: 0 2px 12px rgba(29, 78, 216, 0.12);
-
-    .market-gig-image {
-      height: 8.5rem;
-      background-size: cover;
-      background-position: center;
-      position: relative;
-    }
-
-    .rating-badge {
-      position: absolute;
-      top: 0.75rem;
-      right: 0.75rem;
+    .proposal-time {
       display: flex;
       align-items: center;
-      gap: 0.25rem;
-      border-radius: 999px;
-      color: #1f2937;
-      font-weight: 800;
-    }
-
-    .hire-quick-btn {
-      position: absolute;
-      left: 0.75rem;
-      bottom: 0.75rem;
-      --background: rgba(37, 99, 235, 0.92);
-      --color: #ffffff;
-      --border-radius: 999px;
+      gap: 0.5rem;
       font-size: 0.75rem;
-      font-weight: 800;
+      color: var(--workify-muted);
+
+      ion-icon {
+        font-size: 0.875rem;
+      }
     }
 
-    ion-card-header {
-      padding: 1rem 1rem 0.5rem;
-    }
-
-    ion-card-title {
-      color: #0f172a;
-      font-size: 1rem;
-      font-weight: 800;
-      line-height: 1.25;
-    }
-
-    ion-card-subtitle {
-      margin-top: 0.25rem;
-      color: #64748b;
-      font-size: 0.75rem;
-      font-weight: 800;
+    ion-badge {
+      font-weight: 700;
+      font-size: 0.65rem;
       text-transform: uppercase;
     }
-
-    .market-gig-head,
-    .market-gig-meta,
-    .seller-row {
-      display: flex;
-      align-items: center;
-    }
-
-    .market-gig-head {
-      justify-content: space-between;
-      gap: 1rem;
-    }
-
-    .delivery-pill {
-      flex-shrink: 0;
-      color: #2563eb;
-      background: #eff6ff;
-      border: 1px solid #dbeafe;
-      border-radius: 999px;
-      padding: 0.35rem 0.6rem;
-      font-size: 0.7rem;
-      font-weight: 800;
-    }
-
-    .market-gig-meta {
-      justify-content: space-between;
-      gap: 0.75rem;
-      color: #0f172a;
-      font-size: 0.85rem;
-      font-weight: 800;
-
-      div {
-        display: flex;
-        align-items: center;
-        gap: 0.35rem;
-      }
-    }
-
-    .seller-row {
-      gap: 0.5rem;
-      margin-top: 0.85rem;
-      color: #475569;
-      font-size: 0.85rem;
-      font-weight: 700;
-
-      ion-avatar {
-        width: 2rem;
-        height: 2rem;
-      }
-    }
   }
 
-  .no-results {
-    text-align: center;
-    color: #64748b;
-    padding: 2rem 1rem;
+  &:hover {
+    box-shadow: var(--workify-shadow-md);
+    background: var(--workify-surface-soft);
+  }
+}
+
+// Empty State
+.empty-state {
+  text-align: center;
+  padding: 40px 16px;
+  color: var(--workify-muted);
+
+  ion-icon {
+    font-size: 40px;
+    color: var(--workify-muted-soft);
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--workify-text);
+    margin: 0 0 8px;
+  }
+
+  p {
+    font-size: 0.875rem;
+    color: var(--workify-muted);
+    margin: 0 0 16px;
+  }
+}
+
+// ==================== CLIENT HOME ====================
+.client-home {
+  padding: var(--page-padding);
+}
+
+// Client Header
+.client-header {
+  margin-bottom: 1.5rem;
+
+  .client-greeting {
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--workify-text);
+      margin: 0 0 0.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      font-size: 0.875rem;
+      color: var(--workify-muted);
+      margin: 0;
+    }
+  }
+}
+
+// Client Stats
+.client-stats {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: var(--workify-surface);
+    border: 1px solid var(--workify-border);
+    border-radius: 999px;
+    font-size: 0.813rem;
+    font-weight: 600;
+    color: var(--workify-muted);
 
     ion-icon {
-      font-size: 2rem;
-      color: #94a3b8;
-    }
-
-    h3 {
-      margin: 0.75rem 0 0.25rem;
-      color: #0f172a;
-    }
-
-    p {
-      margin: 0;
-    }
-  }
-
-  .client-offers-panel,
-  .client-proposals-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .offer-form,
-  .workspace-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 1rem;
-    box-shadow: 0 2px 12px rgba(29, 78, 216, 0.1);
-  }
-
-  .offer-form {
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-    padding: 1rem;
-
-    label {
-      display: block;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 0.8rem;
-      padding: 0.75rem;
-    }
-
-    span {
-      display: block;
-      margin-bottom: 0.35rem;
-      color: #475569;
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-transform: uppercase;
-    }
-
-    ion-input,
-    ion-textarea {
-      --padding-start: 0;
-      --padding-end: 0;
-      color: #0f172a;
-      font-weight: 700;
-    }
-  }
-
-  .offer-form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
-  }
-
-  .workspace-card {
-    padding: 1rem;
-    cursor: pointer;
-
-    h2 {
-      margin: 0.75rem 0 0.45rem;
-      color: #0f172a;
-      font-size: 1.05rem;
-      font-weight: 800;
-      line-height: 1.3;
-    }
-
-    p {
-      margin: 0;
-      color: #475569;
-      line-height: 1.5;
-    }
-  }
-
-  .workspace-card__top,
-  .workspace-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-
-  .workspace-card__top strong {
-    color: #2563eb;
-    font-size: 1rem;
-  }
-
-  .workspace-meta {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    margin-top: 0.85rem;
-
-    span {
-      color: #64748b;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 999px;
-      padding: 0.35rem 0.6rem;
-      font-size: 0.75rem;
-      font-weight: 800;
-    }
-  }
-
-  .secondary-action {
-    --border-radius: 0.75rem;
-    margin-top: 1rem;
-    font-weight: 800;
-  }
-
-  .proposal-filters {
-    display: flex;
-    gap: 0.5rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-      display: none;
+      font-size: 16px;
     }
   }
 }
 
+// Client Tabs
+.client-tabs {
+  --background: var(--workify-surface);
+  border: 1px solid var(--workify-border);
+  border-radius: 0.9rem;
+  margin-bottom: 1.5rem;
+  padding: 4px;
+
+  ion-segment-button {
+    --border-radius: 0.7rem;
+    --color: var(--workify-muted);
+    --color-checked: #fff;
+    --background-checked: var(--workify-primary);
+    font-size: 0.875rem;
+    font-weight: 700;
+    min-height: 2.5rem;
+    text-transform: none;
+
+    ion-icon {
+      margin-right: 6px;
+    }
+  }
+}
+
+// Search Section
+.search-section {
+  margin-bottom: 1.5rem;
+}
+
+.search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.search-icon {
+  position: absolute;
+  left: 14px;
+  font-size: 18px;
+  color: var(--workify-muted);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.search-input {
+  width: 100%;
+  padding: 14px 40px 14px 44px;
+  background: var(--workify-surface);
+  border: 1.5px solid var(--workify-border);
+  border-radius: 999px;
+  color: var(--workify-text);
+  font-size: 15px;
+  outline: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+
+  &::placeholder {
+    color: var(--workify-muted-soft);
+  }
+
+  &:focus {
+    border-color: var(--workify-primary);
+    box-shadow: 0 0 0 3px var(--workify-primary-soft);
+  }
+}
+
+.search-clear {
+  position: absolute;
+  right: 8px;
+  background: none;
+  border: none;
+  padding: 8px;
+  cursor: pointer;
+  color: var(--workify-muted);
+  display: flex;
+
+  ion-icon {
+    font-size: 18px;
+  }
+
+  &:hover {
+    color: var(--workify-text);
+  }
+}
+
+// Categories
+.categories-scroll {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.category-chip {
+  padding: 8px 16px;
+  background: var(--workify-surface);
+  border: 1px solid var(--workify-border);
+  border-radius: 999px;
+  font-size: 0.813rem;
+  font-weight: 600;
+  color: var(--workify-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: var(--workify-surface-soft);
+    border-color: var(--workify-muted);
+  }
+
+  &.active {
+    background: var(--workify-primary);
+    border-color: var(--workify-primary);
+    color: #fff;
+  }
+}
+
+// Gigs Grid
+.gig-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.gig-card {
+  background: var(--workify-surface);
+  border: 1px solid var(--workify-border);
+  border-radius: 1rem;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--workify-shadow-lg);
+    border-color: var(--workify-primary);
+  }
+}
+
+.gig-image {
+  height: 180px;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+
+  .gig-badges {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+  }
+
+  .rating-badge {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(0, 0, 0, 0.75);
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 0.813rem;
+    font-weight: 700;
+
+    ion-icon {
+      font-size: 14px;
+      color: #fbbf24;
+    }
+  }
+
+  .hire-quick-btn {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    background: var(--workify-primary);
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 0.813rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: var(--workify-primary-deep);
+      transform: scale(1.05);
+    }
+  }
+}
+
+.gig-content {
+  padding: 16px;
+}
+
+.gig-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
+
+  h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--workify-text);
+    margin: 0;
+    line-height: 1.3;
+    flex: 1;
+  }
+
+  .gig-price {
+    font-size: 1.125rem;
+    font-weight: 800;
+    color: var(--workify-primary);
+    white-space: nowrap;
+  }
+}
+
+.gig-category {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--workify-primary);
+  background: var(--workify-primary-soft);
+  padding: 3px 8px;
+  border-radius: 999px;
+  display: inline-block;
+  margin-bottom: 12px;
+}
+
+.gig-meta {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 12px;
+
+  span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.813rem;
+    color: var(--workify-muted);
+
+    ion-icon {
+      font-size: 14px;
+      color: var(--workify-muted-soft);
+    }
+  }
+}
+
+.seller-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--workify-border);
+
+  .seller-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  span {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--workify-text);
+  }
+}
+
+// No Results
+.no-results {
+  text-align: center;
+  padding: 60px 24px;
+  color: var(--workify-muted);
+
+  ion-icon {
+    font-size: 48px;
+    color: var(--workify-muted-soft);
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--workify-text);
+    margin: 0 0 8px;
+  }
+
+  p {
+    font-size: 0.875rem;
+    color: var(--workify-muted);
+    margin: 0;
+  }
+}
+
+// ==================== OFFERS PANEL ====================
+.offers-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--workify-text);
+    margin: 0;
+  }
+}
+
+.create-offer-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  background: var(--workify-primary);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  ion-icon {
+    font-size: 16px;
+  }
+
+  &:hover {
+    background: var(--workify-primary-deep);
+    transform: translateY(-1px);
+  }
+}
+
+// Offer Form
+.offer-form {
+  background: var(--workify-surface);
+  border: 1px solid var(--workify-border);
+  border-radius: 1rem;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--workify-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  input, textarea {
+    padding: 12px 16px;
+    background: var(--workify-page);
+    border: 1.5px solid var(--workify-border);
+    border-radius: 12px;
+    color: var(--workify-text);
+    font-size: 15px;
+    outline: none;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    box-sizing: border-box;
+
+    &::placeholder {
+      color: var(--workify-muted-soft);
+    }
+
+    &:focus {
+      border-color: var(--workify-primary);
+      box-shadow: 0 0 0 3px var(--workify-primary-soft);
+    }
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 100px;
+  }
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.submit-offer-btn {
+  padding: 14px 24px;
+  background: var(--workify-primary);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: var(--workify-primary-deep);
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// Offers List
+.offers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.offer-card {
+  background: var(--workify-surface);
+  border: 1px solid var(--workify-border);
+  border-radius: 1rem;
+  padding: 20px;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: var(--workify-surface-soft);
+  }
+
+  .offer-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+
+    strong {
+      color: var(--workify-primary);
+      font-size: 1.125rem;
+      font-weight: 800;
+    }
+  }
+
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--workify-text);
+    margin: 0 0 8px;
+  }
+
+  p {
+    font-size: 0.875rem;
+    color: var(--workify-muted);
+    margin: 0 0 12px;
+    line-height: 1.5;
+  }
+}
+
+.offer-meta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  span {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--workify-muted);
+    background: var(--workify-page);
+    border: 1px solid var(--workify-border);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+}
+
+.close-offer-btn {
+  margin-top: 16px;
+  padding: 10px 20px;
+  background: transparent;
+  border: 1.5px solid var(--workify-border);
+  border-radius: 12px;
+  color: var(--workify-muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: var(--workify-danger);
+    color: var(--workify-danger);
+    background: rgba(243, 66, 95, 0.1);
+  }
+}
+
+// ==================== PROPOSALS PANEL ====================
+.proposals-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.filters-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.filter-chip {
+  padding: 8px 16px;
+  background: var(--workify-surface);
+  border: 1px solid var(--workify-border);
+  border-radius: 999px;
+  font-size: 0.813rem;
+  font-weight: 600;
+  color: var(--workify-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: var(--workify-surface-soft);
+    border-color: var(--workify-muted);
+  }
+
+  &.active {
+    background: var(--workify-primary);
+    border-color: var(--workify-primary);
+    color: #fff;
+  }
+}
+
+.proposals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+// ==================== GIG DETAIL MODAL ====================
 .gig-detail-modal {
+  --width: 100%;
+  --height: 100%;
+
   .gig-detail-content {
-    --background: #ffffff;
+    --background: var(--workify-surface);
   }
 
   .detail-image {
-    height: 14rem;
+    height: 250px;
     background-size: cover;
     background-position: center;
     position: relative;
@@ -735,235 +1064,280 @@ ion-buttons[slot="end"] {
 
   .rating-badge {
     position: absolute;
-    top: 1rem;
-    right: 1rem;
+    top: 16px;
+    right: 16px;
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 4px;
+    background: rgba(0, 0, 0, 0.75);
+    color: #fff;
+    padding: 8px 12px;
     border-radius: 999px;
-    color: #1f2937;
-    font-weight: 800;
+    font-size: 0.875rem;
+    font-weight: 700;
+
+    ion-icon {
+      color: #fbbf24;
+    }
   }
 
   .detail-body {
-    padding: 1.25rem 1rem 2rem;
+    padding: 20px;
   }
 
-  .detail-title-row {
+  .detail-header {
     display: flex;
     justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1.25rem;
+    gap: 16px;
+    margin-bottom: 20px;
 
     h1 {
-      margin: 0;
-      color: #0f172a;
-      font-size: 1.45rem;
+      font-size: 1.5rem;
       font-weight: 800;
-      line-height: 1.25;
+      color: var(--workify-text);
+      margin: 0;
+      line-height: 1.3;
     }
 
     p {
-      margin: 0.35rem 0 0;
-      color: #64748b;
-      font-weight: 700;
+      font-size: 0.875rem;
+      color: var(--workify-muted);
+      margin: 4px 0 0;
     }
 
     strong {
-      color: #2563eb;
+      color: var(--workify-primary);
       font-size: 1.25rem;
       white-space: nowrap;
     }
   }
 
   section {
-    margin-bottom: 1.25rem;
+    margin-bottom: 20px;
 
     h2 {
-      margin: 0 0 0.5rem;
-      color: #0f172a;
-      font-size: 0.95rem;
-      font-weight: 800;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--workify-text);
+      margin: 0 0 8px;
     }
 
     p {
+      font-size: 0.875rem;
+      color: var(--workify-muted);
+      line-height: 1.6;
       margin: 0;
-      color: #475569;
-      line-height: 1.55;
     }
   }
 
   .detail-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
-    margin-bottom: 1.25rem;
+    gap: 12px;
+    margin-bottom: 20px;
 
     div {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 0.75rem;
-      padding: 0.75rem;
-      color: #475569;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
+      gap: 8px;
+      background: var(--workify-page);
+      border: 1px solid var(--workify-border);
+      border-radius: 12px;
+      padding: 12px;
+      color: var(--workify-muted);
+      font-size: 0.813rem;
+      font-weight: 600;
 
-    ion-icon {
-      color: #2563eb;
-      font-size: 1.1rem;
+      ion-icon {
+        color: var(--workify-primary);
+        font-size: 16px;
+      }
     }
   }
 
   .seller-card {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.85rem;
-    padding: 0.85rem;
+    gap: 12px;
+    background: var(--workify-page);
+    border: 1px solid var(--workify-border);
+    border-radius: 14px;
+    padding: 14px;
 
-    ion-avatar {
-      width: 3rem;
-      height: 3rem;
+    .seller-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
     }
 
     strong {
-      color: #0f172a;
+      color: var(--workify-text);
+      display: block;
+      margin-bottom: 4px;
     }
 
     p {
-      margin-top: 0.2rem;
-      font-size: 0.8rem;
+      font-size: 0.813rem;
+      color: var(--workify-muted);
+      margin: 0;
     }
   }
 
   .detail-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
-  }
-
-  .contact-button {
-    --background: #2563eb;
-    --background-activated: #1d4ed8;
-    --background-hover: #1d4ed8;
-    --color: #ffffff;
-    --border-radius: 0.75rem;
-    font-weight: 800;
-  }
-
-  .contact-button--secondary {
-    --background: #ffffff;
-    --color: #2563eb;
-    --border-color: #bfdbfe;
-  }
-
-  .contact-note {
-    display: block;
-    margin-top: 0.75rem;
-    text-align: center;
-    font-size: 0.8rem;
+    gap: 12px;
   }
 }
 
+.contact-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 24px;
+  background: var(--workify-surface-soft);
+  border: 1.5px solid var(--workify-border);
+  border-radius: 12px;
+  color: var(--workify-primary);
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: var(--workify-surface-raised);
+    border-color: var(--workify-primary);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.hire-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 24px;
+  background: var(--workify-primary);
+  border: none;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: var(--workify-primary-deep);
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// ==================== HIRE MODAL ====================
 .hire-modal {
+  --width: 100%;
+  --height: 100%;
+
   .hire-content {
-    --background: #f8fafc;
+    --background: var(--workify-page);
   }
 
   .hire-body {
-    padding: 1rem;
-  }
-
-  .hire-summary,
-  .hire-field {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 0.9rem;
+    padding: 20px;
   }
 
   .hire-summary {
-    padding: 1rem;
-    margin-bottom: 1rem;
+    background: var(--workify-surface);
+    border: 1px solid var(--workify-border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
 
     span {
-      color: #2563eb;
       font-size: 0.75rem;
-      font-weight: 800;
+      font-weight: 700;
+      color: var(--workify-primary);
       text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
     h2 {
-      margin: 0.35rem 0;
-      color: #0f172a;
-      font-size: 1.15rem;
+      font-size: 1.25rem;
       font-weight: 800;
-      line-height: 1.3;
+      color: var(--workify-text);
+      margin: 8px 0;
     }
 
     p {
+      font-size: 0.875rem;
+      color: var(--workify-muted);
       margin: 0;
-      color: #64748b;
-      font-weight: 700;
     }
   }
 
-  .hire-field {
-    display: block;
-    padding: 0.8rem 0.9rem;
-    margin-bottom: 0.85rem;
+  .send-hire-btn {
+    width: 100%;
+    padding: 14px 24px;
+    background: var(--workify-primary);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
 
-    span {
-      display: block;
-      margin-bottom: 0.35rem;
-      color: #475569;
-      font-size: 0.75rem;
-      font-weight: 800;
-      text-transform: uppercase;
+    &:hover:not(:disabled) {
+      background: var(--workify-primary-deep);
     }
 
-    ion-input,
-    ion-textarea {
-      --padding-start: 0;
-      --padding-end: 0;
-      color: #0f172a;
-      font-weight: 700;
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
-  }
-
-  .hire-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
-  }
-
-  .send-hire-button {
-    --background: #2563eb;
-    --background-activated: #1d4ed8;
-    --background-hover: #1d4ed8;
-    --color: #ffffff;
-    --border-radius: 0.85rem;
-    margin-top: 0.5rem;
-    font-weight: 800;
   }
 }
 
 // ==================== RESPONSIVE ====================
-@media (max-width: 576px) {
-  .quick-actions {
+@media (max-width: 768px) {
+  .gig-grid {
     grid-template-columns: 1fr;
   }
 
-  .heading-large {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .quick-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 576px) {
+  :host {
+    --page-padding: 1rem;
+  }
+
+  .greeting-title {
     font-size: 1.5rem;
   }
 
-  ion-searchbar {
-    margin-bottom: 1rem;
+  .earnings-amount {
+    font-size: 1.75rem;
   }
 }

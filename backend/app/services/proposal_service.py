@@ -146,3 +146,15 @@ class ProposalService:
                 # avoid failing the proposal status update if hire creation fails
                 pass
         return {"message": "Proposal updated", "proposal": _serialize_proposal(updated)}, 200
+
+    @staticmethod
+    def delete_proposal(user_id, proposal_id):
+        proposal = ProposalModel.find_by_id(proposal_id)
+        if not proposal:
+            return {"error": "Proposal not found"}, 404
+
+        if str(user_id) not in {str(proposal["freelancer_id"]), str(proposal["client_id"])}:
+            return {"error": "Unauthorized"}, 403
+
+        ProposalModel.delete_proposal(proposal_id)
+        return {"message": "Proposal deleted"}, 200

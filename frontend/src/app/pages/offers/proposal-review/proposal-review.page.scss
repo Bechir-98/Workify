@@ -1,14 +1,16 @@
+@use "../../../../theme/mixins" as m;
+
 :host {
-  --ink: #0f172a;
-  --muted: #64748b;
-  --line: rgba(148, 163, 184, 0.18);
-  --accent: #2563eb;
+  --ink: var(--workify-text);
+  --muted: var(--workify-muted);
+  --line: var(--workify-primary-soft);
+  --accent: var(--workify-primary-deep);
 }
 
 ion-content.review-page {
   --background:
-    radial-gradient(circle at top left, rgba(37, 99, 235, 0.12), transparent 28%),
-    linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    radial-gradient(circle at top left, var(--workify-primary-soft), transparent 28%),
+    linear-gradient(180deg, var(--workify-surface) 0%, var(--workify-page) 100%);
 }
 
 .review-shell {
@@ -18,7 +20,7 @@ ion-content.review-page {
 }
 
 .review-toolbar {
-  --background: rgba(255, 255, 255, 0.92);
+  --background: var(--workify-surface);
   backdrop-filter: blur(16px);
   --border-width: 0;
 }
@@ -52,13 +54,13 @@ ion-content.review-page {
   gap: 10px;
   min-height: 220px;
   border-radius: 24px;
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--workify-surface);
   border: 1px solid var(--line);
   color: var(--muted);
 }
 
 .state-card--error ion-icon {
-  color: #dc2626;
+  color: var(--workify-danger-deep);
 }
 
 .review-form {
@@ -73,16 +75,15 @@ ion-content.review-page {
 }
 
 .field span {
-  color: #334155;
+  color: var(--workify-text-secondary);
   font-size: 13px;
   font-weight: 800;
 }
 
 .submit-button {
-  --background: linear-gradient(135deg, var(--accent), #1d4ed8);
-  --background-hover: linear-gradient(135deg, var(--accent), #1d4ed8);
-  --background-activated: linear-gradient(135deg, #1d4ed8, #1e40af);
-  --color: #fff;
+  --background: linear-gradient(135deg, var(--accent), var(--workify-primary-deep));
+  --background-hover: linear-gradient(135deg, var(--accent), var(--workify-primary-deep));
+  --background-activated: linear-gradient(135deg, var(--workify-primary-deep), var(--workify-primary-deep));
+  --color: var(--workify-text);
   --border-radius: 16px;
 }
-

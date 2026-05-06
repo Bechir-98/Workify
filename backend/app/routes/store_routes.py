@@ -60,6 +60,7 @@ def get_dashboard():
             "version": product.get("version", "1.0.0"),
             "license": product.get("license", "Standard"),
             "status": product.get("status", "pending"),
+            "thumbnail_url": product.get("thumbnail_url"),
             "author": seller_name or (seller.get("email") if seller else "Seller"),
         }
 
@@ -136,6 +137,7 @@ def list_products():
                 "review_count": product.get("review_count", 0),
                 "preview_url": product.get("preview_url"),
                 "file_url": product.get("file_url"),
+                "thumbnail_url": product.get("thumbnail_url"),
             }
             for product in products
         ]

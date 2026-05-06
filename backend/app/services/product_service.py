@@ -17,6 +17,7 @@ def _serialize_product(product):
         "license": product.get("license", "Standard"),
         "file_url": product.get("file_url"),
         "preview_url": product.get("preview_url"),
+        "thumbnail_url": product.get("thumbnail_url"),
         "status": product.get("status", "pending"),
         "downloads": product.get("downloads", 0),
         "rating": product.get("rating", 0),
@@ -57,6 +58,7 @@ class ProductService:
             "license": data.get("license", "Standard"),
             "file_url": data.get("file_url"),
             "preview_url": data.get("preview_url"),
+            "thumbnail_url": data.get("thumbnail_url"),
             "status": data.get("status", "pending"),
         })
         return {"message": "Product created", "product": _serialize_product(product)}, 201
@@ -104,6 +106,7 @@ class ProductService:
             "license": data.get("license", "Standard"),
             "file_url": data.get("file_url"),
             "preview_url": data.get("preview_url"),
+            "thumbnail_url": data.get("thumbnail_url"),
             # resubmission always goes back into moderation
             "status": "pending",
             "review_notes": None,

@@ -1,23 +1,25 @@
+@use "../../../../../theme/mixins" as m;
+
 :host {
-  --page-bg: #f8fafc;
-  --surface: #ffffff;
-  --surface-soft: #f8fafc;
-  --surface-blue: #eff6ff;
-  --line: #e2e8f0;
-  --line-strong: #cbd5e1;
-  --ink-900: #0f172a;
-  --ink-700: #334155;
-  --ink-500: #64748b;
-  --blue: #007bff;
-  --blue-dark: #005fd1;
-  --green: #10b981;
-  --shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
+  --page-bg: var(--workify-page);
+  --surface: var(--workify-surface);
+  --surface-soft: var(--workify-surface-soft);
+  --surface-blue: var(--workify-primary-soft);
+  --line: var(--workify-border);
+  --line-strong: var(--workify-border);
+  --ink-900: var(--workify-text);
+  --ink-700: var(--workify-muted);
+  --ink-500: var(--workify-muted);
+  --blue: var(--workify-primary);
+  --blue-dark: var(--workify-primary-strong);
+  --green: var(--workify-success-deep);
+  --shadow: var(--workify-shadow-md);
   --font-body: 'Satoshi', 'Inter', sans-serif;
   --font-heading: 'Cabinet Grotesk', 'Inter', sans-serif;
 }
 
 ion-content.client-edit-page {
-  --background: linear-gradient(180deg, #ffffff 0%, #f8fafc 18%, #f8fafc 100%);
+  --background: var(--workify-page);
   font-family: var(--font-body);
 }
 
@@ -52,7 +54,7 @@ ion-content.client-edit-page {
 .header-copy span,
 .section-heading span {
   display: block;
-  color: #94a3b8;
+  color: var(--workify-muted);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -71,11 +73,11 @@ ion-content.client-edit-page {
 .icon-button {
   width: 44px;
   height: 44px;
-  border: 1px solid rgba(148, 163, 184, 0.14);
+  border: 1px solid var(--workify-border);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--workify-surface);
   color: var(--ink-900);
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+  box-shadow: var(--workify-shadow-sm);
 }
 
 .icon-button ion-icon {
@@ -88,8 +90,8 @@ ion-content.client-edit-page {
 }
 
 .icon-button--logout {
-  background: #fff1f2;
-  color: #dc2626;
+  background: var(--workify-danger-soft);
+  color: var(--workify-danger-deep);
 }
 
 .state-panel {
@@ -103,10 +105,10 @@ ion-content.client-edit-page {
 
 .hero-card,
 .content-card {
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(226, 232, 240, 0.9);
+  background: var(--workify-surface);
+  border: 1px solid var(--workify-border);
   border-radius: 28px;
-  box-shadow: 0 20px 55px rgba(15, 23, 42, 0.06);
+  box-shadow: var(--workify-shadow-sm);
 }
 
 .hero-card {
@@ -130,7 +132,7 @@ ion-content.client-edit-page {
   border-radius: 50%;
   overflow: hidden;
   box-shadow: none;
-  background: radial-gradient(circle at top, #dbeafe 0%, #eff6ff 62%, #ffffff 100%);
+  background: radial-gradient(circle at top, var(--workify-primary-soft) 0%, var(--workify-primary-soft) 62%, var(--workify-surface) 100%);
 }
 
 .logo-image,
@@ -142,18 +144,18 @@ ion-content.client-edit-page {
 
 .logo-image {
   object-fit: cover;
-  border: 4px solid #ffffff;
+  border: 4px solid var(--workify-surface);
 }
 
 .logo-fallback {
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #0f172a 0%, var(--blue) 100%);
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--workify-page) 0%, var(--blue) 100%);
+  color: var(--workify-surface);
   font-family: var(--font-heading);
   font-size: 34px;
   font-weight: 800;
-  border: 4px solid #ffffff;
+  border: 4px solid var(--workify-surface);
 }
 
 .logo-overlay {
@@ -165,7 +167,7 @@ ion-content.client-edit-page {
   justify-content: center;
   gap: 6px;
   background: rgba(15, 23, 42, 0.38);
-  color: #ffffff;
+  color: var(--workify-surface);
 }
 
 .logo-overlay ion-icon {
@@ -186,11 +188,11 @@ ion-content.client-edit-page {
   bottom: 4px;
   width: 36px;
   height: 36px;
-  border: 4px solid #ffffff;
+  border: 4px solid var(--workify-surface);
   border-radius: 50%;
   background: var(--blue);
-  color: #ffffff;
-  box-shadow: 0 10px 24px rgba(0, 123, 255, 0.26);
+  color: var(--workify-surface);
+  box-shadow: 0 10px 24px var(--workify-primary-glow);
 }
 
 .logo-add-button ion-icon {
@@ -259,9 +261,9 @@ ion-content.client-edit-page {
   justify-content: center;
   gap: 10px;
   min-height: 52px;
-  border: 1px solid rgba(226, 232, 240, 0.9);
+  border: 1px solid var(--workify-border);
   border-radius: 20px;
-  background: #ffffff;
+  background: var(--workify-surface);
   color: var(--ink-700);
   font-size: 14px;
   font-weight: 800;
@@ -295,7 +297,7 @@ ion-content.client-edit-page {
 }
 
 .section-heading strong {
-  color: #94a3b8;
+  color: var(--workify-muted);
   font-size: 11px;
   font-weight: 800;
 }
@@ -341,8 +343,8 @@ ion-content.client-edit-page {
 }
 
 .field-shell:focus-within {
-  border-color: rgba(0, 123, 255, 0.44);
-  box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.08);
+  border-color: var(--workify-primary-glow);
+  box-shadow: 0 0 0 4px var(--workify-primary-soft);
 }
 
 .field-shell ion-input,
@@ -366,7 +368,7 @@ ion-content.client-edit-page {
 }
 
 .prefix {
-  color: #64748b;
+  color: var(--workify-muted);
   font-size: 14px;
   font-weight: 700;
 }
@@ -379,7 +381,7 @@ ion-content.client-edit-page {
 
 .field-icon {
   margin-right: 12px;
-  color: #94a3b8;
+  color: var(--workify-muted);
 }
 
 .field-check {
@@ -394,14 +396,14 @@ ion-content.client-edit-page {
 }
 
 .field-block--textarea:focus-within {
-  border-color: rgba(0, 123, 255, 0.44);
-  box-shadow: 0 0 0 4px rgba(0, 123, 255, 0.08);
+  border-color: var(--workify-primary-glow);
+  box-shadow: 0 0 0 4px var(--workify-primary-soft);
 }
 
 .field-error {
   display: block;
   margin: 8px 0 0 2px;
-  color: #dc2626;
+  color: var(--workify-danger-deep);
   font-size: 12px;
   font-weight: 700;
 }
@@ -420,7 +422,7 @@ ion-content.client-edit-page {
   padding: 0 16px;
   border: 1px solid var(--line);
   border-radius: 22px;
-  background: #ffffff;
+  background: var(--workify-surface);
   color: var(--ink-700);
 }
 
@@ -430,8 +432,8 @@ ion-content.client-edit-page {
 }
 
 .size-card--active {
-  border-color: rgba(0, 123, 255, 0.48);
-  background: #eff6ff;
+  border-color: var(--workify-primary-glow);
+  background: var(--workify-primary-soft);
   color: var(--blue);
 }
 
@@ -504,9 +506,9 @@ ion-content.client-edit-page {
     top: auto;
     height: 136px;
     border-radius: 26px;
-    background: rgba(255, 255, 255, 0.96);
-    border: 1px solid rgba(226, 232, 240, 0.92);
-    box-shadow: 0 24px 55px rgba(15, 23, 42, 0.12);
+    background: var(--workify-surface);
+    border: 1px solid var(--workify-border);
+    box-shadow: var(--workify-shadow-md);
     backdrop-filter: blur(16px);
     z-index: -1;
   }
@@ -522,8 +524,8 @@ ion-content.client-edit-page {
 }
 
 .footer-btn--secondary {
-  --background: #ffffff;
-  --border-color: rgba(226, 232, 240, 0.9);
+  --background: var(--workify-surface);
+  --border-color: var(--workify-border);
   --border-width: 2px;
   --color: var(--ink-700);
 }
@@ -531,8 +533,8 @@ ion-content.client-edit-page {
 .footer-btn--primary {
   --background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%);
   --background-hover: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%);
-  --color: #ffffff;
-  --box-shadow: 0 18px 34px rgba(0, 123, 255, 0.24);
+  --color: var(--workify-surface);
+  --box-shadow: 0 18px 34px var(--workify-primary-glow);
 }
 
 .footer-logout {
@@ -541,7 +543,7 @@ ion-content.client-edit-page {
   left: 34px;
   right: 34px;
   bottom: calc(24px + env(safe-area-inset-bottom));
-  --color: #dc2626;
+  --color: var(--workify-danger-deep);
   font-size: 13px;
   font-weight: 800;
   text-transform: none;

@@ -1,8 +1,10 @@
+@use '../../../theme/mixins' as m;
+
 :host {
-  --color-blue:      #2563eb;
-  --color-slate-400: #94a3b8;
-  --color-slate-100: #f1f5f9;
-  --color-white:     #ffffff;
+  --color-blue:      var(--workify-primary);
+  --color-slate-400: var(--workify-muted);
+  --color-slate-100: var(--workify-border);
+  --color-white:     var(--workify-surface);
   --font-body:       'Satoshi', sans-serif;
 }
 

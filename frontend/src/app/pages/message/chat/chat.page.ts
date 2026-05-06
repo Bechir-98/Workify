@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
-import { IonContent } from '@ionic/angular';
+import { ActionSheetController, IonContent } from '@ionic/angular';
 import { Contact } from '../../../models/message-ui.model';
 import { Message } from '../../../models/message.model';
 import { MessagesService } from '../../../services/api/messages/messages.service';
@@ -83,6 +83,7 @@ export class ChatPage implements OnInit, OnDestroy {
     private messagesSocketService: MessagesSocketService,
     private authService: AuthService,
     private http: HttpClient,
+    private actionSheetController: ActionSheetController,
   ) {}
 
   ngOnInit() {
@@ -203,6 +204,34 @@ export class ChatPage implements OnInit, OnDestroy {
 
   triggerAttachmentPicker(fileInput: HTMLInputElement) {
     fileInput.click();
+  }
+
+  async openChatActions(): Promise<void> {
+    const sheet = await this.actionSheetController.create({
+      header: this.contactName || 'Conversation',
+      buttons: [
+        {
+          text: 'Report conversation',
+          icon: 'flag-outline',
+          handler: () => {
+            // TODO: wire report API
+          },
+        },
+        {
+          text: 'Clear messages',
+          icon: 'trash-outline',
+          handler: () => {
+            // TODO: confirm and clear local view
+          },
+        },
+        {
+          text: 'Cancel',
+          icon: 'close-outline',
+          role: 'cancel',
+        },
+      ],
+    });
+    await sheet.present();
   }
 
   onAttachmentSelected(event: Event) {

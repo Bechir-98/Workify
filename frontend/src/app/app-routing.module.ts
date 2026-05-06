@@ -36,8 +36,9 @@ const routes: Routes = [
 
   {
     path: 'inbox',
-    loadChildren: () => import('./pages/message/inbox/inbox.module').then( m => m.InboxPageModule)}
-    ,
+    canActivate: [AuthGuard],
+    loadChildren: () => import('./pages/message/inbox/inbox.module').then( m => m.InboxPageModule)
+  },
   {
     path: 'job-marketplace',
     redirectTo: 'home',
@@ -45,6 +46,7 @@ const routes: Routes = [
   },
   {
     path: 'gig-detail/:id',
+    canActivate: [AuthGuard],
     loadChildren: () =>
       import('./pages/gigs/gig-detail/gig-detail.module').then(m => m.GigDetailPageModule)
   },
@@ -138,10 +140,11 @@ const routes: Routes = [
   },
 
   {
-        path: 'chat/:id',
-        loadChildren: () =>
-          import('./pages/message/chat/chat.module').then(m => m.ChatPageModule)
-      },
+    path: 'chat/:id',
+    canActivate: [AuthGuard],
+    loadChildren: () =>
+      import('./pages/message/chat/chat.module').then(m => m.ChatPageModule)
+  },
   {
     path: 'home',
     canActivate: [AuthGuard],

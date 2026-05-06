@@ -1,16 +1,16 @@
+@use "../../../../theme/mixins" as m;
+
 :host {
-  --surface: #ffffff;
-  --ink: #0f172a;
-  --muted: #64748b;
-  --line: rgba(148, 163, 184, 0.18);
-  --accent: #2563eb;
-  --accent-2: #0f172a;
+  --surface: var(--workify-surface);
+  --ink: var(--workify-text);
+  --muted: var(--workify-muted);
+  --line: var(--workify-border);
+  --accent: var(--workify-primary);
+  --accent-2: var(--workify-primary-strong);
 }
 
 ion-content.store-page {
-  --background:
-    radial-gradient(circle at top left, rgba(37, 99, 235, 0.12), transparent 28%),
-    linear-gradient(180deg, #ffffff 0%, #f7f8fc 100%);
+  --background: var(--workify-page);
 }
 
 .store-shell {
@@ -20,7 +20,7 @@ ion-content.store-page {
 }
 
 .store-toolbar {
-  --background: rgba(255, 255, 255, 0.92);
+  --background: var(--workify-surface);
   backdrop-filter: blur(16px);
   --border-width: 0;
 }
@@ -37,8 +37,8 @@ ion-content.store-page {
   border-radius: 12px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, var(--accent), #1d4ed8);
-  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--workify-primary-deep));
+  color: var(--workify-text);
 }
 
 .brand-name {
@@ -88,12 +88,12 @@ ion-content.store-page {
   border-radius: 16px;
   border: 0;
   background: var(--accent-2);
-  color: #fff;
+  color: var(--workify-text);
   font-weight: 800;
 }
 
 .hero-button--secondary {
-  background: #eff6ff;
+  background: var(--workify-primary-soft);
   color: var(--accent);
 }
 
@@ -118,16 +118,16 @@ ion-content.store-page {
   height: 36px;
   padding: 0 14px;
   border-radius: 999px;
-  background: #fff;
+  background: var(--surface);
   color: var(--muted);
   border: 1px solid var(--line);
   font-weight: 700;
 }
 
 .chip--active {
-  background: #eff6ff;
+  background: var(--workify-primary-soft);
   color: var(--accent);
-  border-color: rgba(37, 99, 235, 0.2);
+  border-color: var(--workify-primary-soft);
 }
 
 .state-card {
@@ -136,13 +136,13 @@ ion-content.store-page {
   gap: 10px;
   min-height: 220px;
   border-radius: 24px;
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--surface);
   border: 1px solid var(--line);
   color: var(--muted);
 }
 
 .state-card--error ion-icon {
-  color: #dc2626;
+  color: var(--workify-danger-deep);
 }
 
 .product-grid {
@@ -156,7 +156,7 @@ ion-content.store-page {
   border-radius: 24px;
   background: var(--surface);
   border: 1px solid var(--line);
-  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.05);
+  box-shadow: var(--workify-shadow-sm);
 }
 
 .product-card__top {
@@ -172,7 +172,7 @@ ion-content.store-page {
   min-height: 28px;
   padding: 0 10px;
   border-radius: 999px;
-  background: #eff6ff;
+  background: var(--workify-primary-soft);
   color: var(--accent);
   font-size: 11px;
   font-weight: 800;
@@ -210,16 +210,16 @@ ion-content.store-page {
 }
 
 .primary-button {
-  --background: linear-gradient(135deg, var(--accent), #1d4ed8);
-  --background-hover: linear-gradient(135deg, var(--accent), #1d4ed8);
-  --background-activated: linear-gradient(135deg, #1d4ed8, #1e40af);
-  --color: #fff;
+  --background: linear-gradient(135deg, var(--accent), var(--workify-primary-deep));
+  --background-hover: linear-gradient(135deg, var(--accent), var(--workify-primary-deep));
+  --background-activated: linear-gradient(135deg, var(--workify-primary-deep), var(--workify-primary-strong));
+  --color: var(--workify-text);
   --border-radius: 16px;
   --box-shadow: none;
 }
 
 .secondary-button {
-  --border-color: rgba(37, 99, 235, 0.22);
+  --border-color: var(--workify-primary-soft);
   --color: var(--accent);
   --border-radius: 16px;
 }

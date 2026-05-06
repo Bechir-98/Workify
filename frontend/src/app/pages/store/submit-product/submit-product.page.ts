@@ -1,8 +1,10 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { ToastController } from '@ionic/angular';
+import { ToastController, ActionSheetController } from '@ionic/angular';
 import { StoreService } from '../../../services/api/store/store.service';
 import { StoreProduct } from '../../../services/api/store/store.service';
+import { NativeFileSourceService } from '../../../services/device/native-file-source.service';
+import { FileUploadService } from '../../../services/api/upload/file-upload.service';
 
 @Component({
   selector: 'app-submit-product',
@@ -12,6 +14,7 @@ import { StoreProduct } from '../../../services/api/store/store.service';
 })
 export class SubmitProductPage {
   isSubmitting = false;
+  isUploading = false;
   private editingProductId: string | null = null;
 
   product = {
@@ -22,6 +25,7 @@ export class SubmitProductPage {
     version: '1.0.0',
     license: 'Standard',
     preview_url: '',
+    thumbnail_url: '',
     file_url: '',
   };
 
@@ -29,6 +33,9 @@ export class SubmitProductPage {
     private readonly storeService: StoreService,
     private readonly router: Router,
     private readonly toastController: ToastController,
+    private readonly actionSheetController: ActionSheetController,
+    private readonly nativeFileSourceService: NativeFileSourceService,
+    private readonly fileUploadService: FileUploadService,
   ) {}
 
   ionViewWillEnter(): void {
@@ -55,6 +62,7 @@ export class SubmitProductPage {
           version: product.version || '1.0.0',
           license: product.license || 'Standard',
           preview_url: product.preview_url || '',
+          thumbnail_url: product.thumbnail_url || '',
           file_url: product.file_url || '',
         };
       },
@@ -62,6 +70,55 @@ export class SubmitProductPage {
         // ignore, page still usable for create
       },
     });
+  }
+
+  async selectImage(): Promise<void> {
+    const sheet = await this.actionSheetController.create({
+      header: 'Upload Product Thumbnail',
+      buttons: [
+        {
+          text: 'Take Photo',
+          icon: 'camera',
+          handler: () => {
+            void this.uploadFromSource('camera');
+          },
+        },
+        {
+          text: 'Choose from Gallery',
+          icon: 'image',
+          handler: () => {
+            void this.uploadFromSource('gallery');
+          },
+        },
+        {
+          text: 'Cancel',
+          icon: 'close',
+          role: 'cancel',
+        },
+      ],
+    });
+    await sheet.present();
+  }
+
+  private async uploadFromSource(source: 'camera' | 'gallery'): Promise<void> {
+    try {
+      const result = await this.nativeFileSourceService.pickPhoto();
+      if (!result) return;
+
+      this.isUploading = true;
+      this.fileUploadService.uploadPortfolioImage(result.file).subscribe({
+        next: (res: any) => {
+          this.product.thumbnail_url = res.url;
+          this.isUploading = false;
+        },
+        error: async () => {
+          this.isUploading = false;
+          await this.presentToast('Failed to upload image.', 'danger');
+        }
+      });
+    } catch (e) {
+      await this.presentToast('Error picking image.', 'danger');
+    }
   }
 
   async submit(): Promise<void> {
@@ -87,6 +144,7 @@ export class SubmitProductPage {
       version: this.product.version?.trim() || '1.0.0',
       license: this.product.license?.trim() || 'Standard',
       preview_url: this.product.preview_url?.trim() || null,
+      thumbnail_url: this.product.thumbnail_url?.trim() || null,
       file_url: this.product.file_url?.trim() || null,
     };
 

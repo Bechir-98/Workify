@@ -1,12 +1,5 @@
 /*
  * App Global CSS
- * ----------------------------------------------------------------------------
- * Put style rules here that you want to apply globally. These styles are for
- * the entire app and not just one component. Additionally, this file can be
- * used as an entry point to import other CSS/Sass files to be included in the
- * output CSS.
- * For more information on global stylesheets, visit the documentation:
- * https://ionicframework.com/docs/layout/global-stylesheets
  */
 
 /* Core CSS required for Ionic components to work properly */
@@ -18,45 +11,118 @@
 @import "@ionic/angular/css/typography.css";
 @import "@ionic/angular/css/display.css";
 
-/* Optional CSS utils that can be commented out */
+/* Optional CSS utils */
 @import "@ionic/angular/css/padding.css";
 @import "@ionic/angular/css/float-elements.css";
 @import "@ionic/angular/css/text-alignment.css";
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
 
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
-
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-/* @import "@ionic/angular/css/palettes/dark.system.css"; */
-
+/* ── Root ────────────────────────────────────── */
 :root {
   --ion-font-family: Inter, Satoshi, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --ion-background-color: #f8fafc;
-  --ion-text-color: #0f172a;
-  --ion-color-primary: #2563eb;
-  --ion-color-primary-rgb: 37, 99, 235;
+  --ion-background-color: var(--workify-page);
+  --ion-text-color: var(--workify-text);
+  --ion-color-primary: #3b82f6;
+  --ion-color-primary-rgb: 59, 130, 246;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #1d4ed8;
-  --ion-color-primary-tint: #3b82f6;
+  --ion-color-primary-shade: #2563eb;
+  --ion-color-primary-tint: #60a5fa;
 }
 
+/* ── Ionic Component Overrides ───────────────── */
 ion-toolbar {
-  --background: rgba(255, 255, 255, 0.96);
-  --color: #0f172a;
-  --border-color: rgba(226, 232, 240, 0.9);
+  --background: var(--workify-surface);
+  --color: var(--workify-text);
+  --border-color: var(--workify-border);
 }
 
 ion-card {
-  --background: #ffffff;
-  color: #0f172a;
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  box-shadow: 0 14px 36px rgba(37, 99, 235, 0.08);
+  --background: var(--workify-surface);
+  color: var(--workify-text);
+  border: 1px solid var(--workify-border);
+  box-shadow: var(--workify-shadow-md);
+}
+
+ion-input,
+ion-textarea,
+ion-select {
+  --background: var(--workify-surface-soft);
+  --color: var(--workify-text);
+  --placeholder-color: var(--workify-muted);
+  --highlight-color-focused: var(--workify-primary);
+}
+
+ion-item {
+  --background: var(--workify-surface);
+  --color: var(--workify-text);
+  --border-color: var(--workify-border);
+  --highlight-color-focused: var(--workify-primary);
+  --highlight-color-valid: var(--workify-success);
+  --highlight-color-invalid: var(--workify-danger);
+}
+
+ion-button {
+  --border-radius: var(--workify-radius-md);
+}
+
+ion-badge {
+  --padding-start: 0.5em;
+  --padding-end: 0.5em;
+  --padding-top: 0.3em;
+  --padding-bottom: 0.3em;
+}
+
+ion-segment-button {
+  --color: var(--workify-muted);
+  --color-checked: var(--workify-primary);
+  --background-checked: var(--workify-primary-soft);
+  --indicator-color: var(--workify-primary);
+}
+
+/* ── Utility Classes ─────────────────────────── */
+.text-primary        { color: var(--workify-primary); }
+.text-success        { color: var(--workify-success); }
+.text-warning        { color: var(--workify-warning); }
+.text-danger         { color: var(--workify-danger); }
+.text-muted          { color: var(--workify-muted); }
+.text-secondary      { color: var(--workify-text-secondary); }
+
+.bg-surface          { background: var(--workify-surface); }
+.bg-page             { background: var(--workify-page); }
+.bg-surface-soft     { background: var(--workify-surface-soft); }
+.bg-primary-soft     { background: var(--workify-primary-soft); }
+.bg-success-soft     { background: var(--workify-success-soft); }
+.bg-warning-soft     { background: var(--workify-warning-soft); }
+.bg-danger-soft      { background: var(--workify-danger-soft); }
+
+.border-soft         { border: 1px solid var(--workify-border-soft); }
+.border-base         { border: 1px solid var(--workify-border); }
+
+.radius-sm           { border-radius: var(--workify-radius-sm); }
+.radius-md           { border-radius: var(--workify-radius-md); }
+.radius-lg           { border-radius: var(--workify-radius-lg); }
+.radius-xl           { border-radius: var(--workify-radius-xl); }
+.radius-full         { border-radius: var(--workify-radius-full); }
+
+.shadow-sm           { box-shadow: var(--workify-shadow-sm); }
+.shadow-md           { box-shadow: var(--workify-shadow-md); }
+.shadow-lg           { box-shadow: var(--workify-shadow-lg); }
+.shadow-glow         { box-shadow: var(--workify-shadow-glow); }
+
+/* Scrollbar styling for web */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--workify-page);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--workify-surface-soft);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--workify-muted-soft);
 }

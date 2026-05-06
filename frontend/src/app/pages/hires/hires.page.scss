@@ -1,3 +1,5 @@
+@use "../../../theme/mixins" as m;
+
 .hires-content {
   --background: var(--workify-page);
   --padding-bottom: 104px;
@@ -6,7 +8,7 @@
 .hires-shell {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 24px 18px 120px;
+  padding: 24px 24px 0;
 }
 
 .page-heading {
@@ -34,7 +36,7 @@
 }
 
 .refresh-button {
-  --border-color: #bfdbfe;
+  --border-color: var(--workify-primary-soft);
   --color: var(--workify-primary);
   font-weight: 800;
 }
@@ -48,7 +50,7 @@
   max-width: 100%;
   border: 1px solid var(--workify-border);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--workify-surface);
 }
 
 .tab-button {
@@ -63,7 +65,7 @@
 
 .tab-button--active {
   background: var(--workify-primary);
-  color: #ffffff;
+  color: var(--workify-surface);
 }
 
 .hire-list {
@@ -75,8 +77,8 @@
 .state-card {
   border: 1px solid var(--workify-border);
   border-radius: 16px;
-  background: #ffffff;
-  box-shadow: 0 14px 36px rgba(37, 99, 235, 0.08);
+  background: var(--workify-surface);
+  box-shadow: 0 14px 36px var(--workify-primary-soft);
 }
 
 .hire-card {
@@ -90,19 +92,56 @@
 
 .hire-card__main {
   min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hire-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .hire-card h2 {
-  margin: 0 0 6px;
+  margin: 0;
   color: var(--workify-text);
-  font-size: 1rem;
+  font-size: 1.1rem;
   font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hire-card p {
   margin: 0;
   color: var(--workify-muted);
   line-height: 1.5;
+}
+
+.hire-card__progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.progress-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--workify-muted);
+  font-weight: 600;
+}
+
+.hire-card__finance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  color: var(--workify-text);
+  font-weight: 600;
 }
 
 .budget-pill {

@@ -16,6 +16,7 @@ export class ProposalDetailPage implements OnInit {
   proposal: ProposalItem | null = null;
   role = this.authService.getStoredUserRole();
   processing = false;
+  deleting = false;
 
   constructor(
     private readonly route: ActivatedRoute,
@@ -88,6 +89,25 @@ export class ProposalDetailPage implements OnInit {
 
   goToStore(): void {
     void this.router.navigateByUrl('/store');
+  }
+
+  deleteProposal(): void {
+    if (!this.proposal || this.deleting) {
+      return;
+    }
+
+    this.deleting = true;
+    this.proposalsService.deleteProposal(this.proposal.id).subscribe({
+      next: async () => {
+        this.deleting = false;
+        await this.presentToast('Proposal deleted.');
+        await this.goBack();
+      },
+      error: async () => {
+        this.deleting = false;
+        await this.presentToast('Failed to delete proposal.', 'danger');
+      },
+    });
   }
 
   logout(): void {
